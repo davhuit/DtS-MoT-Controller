@@ -235,7 +235,7 @@ static bool NavReady() {
     st = ok ? 1 : -1; Log(ok ? "fenetres du jeu : code reconnu" : "fenetres du jeu : version non reconnue, souris au stick droit"); return ok;
 }
 static void NavOff() {
-    g_uiKind = 0; g_clickN = 0; g_newg = false; g_go = 0;
+    g_uiKind = 0; g_clickN = 0; g_newg = false; g_go = 0; g_invWin = false;
 #ifndef FAKE_PAD
     g_editWin = g_kbOpen = false; g_dateH = g_hintH = 0;
 #endif
@@ -271,9 +271,10 @@ static void Nav() {
         }
     }
     EditFrame(in, fresh, pad);
-    bool list1 = false, strt = false; for (int i = 0; i < g_nCtl; i++) list1 |= g_ctl[i].type == C_LIST;
+    bool list1 = false, strt = false, inv = false; for (int i = 0; i < g_nCtl; i++) list1 |= g_ctl[i].type == C_LIST;
     for (BYTE *w = PTR(mgr, 0x50); w; w = PTR(w, 4)) if (!Hidden(w) && I32(w, 0x5c) == 0x4e455747 /* NEWG */ && (!modal || Hidden(modal) || modal == w)) strt = true;
-    g_newg = list1 && strt; if (!g_newg) g_go = 0;
+    if (pad && (!modal || Hidden(modal))) for (BYTE *w = PTR(mgr, 0x50); w; w = PTR(w, 4)) inv |= !Hidden(w) && I32(w, 0x5c) == 0x50494e56 /* PINV */;
+    g_invWin = inv; g_newg = list1 && strt; if (!g_newg) g_go = 0;
     NavGo(in);
     if (cmd && !g_clickN && !g_kbOpen) {
         NavMove(mgr, in, cmd); int i = 0; while (i < 8 && mem[i].sig != sig) i++;

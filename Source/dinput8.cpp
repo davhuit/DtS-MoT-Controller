@@ -65,7 +65,7 @@ static HANDLE g_events[8];
 static int g_nEvents;
 
 // Actions du jeu, dans l'ordre de settings.scg (voir plus bas), puis les notres.
-#define VERSION "0.0.12a"      // a changer a chaque version : journal et menu principal
+#define VERSION "0.0.13f"      // a changer a chaque version : journal et menu principal
 enum Act { FORWARD, BACKWARD, LEFT, RIGHT, CROUCH, SNEAK, CRAWL, INVENTORY, BRIEFING, SNIPER, MINIMAP, MAP,
            LEAN_L, LEAN_R, WHISTLE, THROW, PLANT, BINOCULARS, CAMERA, UNK19, BREAK, HANDGUN, SMG, KNIFE, GARROTTE,
            GRENADES, MINES, RELOAD, HIDE, DROP, FIRE, AIM, RUNWALK, JUMP, ACTION, MEDKIT, QSAVE, QLOAD, N_BIND,
@@ -172,6 +172,18 @@ static void VersionDraw(IDirect3DDevice9 *d) {
         if (DWORD *p = (DWORD *)calloc(w * h, 4)) { Text(p, w, "DtS-MoT-Controller v" VERSION, w - 4.f + o, h / 2.f + o, px, 0, 0, 0, 1, h); Text(p, w, "DtS-MoT-Controller v" VERSION, w - 4.f, h / 2.f, px, 226, 216, 190, 1, h); tex = Upload(d, nullptr, p, w, h); free(p); } }
     Overlay o(d); if (o.ok && tex) o.Quad(tex, ds.Width - w - 20.f * sh / 1080, ds.Height - h - 14.f * sh / 1080, (float)w, (float)h);
 }
+// Rappel des boutons de l'inventaire, en bas de l'ecran : rien dans le jeu ne dit que X deplace un objet.
+static volatile bool g_invWin;         // pose par Nav() : fenetre d'inventaire ouverte, manette utilisee
+static void InvHint(IDirect3DDevice9 *d) {
+    static IDirect3DTexture9 *tex; static IDirect3DDevice9 *dev; static int w, h, sh;
+    D3DSURFACE_DESC ds; { IDirect3DSurface9 *bb = nullptr; if (FAILED(d->GetBackBuffer(0, 0, D3DBACKBUFFER_TYPE_MONO, &bb)) || !bb) return; bb->GetDesc(&ds); bb->Release(); }
+    if (dev != d || sh != (int)ds.Height) {
+        if (tex && dev == d) tex->Release();
+        tex = nullptr; dev = d; sh = ds.Height; w = 680 * sh / 1080; h = 48 * sh / 1080;
+        if (DWORD *p = (DWORD *)calloc(w * h, 4)) { const float b = h / 15.f; Box(p, w, h, 0, 0, (float)w, (float)h, 90, 45, 28, 1); Box(p, w, h, b, b, w - 2 * b, h - 2 * b, 196, 178, 150, 1);
+            Text(p, w, "X: move item     RT held: drag     B: close", w / 2.f, h / 2.f, h * 22 / 48 < 10 ? 10 : h * 22 / 48, 20, 16, 12, 0, h); tex = Upload(d, nullptr, p, w, h); free(p); } }
+    Overlay o(d); if (o.ok && tex) o.Quad(tex, (float)(((int)ds.Width - w) / 2), ds.Height - h - 40.f * sh / 1080, (float)w, (float)h);
+}
 static HRESULT WINAPI My_Present(IDirect3DDevice9 *d, const RECT *a, const RECT *b, HWND w, const RGNDATA *r) {
     g_nFrame++;
     // Prepare la roue des le premier menu, pour ne pas ralentir sa premiere ouverture.
@@ -179,6 +191,7 @@ static HRESULT WINAPI My_Present(IDirect3DDevice9 *d, const RECT *a, const RECT 
     const bool inMenu = InMenu(GetTickCount());
     if (g_cfgOpen || (inMenu && !g_native)) MenuDraw(d, inMenu);   // rappel seulement sans la ligne CONTROLLER
     if (inMenu && g_mainMenu && g_native) VersionDraw(d);
+    if (inMenu && g_invWin && !g_cfgOpen) InvHint(d);
     KbDraw(d);
     if (g_shot) { g_shot = false; Shot(d); }
     ToastDraw(d);
@@ -337,7 +350,7 @@ static int MenuAct(int i, bool nav) {
         case SDL_GAMEPAD_BUTTON_SOUTH:
             if (nav && (g_uiKind == 2 || g_uiKind == 4)) { InterlockedExchange(&g_navCmd, NAV_OK); return NONE; }
             return nav && !g_uiKind ? A_ENTER : A_CLICK;
-        case SDL_GAMEPAD_BUTTON_EAST: return A_ESC;
+        case SDL_GAMEPAD_BUTTON_EAST: return g_invWin ? (int)INVENTORY : (int)A_ESC;     // B referme l'inventaire
         case SDL_GAMEPAD_BUTTON_WEST: return A_DBLCLICK;      // transferer un objet de l'inventaire
         case SDL_GAMEPAD_BUTTON_NORTH: return INVENTORY;      // refermer l'inventaire
         case SDL_GAMEPAD_BUTTON_START: if (g_newg) { InterlockedExchange(&g_navCmd, NAV_START); return NONE; } return A_ESC;   // Select Mission : lance

@@ -301,9 +301,7 @@ Built from Linux with MinGW-w64, with SDL3 linked in: a single DLL to install.
 - After the wheel starts a treatment, the mod lets go of the key by itself after a while, in case something goes wrong. That limit
   was 15 seconds, one more than a full treatment: too close. It is now 30.
 
-## 15. Disguise cheats (v0.0.13)
-
-*v0.0.13 is being tested: the DLL in Install is still v0.0.12.*
+## 15. Disguise, vehicles and inventory (v0.0.13)
 
 - Hiei- tried "Always in uniform", then "Perfect disguise", in his starting clothes: a guard caught him both times. In the game's
   code, the first makes guards take you for one of them, but they can still unmask you. The second stops the unmasking, but
@@ -322,7 +320,7 @@ Built from Linux with MinGW-w64, with SDL3 linked in: a single DLL to install.
 - **Inventory**: Hiei- did not know how to take an item from a body, and nothing in the game says so. A reminder now shows at the
   bottom of the screen: X moves the item, RT held drags it, B closes.
   In game: it hides nothing. It first said Y, the game's inventory key; Hiei- pointed out that B closes everything else, so B now
-  closes the inventory too.
+  closes the inventory too. Checked in game.
 
   ![Reminder under the inventory, first version](docs/screenshots/inventory-reminder.jpg)
 

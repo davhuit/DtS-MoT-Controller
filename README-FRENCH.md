@@ -3,7 +3,7 @@ Prise en charge de la manette pour Death to Spies: Moment of Truth (PC).
 
 [English version](README.md) · [Historique](CHANGELOG-FRENCH.md)
 
-**État : 0.0.12, version de travail.** Les menus et les missions se jouent à la manette, sans souris ni clavier, avec une
+**État : 0.0.13, version de travail.** Les menus et les missions se jouent à la manette, sans souris ni clavier, avec une
 roue pour les armes et les objets, un menu de réglages et un clavier virtuel.
 
 ![Roue d'armes et d'objets](docs/screenshots/wheel-inventory.jpg)
@@ -87,9 +87,9 @@ pas est grisé.
 | Stick droit | Curseur de la souris |
 | A | Valider. Dans les listes : va sur START (missions), charge ou sauvegarde (parties) |
 | RT / X | Clic / double-clic (déplace un objet dans l'inventaire) |
-| B | Retour |
+| B | Retour, fermer l'inventaire |
 | Start | Retour. Dans Select Mission : continue avec la mission sous le pointeur |
-| Y | Touche inventaire, pour le refermer. Sur un nom à taper : clavier virtuel |
+| Y | Sur un nom à taper : clavier virtuel. Referme aussi l'inventaire |
 | LB / RB | Molette, pour les listes |
 
 Les sauvegardes prennent le nom de la mission : A suffit. Clavier virtuel : A taper, X effacer, Y minuscules, Start valider,
@@ -129,7 +129,7 @@ défaut :
 
 ![Page Cheats](docs/screenshots/cheats-page.jpg)
 
-- Oui / non : invincible, invisible, silencieux, IA désactivée, toujours en uniforme, déguisement parfait, munitions infinies,
+- Oui / non : invincible, invisible, silencieux, IA désactivée, déguisement parfait, munitions infinies,
   souffle infini, lunette stable, pas de limite de poids, tous les véhicules utilisables, pas de champ de mines (Lightning), interface cachée.
 - Actions, faites au retour dans le jeu : soigner, recevoir un objet (LB / RB pour choisir), aller au véhicule suivant, retenir un
   endroit et y revenir, débloquer toutes les missions, réussir la mission. Les deux dernières demandent un second appui ; les

@@ -3,7 +3,7 @@ Gamepad support for Death to Spies: Moment of Truth (PC).
 
 [Version française](README-FRENCH.md) · [Changelog](CHANGELOG.md)
 
-**Status: 0.0.12, early version.** Menus and missions can be played with the controller, without mouse or keyboard, with
+**Status: 0.0.13, early version.** Menus and missions can be played with the controller, without mouse or keyboard, with
 a wheel for weapons and items, a settings menu and an on-screen keyboard.
 
 ![Weapon and item wheel](docs/screenshots/wheel-inventory.jpg)
@@ -87,9 +87,9 @@ grayed out.
 | Right stick | Mouse cursor |
 | A | Confirm. In lists: goes to START (missions), loads or saves (saved games) |
 | RT / X | Click / double click (moves an item in the inventory) |
-| B | Back |
+| B | Back, close the inventory |
 | Start | Back. In Select Mission: goes on with the mission under the cursor |
-| Y | Inventory key, to close it. On a name to type: on-screen keyboard |
+| Y | On a name to type: on-screen keyboard. Also closes the inventory |
 | LB / RB | Mouse wheel, for lists |
 
 Saved games are named after the mission: A is enough. On-screen keyboard: A type, X backspace, Y lower case, Start confirm,
@@ -126,7 +126,7 @@ and long press duration. The game's own mouse sensitivity also applies to the ri
 
 ![Cheats page](docs/screenshots/cheats-page.jpg)
 
-- Yes / No: god mode, invisible, silent, AI disabled, always in uniform, perfect disguise, infinite ammo, infinite breath, steady scope,
+- Yes / No: god mode, invisible, silent, AI disabled, perfect disguise, infinite ammo, infinite breath, steady scope,
   no weight limit, all vehicles usable, no minefield (Lightning), HUD hidden.
 - Actions, done once back in the game: refill health, receive an item (LB / RB to choose), go to the next vehicle, remember a
   place and return to it, unlock all missions, complete the mission. The last two ask for a second press; unlocked missions

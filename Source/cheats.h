@@ -43,6 +43,10 @@ static void Clip(DWORD w) {     // remet le chargeur a sa taille, sans jamais le
     const int n = (int)Rd(w + 0x748), c = (int)Rd(Rd(w + 0x740) + 0x3c0); if (c > 1 && c <= 250 && n >= 0 && n < c) *(int *)(w + 0x748) = c; }
 static void NextCar(DWORD c, DWORD a) {
     static DWORD lvl, seen[64]; static int ns; if (lvl != c) { lvl = c; ns = 0; }
+    {   // une partie rechargee refait les vehicules : on oublie ceux qui n'existent plus
+        int k = 0; for (int i = 0; i < ns; i++) { DWORD n = Rd(c + 0xb8); for (int j = 0; n && n - 4 != seen[i] && j < 64; j++) n = Rd(n);
+            if (n && n - 4 == seen[i]) seen[k++] = seen[i]; }
+        ns = k; }
     float p[3], v[3]; if (!ChPos(a, p)) { Say("Position unknown"); return; }
     for (int pass = 0; pass < 2; pass++) {
         DWORD best = 0; float bd = 0, bv[3] = {}; int total = 0; DWORD node = Rd(c + 0xb8);
@@ -75,7 +79,7 @@ static void ChFrame(bool menu) {        // sur le fil du jeu, a chaque image
     if (!play) back = 0; else if (!back) back = now | 1;
     const bool ready = play && (LONG)(now - back) > 300;        // jeu repris depuis un instant
     // interrupteurs
-    static const DWORD mask[N_TOG] = { 0, 1, 8, 4, 2, 0x30 };
+    static const DWORD mask[N_TOG] = { 0, 1, 8, 4, 0x32 };       // deguisement : 2 (pris pour un uniforme) + 0x30 (jamais demasque), sans effet l'un sans l'autre
     for (int i = 0; i < N_TOG; i++) {
         const bool on = g_chOn[i], off = was[i] && !on; static bool said[N_TOG]; if (on != said[i]) { said[i] = on; Log("triche %s : %s", g_ch[i].name, on ? "oui" : "non"); }
         if (mask[i]) { DWORD &f = *(DWORD *)0x85698c; if (on) f |= mask[i]; else if (off) f &= ~mask[i]; }
@@ -87,7 +91,11 @@ static void ChFrame(bool menu) {        // sur le fil du jeu, a chaque image
         case CH_WEIGHT: { const DWORD m = hero ? Rd(a + 0x314) : 0; float v = 0;
             if (on && m && RdMem(m + 0xc28, &v, 4) && v > 0 && v < 900) { wModel = m; wMax = v; *(float *)(m + 0xc28) = 999; }
             if (off && m && m == wModel) *(float *)(m + 0xc28) = wMax; break; }
-        case CH_CARS: if (on && c && play) { DWORD n = Rd(c + 0xb8); for (int k = 0; n && k < 64; k++, n = Rd(n)) { const DWORD e = n - 4, f = Rd(e + 0x330); if (f & 0x200) { *(DWORD *)(e + 0x330) = f & ~0x200u; Log("triches : vehicule debloque"); } } } break;
+        case CH_CARS: { static DWORD told; if (!on) told = 0;     // un seul message par partie : la mission peut les rebloquer
+            if (on && c && ready) { int k = 0, open = 0; for (DWORD n = Rd(c + 0xb8); n && k < 64; k++, n = Rd(n)) { const DWORD e = n - 4, f = Rd(e + 0x330); if (f & 0x200) { *(DWORD *)(e + 0x330) = f & ~0x200u; open++; } }
+                if (open) Log("triches : %d vehicules debloques", open);
+                if (told != a) { told = a; char t[64]; snprintf(t, sizeof t, !k ? "No vehicle in this mission" : open ? "Vehicles unlocked: %d" : "No locked vehicle", open); Say(t); } }
+            break; }
         case CH_MINES: { static DWORD at; const DWORD vm = Rd(g + 0x4bc);       // la mission teste ce drapeau 5 fois par seconde, et le remet a faux a certains endroits
             if (vm && ((on && ready && (LONG)(now - at) > 150) || off)) { at = now; g_chLua(vm, nullptr, on ? "if Level then Level.DisableMineField=true end" : "if Level then Level.DisableMineField=false end"); } break; }
         case CH_HUD: if (on && ready) *(BYTE *)0x8520c0 = *(BYTE *)0x842769 = 0; if (off) { if (!ready && c) continue; *(BYTE *)0x8520c0 = *(BYTE *)0x842769 = 1; } break;     // la pause remet sa valeur en sortant : on attend

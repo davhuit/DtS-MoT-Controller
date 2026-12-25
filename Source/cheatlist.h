@@ -1,7 +1,7 @@
 // Triches (page "Cheats" du menu Controller). La plupart existent dans la console du jeu (commande "cheat", OpenLevels...) ;
 // les autres maintiennent une valeur en memoire. Rien n'est ecrit dans dtspad.ini : tout est a "No" a chaque lancement.
 // Le menu (fil de la manette) ne fait que deposer des ordres ; ChFrame() les applique sur le fil du jeu, jeu repris.
-enum { CH_GOD, CH_INVIS, CH_SILENT, CH_AI, CH_UNIFORM, CH_SPY, CH_AMMO, CH_BREATH, CH_STEADY, CH_WEIGHT, CH_CARS, CH_MINES, CH_HUD, N_TOG,
+enum { CH_GOD, CH_INVIS, CH_SILENT, CH_AI, CH_SPY, CH_AMMO, CH_BREATH, CH_STEADY, CH_WEIGHT, CH_CARS, CH_MINES, CH_HUD, N_TOG,
        CH_HEAL = N_TOG, CH_GIVE, CH_NEXTCAR, CH_MARK, CH_BACK, CH_LEVELS, CH_DONE, N_CH };
 struct Cheat { const char *name, *h1, *h2; };
 static const Cheat g_ch[N_CH] = {
@@ -9,8 +9,7 @@ static const Cheat g_ch[N_CH] = {
     { "Invisible", "Nobody sees you.", "" },
     { "Silent", "Nobody hears your noises.", "" },
     { "AI disabled", "Everyone else stops thinking and reacting.", "" },
-    { "Always in uniform", "You count as wearing a uniform, whatever your clothes.", "" },
-    { "Perfect disguise", "Your disguise is never questioned.", "" },
+    { "Perfect disguise", "Guards take you for one of them and never unmask you.", "Works in any clothes." },
     { "Infinite ammo", "The magazine of your firearms stays full.", "" },
     { "Infinite breath", "Holding your breath in the scope never runs out.", "" },
     { "Steady scope", "The scope no longer sways.", "" },

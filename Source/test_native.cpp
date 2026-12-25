@@ -136,10 +136,10 @@ int main() {
         BYTE *mo = (BYTE *)calloc(1, 0x1000); *(float *)(mo + 0xc28) = 45; *(BYTE **)(a + 0x314) = mo; a[0x788] = 40; BYTE *w = *(BYTE **)(a + 0x878); *(int *)(*(BYTE **)(w + 0x740) + 0x3c0) = 5; *(int *)(w + 0x748) = 2; D(0x856990 - 4) = 0; D(0x85698c) = 0; *(BYTE *)0x8520c0 = 1; *(DWORD *)(game + 0x4bc) = 1;
         static BYTE lv[3][0x5c]; *(int *)(game + 0x578) = 3; *(BYTE **)(game + 0x57c) = lv[0]; *(WORD *)(lv[0] + 0x50) = 1;
         auto st = [&](const char *s) { printf("  %s : drapeaux %lx dieu %d balles %d poids %.0f vie %d hud %d bloque %lx balancement %02x missions %d%d%d\n", s, D(0x85698c), *(BYTE *)0x852584, *(int *)(w + 0x748), *(float *)(mo + 0xc28), a[0x788], *(BYTE *)0x8520c0, D(v[1] + 0x330), *(BYTE *)0x4f79b0, lv[0][0x50], lv[1][0x50], lv[2][0x50]); };
-        st("avant"); ch(0, 1 << 15, -1); ch(0, 1 << 15, -1); ch(0, 1 << 15, -1); ch(0, 1 << 15, -1);
-        ch(0x1fff, 0, -1); st("tout oui"); *(int *)(w + 0x748) = 1; ch(0x1fff, 1 << 13 | 1 << 18, -1); st("soins + missions"); ch(0, 0, -1); st("tout non");
-        ch(0, 1 << 17, -1); ch(0, 1 << 16, -1); ch(0, 1 << 15, -1); ch(0, 1 << 17, -1); for (int i = 0; i < 12; i++) ch(0, 1 << 14, i); ch(0, 1 << 19, -1);
-        BYTE ct[0x400] = {}; float *f = (float *)(ct + 0x350); f[0] = 3; f[6] = 1; auto sw = (void(__thiscall *)(void *, float))0x4f79b0; ch(1 << 8, 0, -1); sw(ct, .1f); printf("  balancement coupe : ecart %.2f\n", f[0] - f[6]);
+        st("avant"); ch(0, 1 << 14, -1); ch(0, 1 << 14, -1); ch(0, 1 << 14, -1); ch(0, 1 << 14, -1);
+        ch(0xfff, 0, -1); st("tout oui"); *(int *)(w + 0x748) = 1; ch(0xfff, 1 << 12 | 1 << 17, -1); st("soins + missions"); ch(0, 0, -1); st("tout non");
+        ch(0, 1 << 16, -1); ch(0, 1 << 15, -1); ch(0, 1 << 14, -1); ch(0, 1 << 16, -1); for (int i = 0; i < 12; i++) ch(0, 1 << 13, i); ch(0, 1 << 18, -1);
+        BYTE ct[0x400] = {}; float *f = (float *)(ct + 0x350); f[0] = 3; f[6] = 1; auto sw = (void(__thiscall *)(void *, float))0x4f79b0; ch(1 << 7, 0, -1); sw(ct, .1f); printf("  balancement coupe : ecart %.2f\n", f[0] - f[6]);
         ch(0, 0, -1); *(float *)(ct + 0x37c) = .5f; *(float *)(ct + 0x374) = 1; sw(ct, .1f); sw(ct, .1f); printf("  balancement normal : ecart %.4f\n", f[0] - f[6]); }
     Windows();
     Sleep(300); puts("fin propre");

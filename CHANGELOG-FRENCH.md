@@ -318,9 +318,7 @@ Compilée depuis Linux avec MinGW-w64, SDL3 intégré : une seule DLL à install
 - Quand la roue lance un soin, le mod finit par lâcher la touche tout seul, au cas où quelque chose se passerait mal. Cette limite
   était de 15 secondes, une de plus qu'un soin complet : trop juste. Elle passe à 30.
 
-## 15. Les triches de déguisement (v0.0.13)
-
-*La v0.0.13 est en cours de test : la DLL du dossier Install est encore la v0.0.12.*
+## 15. Déguisement, véhicules et inventaire (v0.0.13)
 
 - Hiei- a essayé « Always in uniform », puis « Perfect disguise », dans sa tenue de départ : un garde l'a repéré les deux fois.
   D'après le code du jeu, la première fait que les gardes te prennent pour l'un des leurs, mais ils peuvent encore te
@@ -339,7 +337,7 @@ Compilée depuis Linux avec MinGW-w64, SDL3 intégré : une seule DLL à install
 - **Inventaire** : Hiei- ne savait pas comment prendre un objet sur un corps, et rien dans le jeu ne le dit. Un rappel s'affiche
   maintenant en bas de l'écran : X déplace l'objet, RT maintenu le fait glisser, B ferme.
   En jeu : il ne cache rien. Il disait d'abord Y, la touche inventaire du jeu ; Hiei- a fait remarquer que B ferme tout le reste, donc B
-  ferme maintenant aussi l'inventaire.
+  ferme maintenant aussi l'inventaire. Vérifié en jeu.
 
   ![Rappel sous l'inventaire, première version](docs/screenshots/inventory-reminder.jpg)
 
