@@ -308,9 +308,11 @@ Built from Linux with MinGW-w64, with SDL3 linked in: a single DLL to install.
 - Hiei- tried "Always in uniform", then "Perfect disguise", in his starting clothes: a guard caught him both times. In the game's
   code, the first makes guards take you for one of them, but they can still unmask you. The second stops the unmasking, but
   does nothing if you are not in uniform.
-- "Perfect disguise" now does both, and the menu explains the difference. To be checked in game.
+- "Perfect disguise" now does both, and the menu explains the difference. In game, in civilian clothes: a guard talks to Hiei- but
+  leaves him alone.
+- "Always in uniform" is no longer of any use: removed.
 
 ## Known gaps
 
-- Cheats checked in game: god mode (health does not drop), invisible (enemies still hear you), silent (they no longer do), AI disabled (they stand still like posts), infinite ammo (six shots from a five-round sniper rifle), infinite breath, steady scope, HUD hidden, refill health, give items, unlock all missions, complete the mission, no minefield, go to the next vehicle. The effect of the others is still to be checked.
+- Cheats checked in game: god mode (health does not drop), invisible (enemies still hear you), silent (they no longer do), AI disabled (they stand still like posts), infinite ammo (six shots from a five-round sniper rifle), infinite breath, steady scope, HUD hidden, refill health, give items, unlock all missions, complete the mission, perfect disguise, no minefield, go to the next vehicle. The effect of the others is still to be checked.
 - Not tested: MoTmod, its Addon, other controllers.

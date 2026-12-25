@@ -325,9 +325,11 @@ Compilée depuis Linux avec MinGW-w64, SDL3 intégré : une seule DLL à install
 - Hiei- a essayé « Always in uniform », puis « Perfect disguise », dans sa tenue de départ : un garde l'a repéré les deux fois.
   D'après le code du jeu, la première fait que les gardes te prennent pour l'un des leurs, mais ils peuvent encore te
   démasquer. La seconde empêche d'être démasqué, mais ne fait rien si on n'est pas en uniforme.
-- « Perfect disguise » fait maintenant les deux, et le menu explique la différence. À vérifier en jeu.
+- « Perfect disguise » fait maintenant les deux, et le menu explique la différence. En jeu, en costume civil : un
+  garde interpelle Hiei-, mais le laisse tranquille.
+- « Always in uniform » ne sert donc plus à rien : retirée.
 
 ## Manques connus
 
-- Triches vérifiées en jeu : invincible (la vie ne baisse pas), invisible (l'ennemi entend toujours), silencieux (il n'entend plus), IA désactivée (il devient un plot et ne bouge plus), munitions infinies (six tirs avec un fusil de sniper à cinq balles), souffle infini, lunette stable, interface cachée, soigner, recevoir des objets, débloquer toutes les missions, réussir la mission, pas de champ de mines, aller au véhicule suivant. L'effet des autres reste à vérifier.
+- Triches vérifiées en jeu : invincible (la vie ne baisse pas), invisible (l'ennemi entend toujours), silencieux (il n'entend plus), IA désactivée (il devient un plot et ne bouge plus), munitions infinies (six tirs avec un fusil de sniper à cinq balles), souffle infini, lunette stable, interface cachée, soigner, recevoir des objets, débloquer toutes les missions, réussir la mission, déguisement parfait, pas de champ de mines, aller au véhicule suivant. L'effet des autres reste à vérifier.
 - Pas testés : MoTmod, son Addon, les autres manettes.
