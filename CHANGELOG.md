@@ -165,11 +165,49 @@ Built from Linux with MinGW-w64, with SDL3 linked in: a single DLL to install.
 
 - In game: profile created, games saved and listed under the right mission names.
 
+## 10. The game's colors and what you carry (v0.0.9)
+
+- **"Y: change the name"** was already on screen in v0.0.8, but in a strip at the very bottom: Hiei- did not see it. It is
+  now inside the window, under OK and CANCEL.
+
+  ![Y hint under OK and CANCEL](docs/screenshots/save-name-hint.jpg)
+
+- **Wheel**: it now reads the inventory in memory, without changing anything. Real weapon names, rounds in the magazine
+  and in reserve ("32 / 64"), quantities of items. What the player does not carry is grayed out.
+
+  Before, then after:
+
+  ![Wheel before](docs/screenshots/wheel.jpg)
+
+  ![Wheel with the inventory](docs/screenshots/wheel-inventory.jpg)
+
+- **Select Mission**: Start goes straight on with the mission under the cursor. A selects it and moves to START in one press.
+- **Credits**: B closes them too. The game only accepts the Space key there; the mod was sending Escape.
+- **Colors**: the Controller menu, the keyboard and the wheel now look like the game's own windows: paper, black typewriter
+  text, leather border.
+- **Filter**: Hiei- noticed that the grain and scratches of the game's menus did not cover ours, which are drawn after them.
+  The mod now applies the game's own filter images to its menus, in the same way.
+
+  Before, then after:
+
+  ![Controller menu before](docs/screenshots/controller-menu.jpg)
+
+  ![Controller menu after](docs/screenshots/controller-menu-paper.jpg)
+
+  ![On-screen keyboard after](docs/screenshots/on-screen-keyboard-paper.jpg)
+
+- **F12** made no sound, so there was no way to know if it had worked: it used Windows' default sound. It now has its own
+  shutter click, and "Screenshot saved" is shown for a moment. First try: the message was missing about half the time,
+  because of a mistake in its timer. Fixed.
+- **Map buttons**, now clear: Back shows the map, small, at the bottom right. RB switches it to large, in the center, and back.
+
+  ![Small and large map](docs/screenshots/map-sizes.jpg)
+
+- **Sniper rifles** checked in game: LT looks through the scope. There is a single zoom level, set by the game.
+
+  ![SVT-40 scope](docs/screenshots/sniper-scope.jpg)
+
 ## Known gaps
 
-- The credits close with A only, not with B.
-
-- Mini-map and map buttons look the same so far; to be checked in a later mission.
-- "Break" (LB + RB) and sniper rifles have not been checked.
-- The wheel always shows its ten items, even those the player does not carry.
+- Not checked yet: driving, with its brake (LB + RB), which the game misspells "Break".
 - Not tested: MoTmod, its Addon, the GOG version, other controllers.

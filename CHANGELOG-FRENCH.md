@@ -172,11 +172,50 @@ Compilée depuis Linux avec MinGW-w64, SDL3 intégré : une seule DLL à install
 
 - En jeu : profil créé, parties sauvegardées et listées sous le bon nom de mission.
 
+## 10. Les couleurs du jeu et ce que l'on porte (v0.0.9)
+
+- **« Y: change the name »** était déjà affiché en v0.0.8, mais dans un bandeau tout en bas de l'écran : Hiei- ne l'a pas
+  vu. Il est maintenant dans la fenêtre, sous OK et CANCEL.
+
+  ![Rappel du Y sous OK et CANCEL](docs/screenshots/save-name-hint.jpg)
+
+- **Roue** : elle lit maintenant l'inventaire en mémoire, sans rien modifier. Vrai nom des armes, balles dans le chargeur
+  et en réserve (« 32 / 64 »), quantité des objets. Ce que le joueur ne porte pas est grisé.
+
+  Avant, puis après :
+
+  ![Roue avant](docs/screenshots/wheel.jpg)
+
+  ![Roue avec l'inventaire](docs/screenshots/wheel-inventory.jpg)
+
+- **Select Mission** : Start continue directement avec la mission sous le pointeur. A la choisit et va sur START d'un coup.
+- **Crédits** : B les ferme aussi. Le jeu n'y accepte que la touche Espace ; le mod envoyait Échap.
+- **Couleurs** : le menu Controller, le clavier et la roue ressemblent maintenant aux fenêtres du jeu : papier, texte noir
+  de machine à écrire, bordure en cuir.
+- **Filtre** : Hiei- a remarqué que le grain et les rayures des menus du jeu ne couvraient pas les nôtres, dessinés après.
+  Le mod applique maintenant les images de filtre du jeu à ses menus, de la même façon.
+
+  Avant, puis après :
+
+  ![Menu Controller avant](docs/screenshots/controller-menu.jpg)
+
+  ![Menu Controller après](docs/screenshots/controller-menu-paper.jpg)
+
+  ![Clavier virtuel après](docs/screenshots/on-screen-keyboard-paper.jpg)
+
+- **F12** ne faisait aucun son, donc impossible de savoir si la capture avait marché : il utilisait le son par défaut de
+  Windows. Il a maintenant son propre déclic, et « Screenshot saved » s'affiche un instant. Premier essai : le message
+  manquait environ une fois sur deux, à cause d'une erreur dans son minuteur. Corrigé.
+- **Boutons de la carte**, enfin clairs : Back affiche la carte, petite, en bas à droite. RB la passe en grand, au centre,
+  et inversement.
+
+  ![Petite et grande carte](docs/screenshots/map-sizes.jpg)
+
+- **Fusils à lunette** vérifiés en jeu : LT vise dans la lunette. Il n'y a qu'un seul niveau de zoom, fixé par le jeu.
+
+  ![Lunette du SVT-40](docs/screenshots/sniper-scope.jpg)
+
 ## Manques connus
 
-- Les crédits ne se ferment qu'avec A, pas avec B.
-
-- Les boutons de mini-carte et de carte semblent faire la même chose ; à revérifier dans une mission suivante.
-- « Break » (LB + RB) et les fusils à lunette ne sont pas encore vérifiés.
-- La roue montre toujours ses dix cases, même pour ce que le joueur ne porte pas.
+- Pas encore vérifiée : la conduite, avec son frein (LB + RB), que le jeu écrit « Break » par erreur.
 - Pas testés : MoTmod, son Addon, la version GOG, les autres manettes.

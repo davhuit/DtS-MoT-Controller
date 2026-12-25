@@ -3,10 +3,10 @@ Prise en charge de la manette pour Death to Spies: Moment of Truth (PC).
 
 [English version](README.md) · [Historique](CHANGELOG-FRENCH.md)
 
-**État : 0.0.8, version de travail.** Les menus et les missions se jouent à la manette, sans souris ni clavier, avec une
+**État : 0.0.9, version de travail.** Les menus et les missions se jouent à la manette, sans souris ni clavier, avec une
 roue pour les armes et les objets, un menu de réglages et un clavier virtuel.
 
-![Roue d'armes et d'objets](docs/screenshots/wheel.jpg)
+![Roue d'armes et d'objets](docs/screenshots/wheel-inventory.jpg)
 
 **Testé sur :** la version Steam, sans mod, avec une manette Xbox One.
 MoTmod, son Addon et la version GOG n'ont pas encore été testés.
@@ -49,13 +49,16 @@ plus récent, donc il suit vos changements.
 | Y (maintenu) | | Menu Actions : croix haut / bas, puis relâcher |
 | Clic stick gauche / droit | S'accroupir / siffler | |
 | LB | Inventaire | Roue : choisir au stick droit, relâcher LB pour sélectionner |
-| RB | Carte mini / plein écran | |
-| Back | Carte | Briefing |
+| RB | Taille de la carte : petite (en bas à droite) / grande (au centre) | |
+| Back | Afficher / masquer la carte | Briefing |
 | Start | Menu | |
 | Croix haut / bas | Pistolet / mitraillette | |
 | Croix gauche / droite | Garrot, chloroforme / couteau | |
 | LT + croix gauche / droite | Se pencher | |
 | LT + croix haut / bas | Molette | |
+
+La roue affiche le nom et les balles de vos armes (chargeur / réserve) et la quantité des objets. Ce que vous ne portez
+pas est grisé.
 
 **Dans les menus**
 
@@ -66,6 +69,7 @@ plus récent, donc il suit vos changements.
 | A | Valider. Dans les listes : va sur START (missions), charge ou sauvegarde (parties) |
 | RT / X | Clic / double-clic (déplace un objet dans l'inventaire) |
 | B | Retour |
+| Start | Retour. Dans Select Mission : continue avec la mission sous le pointeur |
 | Y | Touche inventaire, pour le refermer. Sur un nom à taper : clavier virtuel |
 | LB / RB | Molette, pour les listes |
 
@@ -73,7 +77,7 @@ Les sauvegardes prennent le nom de la mission : A suffit. Clavier virtuel : A ta
 B fermer.
 
 Raccourcis avec LB maintenu, sans passer par la roue : A trousse de soins, B jumelles, X grenades, Y mines / dynamite,
-croix haut lancer, bas jeter l'arme, gauche poser la dynamite, droite inventaire, RB « Break ».
+croix haut lancer, bas jeter l'arme, gauche poser la dynamite, droite inventaire, RB frein en voiture (« Break » dans le jeu).
 Après lancer ou grenades, la croix haut / bas choisit l'objet, RT le lance, LT annule.
 
 ## Conseils
@@ -81,7 +85,7 @@ Après lancer ou grenades, la croix haut / bas choisit l'objet, RT le lance, LT 
 - **Couleurs bizarres, ombres en aplats, ciel rose ?** C'est un bug du jeu, pas du mod : désactiver
   Options > Rendering Options > Depth of Field ([avant / après](CHANGELOG-FRENCH.md#6-la-roue-v004)).
 - **Captures d'écran** : le F12 de Steam ne marche pas dans ce jeu, donc le mod les fait lui-même. F12 enregistre un
-  PNG dans le dossier `Screenshots`, à côté de `Truth.exe`.
+  PNG dans le dossier `Screenshots`, à côté de `Truth.exe`, avec un déclic et un court message.
 
 ## Réglages
 
@@ -89,7 +93,7 @@ Options > Controls > CONTROLLER, depuis le menu principal ou le menu pause :
 
 ![CONTROLLER dans le menu Controls](docs/screenshots/controls-menu.jpg)
 
-![Menu Controller](docs/screenshots/controller-menu.jpg)
+![Menu Controller](docs/screenshots/controller-menu-paper.jpg)
 
 Zones mortes, seuil marche / course, courbe du stick droit, sensibilité de la caméra (X et Y), inversion de l'axe Y,
 vitesse du curseur dans les menus et durée d'un appui long. La sensibilité de la souris du jeu

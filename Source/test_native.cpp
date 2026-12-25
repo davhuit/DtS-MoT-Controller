@@ -38,9 +38,21 @@ static int Step(Frame_t f, int cmd) {
 static void Nav(Frame_t f, const char *what, int cmd, Wn *list, Wn *bar) {
     printf("  %s\n", what); int k = Step(f, cmd); for (int i = 0; i < 10; i++) k = Step(f, 0);
     printf("    -> pointeur %ld,%ld  type %d  ligne %ld  defilement %ld  curseur %ld\n", (long)g_in[0x48 / 4], (long)g_in[0x4c / 4], k, (long)list->w[0x128 / 4], (long)list->w[0x100 / 4], (long)bar->w[0xc0 / 4]); }
+// Un personnage avec armes, chargeurs, objets et sac a dos, comme le jeu les range.
+static DWORD *Obj(DWORD tag, DWORD k, DWORD tpl) { DWORD *o = (DWORD *)calloc(1, 0x900); o[0xc / 4] = tag; o[0x73c / 4] = k; o[0x740 / 4] = tpl; return o; }
+static DWORD Tpl(const char *name, DWORD mag) { BYTE *t = (BYTE *)calloc(1, 0x500); strcpy((char *)t + 0x1f8, name); *(DWORD *)(t + 0x27c) = mag; *(DWORD *)(t + 0xcc) = mag; return (DWORD)t; }
+static void Hero(BYTE *game) {
+    BYTE *cl = (BYTE *)calloc(1, 0xf00), *a = (BYTE *)calloc(1, 0x1000); *(BYTE **)(game + 0x19c) = cl; *(BYTE **)(cl + 0xd0) = a; *(DWORD *)(a + 0xc) = 0x14143;
+    DWORD *slot = (DWORD *)(a + 0x878), *it = (DWORD *)(a + 0x88c);
+    DWORD *mp = Obj(0x5750, 6, Tpl("Silenced Mosin M1891/30", 0x4e534f4d)), *tt = Obj(0x5750, 1, Tpl("TT-33", 0x5454)), *kn = Obj(0x5750, 4, Tpl("NR-43 Knife", 0)); mp[0x748 / 4] = 3; tt[0x748 / 4] = 8;
+    slot[0] = (DWORD)mp; slot[1] = (DWORD)tt; slot[2] = (DWORD)kn; *(DWORD *)(a + 0x830) = (DWORD)mp;
+    it[0] = (DWORD)Obj(0x4d47, 5, Tpl("", 0x4e534f4d)); it[3] = (DWORD)Obj(0x4d47, 5, Tpl("", 0x4e534f4d)); it[4] = (DWORD)Obj(0x4d47, 7, Tpl("", 0x5454));
+    it[5] = (DWORD)Obj(0x5750, 7, Tpl("F-1 Grenade", 0)); it[6] = (DWORD)Obj(0x5750, 7, Tpl("F-1 Grenade", 0)); it[7] = (DWORD)Obj(0x4d544551, 0, 0);
+    BYTE *bag = (BYTE *)calloc(1, 0x800); *(BYTE **)(a + 0x738) = bag; static DWORD in[2]; in[0] = (DWORD)Obj(0x4d544551, 0, 0); in[1] = (DWORD)Obj(0x5750, 8, Tpl("Dynamite", 0)); *(DWORD **)(bag + 0x744) = in; *(DWORD **)(bag + 0x748) = in + 2;
+}
 static void Windows() {
     Frame_t f = (Frame_t)GetProcAddress(GetModuleHandleA("dinput8.dll"), "TestFrame"); if (!f) { puts("TestFrame absent"); return; }
-    g_win = (Wn *)calloc(1, sizeof(Wn)); g_win->w[0] = 0x7fd188; g_win->w[0x5c / 4] = 0x4e475745; g_win->w[0x18 / 4] = 1280 | 720 << 16;
+    g_win = (Wn *)calloc(1, sizeof(Wn)); g_win->w[0] = 0x7fd188; g_win->w[0x5c / 4] = 0x4e455747; g_win->w[0x18 / 4] = 1280 | 720 << 16;
     D(0x8504d0) = (DWORD)g_mgr; D(0x84bd68) = (DWORD)g_in; g_mgr[0x50 / 4] = (DWORD)g_win; g_mgr[0x7c / 4] = (DWORD)g_in; g_in[0x14 / 4] = (DWORD)g_keys; g_in[0x34 / 4] = 1280; g_in[0x38 / 4] = 720;
     g_in[0x48 / 4] = 5; g_in[0x4c / 4] = 5; static DWORD scr[0x200 / 4]; scr[0x1b0 / 4] = 720; g_mgr[0x78 / 4] = (DWORD)scr;
     Wn *back = Ct(0x7fc718, 0x4241434b, 700, 600, 200, 40, g_win), *start = Ct(0x7fc718, 0x53545254, 400, 600, 200, 40, g_win), *hard = Ct(0x7fc718, 0x48415244, 700, 500, 200, 40, g_win), *easy = Ct(0x7fc718, 0x45415359, 400, 500, 200, 40, g_win);
@@ -53,6 +65,8 @@ static void Windows() {
     f(0); Sleep(350); puts("ouverture"); Nav(f, "rien", 0, ls, bar);
     Nav(f, "bas (saute le separateur ensuite)", B, ls, bar); Nav(f, "bas", B, ls, bar); Nav(f, "bas", B, ls, bar); Nav(f, "bas", B, ls, bar); Nav(f, "bas : defile", B, ls, bar);
     Nav(f, "haut", U, ls, bar); Nav(f, "A : missions, va sur START", OK, ls, bar); Nav(f, "A sur START", OK, ls, bar);
+    g_in[0x48 / 4] = 450; g_in[0x4c / 4] = 150; Nav(f, "A sur une mission non choisie", OK, ls, bar); g_in[0x4c / 4] = 170; Sleep(450); Nav(f, "START de la manette sur une autre mission", 6, ls, bar);
+    start->w[0x28 / 4] = 2; g_in[0x48 / 4] = 450; g_in[0x4c / 4] = 130; Nav(f, "START, bouton indisponible", 6, ls, bar); for (int i = 0; i < 70; i++) Step(f, 0); start->w[0x28 / 4] = 0; g_in[0x48 / 4] = 500; g_in[0x4c / 4] = 620;
     Nav(f, "droite", R, ls, bar); Nav(f, "haut", U, ls, bar); Nav(f, "gauche", L, ls, bar); Nav(f, "haut : curseur", U, ls, bar); Nav(f, "droite : valeur", R, ls, bar); Nav(f, "gauche", L, ls, bar); Nav(f, "gauche", L, ls, bar); Nav(f, "haut : liste", U, ls, bar);
     for (int i = 0; i < 9; i++) { Step(f, B | REP); for (int k = 0; k < 7; k++) Step(f, 0); }
     Nav(f, "bas tenu : reste au bout", B | REP, ls, bar); Nav(f, "bas : sort de la liste", B, ls, bar);
@@ -99,6 +113,8 @@ int main() {
     ((F0_t)0x589650)(p); printf("pause Controls : %s | %s | %s (cache %lu)\n", bk->text, rs->text, ld->text, (ld->w[10] >> 1) & 1);
     int msg[4] = { 0, 0x4c4f4144, 0x3e9, 0 }; printf("clic : %d\n", ((F1_t)0x589f80)(p, msg));
     ((F0_t)0x5897b0)(p); printf("retour options : %s | %s | %s (cache %lu)\n", bk->text, rs->text, ld->text, (ld->w[10] >> 1) & 1);
+    static BYTE game[0x1000]; strcpy((char *)game + 0x174, "gamemenu"); Hero(game); D(0x851cdc) = (DWORD)game;
+    typedef void (*Dump_t)(int); if (Dump_t dump = (Dump_t)GetProcAddress(GetModuleHandleA("dinput8.dll"), "TestDump")) for (int i = 0; i < 4; i++) dump(i);
     Windows();
     Sleep(300); puts("fin propre");
 }

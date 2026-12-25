@@ -3,10 +3,10 @@ Gamepad support for Death to Spies: Moment of Truth (PC).
 
 [Version française](README-FRENCH.md) · [Changelog](CHANGELOG.md)
 
-**Status: 0.0.8, early version.** Menus and missions can be played with the controller, without mouse or keyboard, with
+**Status: 0.0.9, early version.** Menus and missions can be played with the controller, without mouse or keyboard, with
 a wheel for weapons and items, a settings menu and an on-screen keyboard.
 
-![Weapon and item wheel](docs/screenshots/wheel.jpg)
+![Weapon and item wheel](docs/screenshots/wheel-inventory.jpg)
 
 **Tested on:** the Steam version, without mods, with an Xbox One controller.
 MoTmod, its Addon and the GOG version have not been tested yet.
@@ -49,13 +49,16 @@ most recent profile, so it follows your changes.
 | Y (hold) | | Action menu: D-pad up / down, then release |
 | L-stick / R-stick click | Crouch / whistle | |
 | LB | Inventory | Wheel: pick with the right stick, release LB to select |
-| RB | Mini / full map | |
-| Back | Map | Briefing |
+| RB | Map size: small (bottom right) / large (centered) | |
+| Back | Show / hide the map | Briefing |
 | Start | Menu | |
 | D-pad up / down | Handgun / SMG | |
 | D-pad left / right | Garrotte, chloroform / knife | |
 | LT + D-pad left / right | Lean | |
 | LT + D-pad up / down | Mouse wheel | |
+
+The wheel shows the name and ammo of your weapons (magazine / reserve) and how many items you have. What you do not carry is
+grayed out.
 
 **In menus**
 
@@ -66,6 +69,7 @@ most recent profile, so it follows your changes.
 | A | Confirm. In lists: goes to START (missions), loads or saves (saved games) |
 | RT / X | Click / double click (moves an item in the inventory) |
 | B | Back |
+| Start | Back. In Select Mission: goes on with the mission under the cursor |
 | Y | Inventory key, to close it. On a name to type: on-screen keyboard |
 | LB / RB | Mouse wheel, for lists |
 
@@ -73,7 +77,7 @@ Saved games are named after the mission: A is enough. On-screen keyboard: A type
 B close.
 
 Shortcuts while holding LB, without the wheel: A first aid kit, B binoculars, X grenades, Y mines / dynamite,
-D-pad up throw, down drop weapon, left plant dynamite, right inventory, RB "Break".
+D-pad up throw, down drop weapon, left plant dynamite, right inventory, RB brake in a car (the game calls it "Break").
 After throw or grenades, D-pad up / down picks the item, RT throws, LT cancels.
 
 ## Tips
@@ -81,7 +85,7 @@ After throw or grenades, D-pad up / down picks the item, RT throws, LT cancels.
 - **Odd colors, flat shadows, pink sky?** This is a bug of the game, not of the mod: turn off
   Options > Rendering Options > Depth of Field ([before and after](CHANGELOG.md#6-weapon-wheel-v004)).
 - **Screenshots**: Steam's F12 does not work in this game, so the mod takes them itself. F12 saves a PNG in the
-  `Screenshots` folder, next to `Truth.exe`.
+  `Screenshots` folder, next to `Truth.exe`, with a click and a short message.
 
 ## Settings
 
@@ -89,7 +93,7 @@ Options > Controls > CONTROLLER, from the main menu or the pause menu:
 
 ![CONTROLLER in the Controls menu](docs/screenshots/controls-menu.jpg)
 
-![Controller menu](docs/screenshots/controller-menu.jpg)
+![Controller menu](docs/screenshots/controller-menu-paper.jpg)
 
 Dead zones, walk / run threshold, right stick curve, camera sensitivity (X and Y), Y axis inversion, menu cursor speed
 and long press duration. The game's own mouse sensitivity also applies to the right stick. Changes apply at once and are saved in `dtspad.ini`.

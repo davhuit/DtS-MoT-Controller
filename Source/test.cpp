@@ -31,6 +31,8 @@ int main() {
         if (dev) { HRESULT c = D3DXCreateTextureFromFileInMemoryEx(dev, b, n, D3DX_DEFAULT, D3DX_DEFAULT, 1, 0, D3DFMT_UNKNOWN, D3DPOOL_MANAGED, D3DX_DEFAULT, D3DX_DEFAULT, 0, 0, 0, &cur);
             printf("d3d %08lx image %08lx\n", a, c); } else printf("d3d %08lx\n", a);
     }
+    IDirect3DTexture9 *fx[3] = {}; static const char *fn[3] = { "noise.tga", "lines.tga", "oldnoise.tga" };     // filtre des menus, si les images sont la
+    for (int i = 0; dev && i < 3; i++) if (FILE *f = fopen(fn[i], "rb")) { static BYTE b[200000]; UINT n = fread(b, 1, sizeof b, f); fclose(f); D3DXCreateTextureFromFileInMemoryEx(dev, b, n, D3DX_DEFAULT, D3DX_DEFAULT, 1, 0, D3DFMT_UNKNOWN, D3DPOOL_MANAGED, D3DX_DEFAULT, D3DX_DEFAULT, 0, 0, 0, &fx[i]); }
     HANDLE ev = CreateEvent(0, 0, 0, 0); m->SetEventNotification(ev);
     printf("acquire %08lx %08lx\n", k->Acquire(), m->Acquire());
     long sx = 0, bx = 0, bz = 0; int wDown = 0, evK = 0, evB = 0, woke = 0;
@@ -44,7 +46,8 @@ int main() {
           if (dev && !want) { dev->Clear(0, 0, D3DCLEAR_TARGET, 0xff7a8a70, 1, 0); dev->Present(0, 0, 0, 0); }
           static bool froze; if (want && e > 4115 && !froze) { froze = true; Sleep(120); puts("jeu fige"); }
           if (want) { dev->BeginScene(); dev->SetTexture(0, cur); struct V { float x, y, z, w; } v[4] = { { 100, 50, 0, 1 }, { 132, 50, 0, 1 }, { 100, 82, 0, 1 }, { 132, 82, 0, 1 } };
-              dev->SetFVF(D3DFVF_XYZRHW); dev->DrawPrimitiveUP(D3DPT_TRIANGLESTRIP, 2, v, sizeof v[0]); dev->SetTexture(0, 0); dev->EndScene(); dev->Present(0, 0, 0, 0); } }
+              dev->SetFVF(D3DFVF_XYZRHW); dev->DrawPrimitiveUP(D3DPT_TRIANGLESTRIP, 2, v, sizeof v[0]); for (auto *t : fx) if (t) dev->SetTexture(0, t);
+              dev->SetTexture(0, 0); dev->EndScene(); dev->Present(0, 0, 0, 0); } }
         if (i & 1) {
             BYTE s[256]; if (SUCCEEDED(k->GetDeviceState(256, s)) && (s[DIK_W] & 0x80) && (s[DIK_SPACE] & 0x80)) wDown++;
             DIMOUSESTATE ms; if (SUCCEEDED(m->GetDeviceState(sizeof ms, &ms))) { sx += ms.lX; if (ms.lZ) printf("%lu molette %ld\n", GetTickCount(), ms.lZ); }

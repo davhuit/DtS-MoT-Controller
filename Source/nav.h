@@ -3,11 +3,14 @@
 // bon. Meme principe que native.h : adresses verifiees en memoire, abandon si quelque chose differe.
 // Tout se passe sur le fil du jeu, une fois par image ; le fil manette ne depose que des ordres.
 enum { C_TEXT = 1, C_IMAGE, C_EDIT, C_LISTBOX, C_SCROLL, C_PROGRESS, C_BUTTON, C_RICH, C_LIST, C_SMF, C_COMBO };
-enum { NAV_UP = 1, NAV_DOWN, NAV_LEFT, NAV_RIGHT, NAV_OK, NAV_REPEAT = 16 };
+enum { NAV_UP = 1, NAV_DOWN, NAV_LEFT, NAV_RIGHT, NAV_OK, NAV_START, NAV_REPEAT = 16 };
 static volatile LONG g_navCmd;              // ordre du fil manette
 static volatile int g_uiKind;               // 0 : fleches du clavier ; 1 : pointeur ; 2 : pointeur sur une liste ; 3 : sur un curseur ; 4 : sur un champ de saisie
 static volatile bool g_navPad;              // la croix est utilisee (et pas le stick droit)
 static volatile DWORD g_padAt, g_mouseAt;   // derniere action a la manette, a la vraie souris
+static volatile bool g_newg;                // fenetre Select Mission ouverte
+static volatile bool g_credits;             // generique du menu principal : le jeu ne le ferme qu'avec Espace
+static int g_go, g_goRow; static LONG g_goAt; // Select Mission : aller sur START (1), et cliquer (2), une fois la ligne choisie
 static LONG g_clickAt; static int g_clickN; // clics demandes, comptes en images du jeu
 
 #define I32(p, o) (*(int *)((BYTE *)(p) + (o)))
@@ -119,6 +122,23 @@ static const Ctl *Default() {
     const Ctl *b = nullptr; for (int i = 0; i < g_nCtl; i++) { const Ctl &c = g_ctl[i]; if (!b || c.t < b->t - 4 || (c.t <= b->t + 4 && c.l < b->l)) b = &c; }
     return b;
 }
+// Select Mission : choisit la mission sous le pointeur, puis va sur START ; launch : clique aussi.
+static bool NavMission(BYTE *in, bool launch) {
+    const Ctl *l = nullptr; for (int i = 0; i < g_nCtl && !l; i++) if (g_ctl[i].type == C_LIST && Rows(g_ctl[i].p) > 0) l = &g_ctl[i];
+    if (!l) return false;
+    const int x = I32(in, 0x48), y = I32(in, 0x4c), sel = I32(l->p, 0x128); const Ctl *u = Under(x, y);
+    int r = u && u->p == l->p ? RowAt(*l, y) : sel; if (r < 0 || r >= Rows(l->p) || Sep(l->p, r)) return false;
+    if (r != sel) GoRow(in, *l, r, true);
+    g_go = launch ? 2 : 1; g_goRow = r; g_goAt = g_nFrame; return true;
+}
+static void NavGo(BYTE *in) {                // suite, une fois le clic sur la ligne pris en compte
+    if (!g_go || g_clickN) return;
+    if (g_nFrame - g_goAt > 60) { g_go = 0; Log("mission : ligne ou START indisponible"); return; }
+    const Ctl *s = nullptr; bool ok = false;
+    for (int i = 0; i < g_nCtl; i++) { if (I32(g_ctl[i].p, 0x5c) == 0x53545254 /* STRT */) s = &g_ctl[i]; if (g_ctl[i].type == C_LIST && I32(g_ctl[i].p, 0x128) == g_goRow) ok = true; }
+    if (!s || !ok) return;                  // jamais une autre mission que celle visee
+    const bool click = g_go == 2; g_go = 0; GoCtl(in, *s, false); if (click) { Click(1); Log("mission lancee avec Start"); }
+}
 static void NavMove(BYTE *mgr, BYTE *in, int cmd) {
     const bool rep = cmd & NAV_REPEAT; cmd &= 15; const int x = I32(in, 0x48), y = I32(in, 0x4c);
     BYTE *cap = PTR(mgr, 0x19c);
@@ -130,6 +150,7 @@ static void NavMove(BYTE *mgr, BYTE *in, int cmd) {
         i = i < 0 ? 0 : i + (cmd == NAV_DOWN ? 1 : -1); if (i < 0 || i >= n) return;
         SetPointer(in, I32(cap, 0x1c) + U16(cap, 0x18) / 2, top + i * h + h / 2); return;
     }
+    if (cmd == NAV_START) { NavMission(in, true); return; }
     const Ctl *c = Under(x, y);
     if (!c) { if (cmd == NAV_OK) Click(1); else if ((c = Default())) GoCtl(in, *c, false); return; }
     if (c->type == C_EDIT && cmd == NAV_OK) { KbOpen(); return; }
@@ -137,8 +158,8 @@ static void NavMove(BYTE *mgr, BYTE *in, int cmd) {
         const int n = Rows(c->p), sel = I32(c->p, 0x128); int r = sel >= 0 && sel < n ? sel : -1;
         if (cmd == NAV_OK) {
             const int at = RowAt(*c, y); if (at < 0) return;
+            if (g_newg) { NavMission(in, false); return; }                                          // missions : choisit et va sur START
             if (at != sel || (I32(c->p, 0x148) & 0x40)) { Click(1); return; }                       // touches du clavier : le clic lance la saisie
-            for (int i = 0; i < g_nCtl; i++) if (I32(g_ctl[i].p, 0x5c) == 0x53545254 /* STRT */) { GoCtl(in, g_ctl[i], false); return; }   // missions : va sur START
             Click(2); return;                                                                      // sauvegardes : double-clic
         }
         if (cmd <= NAV_DOWN) {
@@ -180,8 +201,9 @@ static void SaveName(char *out, size_t n) {
 }
 static void EditFrame(BYTE *in, bool fresh, bool pad) {     // fresh : la fenetre vient de s'ouvrir
     BYTE *p = nullptr; for (int i = 0; i < g_nCtl && !p; i++) if (g_ctl[i].type == C_EDIT) p = g_ctl[i].p;
-    g_editWin = p && pad; g_dateH = 0; if (!p) { g_kbOpen = false; return; }
+    g_editWin = p && pad; g_dateH = g_hintH = 0; if (!p) { g_kbOpen = false; return; }
     const bool save = *(DWORD *)0x842cf8 == 0x53415645 /* SAVE */; const char *t = (char *)PTR(p, 0x44); if (!t) { EditSet(p, ""); t = (char *)PTR(p, 0x44); if (!t) return; }
+    if (pad) for (int i = 0; i < g_nCtl; i++) if (I32(g_ctl[i].p, 0x5c) == 0x42544f4b) { const Ctl &k = g_ctl[i]; const int h = k.b - k.t; g_hintX = Rect(p, C_EDIT).cx(); g_hintY = k.b + h * 5 / 8; g_hintH = h * 5 / 8; }
     if (save && pad) {      // place libre entre le nom et les boutons
         const Ctl e = Rect(p, C_EDIT); int top = 0; for (int i = 0; i < g_nCtl; i++) if (I32(g_ctl[i].p, 0x5c) == 0x42544f4b) top = g_ctl[i].t;
         if (top - e.b > 10) { g_dateX = e.cx(); g_dateY = (e.b + top) / 2; g_dateH = (top - e.b) * 7 / 10; }
@@ -213,15 +235,20 @@ static bool NavReady() {
     st = ok ? 1 : -1; Log(ok ? "fenetres du jeu : code reconnu" : "fenetres du jeu : version non reconnue, souris au stick droit"); return ok;
 }
 static void NavOff() {
-    g_uiKind = 0; g_clickN = 0;
+    g_uiKind = 0; g_clickN = 0; g_newg = false; g_go = 0;
 #ifndef FAKE_PAD
-    g_editWin = g_kbOpen = false; g_dateH = 0;
+    g_editWin = g_kbOpen = false; g_dateH = g_hintH = 0;
 #endif
 }
 static void Nav() {
     static LONG frame; if (g_nFrame == frame) return;
     frame = g_nFrame; const int cmd = InterlockedExchange(&g_navCmd, 0);
     static DWORD sig, done; static int stable; static struct { DWORD sig; int x, y; } mem[8]; static int nm;
+    InvRead(); g_credits = false;
+    if (!InMenu(GetTickCount())) {          // niveau "gamemenu" sans curseur : generique (ou chargement)
+        char n[48]; const DWORD g = Rd(0x851cdc); if (g && NavReady()) { RdStr(g + 0x170, n, sizeof n); const char *b = n; for (const char *q = n; *q; q++) if (*q == '\\' || *q == '/' || *q == ':') b = q + 1; g_credits = !_stricmp(b, "gamemenu"); }
+    }
+    static bool cr; if (cr != g_credits) { cr = g_credits; Log(cr ? "menu principal sans curseur (credits) : A et B ferment" : "fin des credits"); }
     BYTE *mgr, *in;
     if (!InMenu(GetTickCount()) || !NavReady() || !(mgr = *(BYTE *volatile *)0x8504d0) || !(in = PTR(mgr, 0x7c))) { NavOff(); sig = done = 0; return; }
     const BYTE *ov = *(BYTE *volatile *)0x851f94;           // menu principal : sa liste de gauche repond deja aux fleches
@@ -232,7 +259,7 @@ static void Nav() {
         else for (BYTE *w = PTR(mgr, 0x50); w; w = PTR(w, 4)) if (!Hidden(w)) { int n = g_nCtl; Collect(PTR(w, 0x60), in, 0); if (g_nCtl > n) g_uiSig = g_uiSig * 31 + (DWORD)w; }
     }
     if (!g_nCtl) { NavOff(); sig = done = 0; return; }
-    if (g_uiSig != sig) { sig = g_uiSig; stable = 0; g_clickN = 0; } else stable++;
+    if (g_uiSig != sig) { sig = g_uiSig; stable = 0; g_clickN = 0; g_go = 0; } else stable++;
     if (stable == 3) { static DWORD seen[64]; static int ns; bool old = false; DWORD key = 0; for (int i = 0; i < g_nCtl; i++) key = key * 31 + I32(g_ctl[i].p, 0x5c); for (DWORD s : seen) old |= s == key;
         if (!old && ns < 64) { seen[ns++] = key; Log("fenetre du jeu %08lx : %d controles utilisables", sig, g_nCtl); for (BYTE *w = PTR(mgr, 0x50); w; w = PTR(w, 4)) if (!Hidden(w) && (w == modal || !modal || Hidden(modal))) { char id[5]; Tag(I32(w, 0x5c), id); Log(" %s", id); DumpUi(PTR(w, 0x60), 1); } } }
     // Nouvelle fenetre ouverte a la manette : pointeur sur le dernier choix, sinon sur le choix par defaut.
@@ -245,6 +272,10 @@ static void Nav() {
         }
     }
     EditFrame(in, fresh, pad);
+    bool list1 = false, strt = false; for (int i = 0; i < g_nCtl; i++) list1 |= g_ctl[i].type == C_LIST;
+    for (BYTE *w = PTR(mgr, 0x50); w; w = PTR(w, 4)) if (!Hidden(w) && I32(w, 0x5c) == 0x4e455747 /* NEWG */ && (!modal || Hidden(modal) || modal == w)) strt = true;
+    g_newg = list1 && strt; if (!g_newg) g_go = 0;
+    NavGo(in);
     if (cmd && !g_clickN && !g_kbOpen) {
         NavMove(mgr, in, cmd); int i = 0; while (i < 8 && mem[i].sig != sig) i++;
         if (i == 8) i = nm++ & 7;

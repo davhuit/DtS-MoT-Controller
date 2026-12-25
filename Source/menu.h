@@ -29,7 +29,8 @@ static void OptSave() {
     Log("reglages enregistres : %s", ok ? "ok" : "ECHEC");
 }
 
-struct Panel { IDirect3DDevice9 *dev = nullptr; IDirect3DTexture9 *tex = nullptr, *dot = nullptr, *hint = nullptr; int W = 0, H = 0, dotS = 0, hw = 0, hh = 0; LONG rev = -1; DWORD *px = nullptr; };
+#define C(q) (q).r, (q).g, (q).b
+struct Panel { IDirect3DDevice9 *dev = nullptr; IDirect3DTexture9 *tex = nullptr, *dot = nullptr, *hint = nullptr; int W = 0, H = 0, dotS = 0, hw = 0, hh = 0; LONG rev = -1; DWORD *px = nullptr, *bg = nullptr; };
 static Panel g_p;
 static void Box(DWORD *im, int W, int H, float x, float y, float w, float h, float r, float g, float b, float a) {
     int x0 = (int)(x + .5f), y0 = (int)(y + .5f), x1 = (int)(x + w + .5f), y1 = (int)(y + h + .5f);
@@ -49,40 +50,58 @@ static IDirect3DTexture9 *Upload(IDirect3DDevice9 *d, IDirect3DTexture9 *t, cons
     D3DLOCKED_RECT lr; if (SUCCEEDED(t->LockRect(0, &lr, nullptr, 0))) { for (int y = 0; y < H; y++) memcpy((BYTE *)lr.pBits + y * lr.Pitch, px + y * W, W * 4); t->UnlockRect(0); }
     return t;
 }
+// Fond d'un panneau, calcule une fois par taille puis recopie.
+static void Back(Panel &p, float s) {
+    const int W = p.W, H = p.H; if (p.bg) { memcpy(p.px, p.bg, W * H * 4); return; }
+    memset(p.px, 0, W * H * 4);
+    if (!TH.paper) { Box(p.px, W, H, 0, 0, (float)W, (float)H, 150, 146, 120, .75f); const int m = (int)(2 * s); for (int y = m; y < H - m; y++) for (int x = m; x < W - m; x++) p.px[y * W + x] = 0xF41A1E1A; }
+    else {      // cuir arrondi, couture, feuille de papier
+        const float R = 26 * s, bd = 17 * s, st = 8 * s;
+        for (int y = 0; y < H; y++) for (int x = 0; x < W; x++) {
+            const float hx = W / 2.f, hy = H / 2.f, qx = fabsf(x + .5f - hx) - hx + R, qy = fabsf(y + .5f - hy) - hy + R, ax = qx > 0 ? qx : 0, ay = qy > 0 ? qy : 0;
+            const float d = R - sqrtf(ax * ax + ay * ay) - (qx > qy ? (qx < 0 ? qx : 0) : (qy < 0 ? qy : 0)), al = Clamp01(d + .5f); if (al <= 0) continue;     // d : distance au bord
+            const float v = Paper(x, y, H), l = v * (d < 3 * s ? .62f : d > bd - 3 * s ? .55f : 1); DWORD c = Mix(0, 90 * l, 45 * l, 28 * l, al);
+            const float run = qx > qy ? (float)y : (float)x; if (fabsf(d - st) < 1.1f * s && fmodf(run, 13 * s) < 8 * s) c = Mix(c, 196, 152, 84, .8f);
+            const float in = d - bd, k = Clamp01(in + .5f); if (k > 0) { const float e = in < 14 * s ? .80f + .20f * in / (14 * s) : 1; c = Mix(c, TH.back.r * v * e, TH.back.g * v * e, TH.back.b * v * e, k); }
+            p.px[y * W + x] = c;
+        }
+    }
+    if ((p.bg = (DWORD *)malloc(W * H * 4))) memcpy(p.bg, p.px, W * H * 4);
+}
 static float Resp(float x) { if (x <= g_dead) return 0; float n = (x - g_dead) / (1 - g_dead); return powf(n > 1 ? 1 : n, g_curve); }
 // Positions dans un ecran de 1080 lignes.
 enum { P_W = 1180, P_H = 700, G_X = 740, G_Y = 128, G_S = 300, B_X = 740, B_Y = 500, B_W = 380, B_H = 26 };
 
 static LARGE_INTEGER Tick() { LARGE_INTEGER t; QueryPerformanceCounter(&t); return t; }
 static void PanelBuild(float s) {
-    const int W = g_p.W, H = g_p.H; DWORD *im = g_p.px; memset(im, 0, W * H * 4); const int row = g_cfgRow;
+    const int W = g_p.W, H = g_p.H; DWORD *im = g_p.px; const int row = g_cfgRow;
     auto B = [&](float x, float y, float w, float h, float r, float g, float b, float a) { Box(im, W, H, x * s, y * s, w * s, h * s, r, g, b, a); };
     auto T = [&](const char *t, float x, float y, int px, float r, float g, float b, int al) { int p = (int)(px * s + .5f); Text(im, W, t, x * s, y * s, p < 10 ? 10 : p, r, g, b, al, H); };
     const LARGE_INTEGER t0 = Tick();
-    B(0, 0, P_W, P_H, 150, 146, 120, .75f);
-    for (int y = (int)(2 * s); y < H - (int)(2 * s); y++) for (int x = (int)(2 * s); x < W - (int)(2 * s); x++) im[y * W + x] = 0xF41A1E1A;
-    T("Controller", 40, 48, 34, 240, 234, 212, -1); B(40, 80, P_W - 80, 2, 150, 146, 120, .8f);
+    Back(g_p, s);
+    T("Controller", 40, 48, 34, C(TH.text), -1); B(40, 80, P_W - 80, 2, C(TH.line), .8f);
     for (int i = 0; i < N_OPT; i++) {
         const float y = 100 + i * 50; const bool on = i == row; char v[32]; OptText(g_opt[i], v, sizeof v);
-        if (on) B(30, y, 650, 42, 214, 204, 170, .96f);
-        T(g_opt[i].name, 46, y + 21, 23, on ? 24 : 232, on ? 24 : 226, on ? 20 : 204, -1);
-        char l[48]; snprintf(l, sizeof l, on ? "<  %s  >" : "%s", v); T(l, 580, y + 21, 23, on ? 24 : 232, on ? 24 : 226, on ? 20 : 204, 0);
+        if (on) B(30, y, 650, 42, C(TH.sel), TH.selA);
+        T(g_opt[i].name, 46, y + 21, 23, C(on ? TH.onSel : TH.text), -1);
+        char l[48]; snprintf(l, sizeof l, on ? "<  %s  >" : "%s", v); T(l, 580, y + 21, 23, C(on ? TH.onSel : TH.text), 0);
     }
     // courbe du stick droit
-    T("Right stick response", G_X, G_Y - 18, 19, 200, 194, 172, -1);
-    B(G_X, G_Y, G_S, G_S, 0, 0, 0, .55f); B(G_X + G_S * g_dead, G_Y, 2, G_S, 150, 146, 120, .7f);
+    const DWORD plot = 0xFF000000 | (DWORD)TH.plot.r << 16 | (DWORD)TH.plot.g << 8 | (DWORD)TH.plot.b;
+    T("Right stick response", G_X, G_Y - 18, 19, C(TH.dim), -1);
+    B(G_X, G_Y, G_S, G_S, 0, 0, 0, TH.wellA); B(G_X + G_S * g_dead, G_Y, 2, G_S, C(TH.line), .7f);
     { const int gx = (int)(G_X * s), gy = (int)(G_Y * s), gs = (int)(G_S * s); int last = gy + gs - 1; const int th = s < 1 ? 1 : (int)(2 * s);
       for (int x = 0; x < gs; x++) { int y = gy + gs - 1 - (int)(Resp((float)x / (gs - 1)) * (gs - 1)); int a = y < last ? y : last, b = y < last ? last : y;
-          for (int Y = a - th; Y <= b; Y++) for (int k = 0; k <= th; k++) if (Y >= gy && gx + x + k < gx + gs) im[Y * W + gx + x + k] = 0xFFE0B060; last = y; } }
+          for (int Y = a - th; Y <= b; Y++) for (int k = 0; k <= th; k++) if (Y >= gy && gx + x + k < gx + gs) im[Y * W + gx + x + k] = plot; last = y; } }
     // stick gauche : rien / marche / course
-    T("Left stick", B_X, B_Y - 18, 19, 200, 194, 172, -1);
+    T("Left stick", B_X, B_Y - 18, 19, C(TH.dim), -1);
     const float run = g_runAt > 1 ? 1 : g_runAt < g_deadL ? g_deadL : g_runAt;
-    B(B_X, B_Y, B_W * g_deadL, B_H, 0, 0, 0, .6f); B(B_X + B_W * g_deadL, B_Y, B_W * (run - g_deadL), B_H, 96, 110, 84, 1); B(B_X + B_W * run, B_Y, B_W * (1 - run), B_H, 176, 120, 60, 1);
-    if (run - g_deadL > .15f) T("Walk", B_X + B_W * (run + g_deadL) / 2, B_Y + B_H + 16, 17, 200, 194, 172, 0);
-    if (1 - run > .1f) T("Run", B_X + B_W * (run + 1) / 2, B_Y + B_H + 16, 17, 200, 194, 172, 0);
-    T(g_opt[row].h1, 46, 582, 20, 232, 226, 204, -1); T(g_opt[row].h2, 46, 608, 20, 232, 226, 204, -1);
-    B(40, 636, P_W - 80, 2, 150, 146, 120, .5f);
-    T("D-pad: select, change     LB / RB: faster     X: default     B: save and close", P_W / 2.f, 668, 20, 200, 194, 172, 0);
+    B(B_X, B_Y, B_W * g_deadL, B_H, 0, 0, 0, TH.paper ? .35f : .6f); B(B_X + B_W * g_deadL, B_Y, B_W * (run - g_deadL), B_H, C(TH.walk), 1); B(B_X + B_W * run, B_Y, B_W * (1 - run), B_H, C(TH.run), 1);
+    if (run - g_deadL > .15f) T("Walk", B_X + B_W * (run + g_deadL) / 2, B_Y + B_H + 16, 17, C(TH.dim), 0);
+    if (1 - run > .1f) T("Run", B_X + B_W * (run + 1) / 2, B_Y + B_H + 16, 17, C(TH.dim), 0);
+    T(g_opt[row].h1, 46, 582, 20, C(TH.text), -1); T(g_opt[row].h2, 46, 608, 20, C(TH.text), -1);
+    B(40, 636, P_W - 80, 2, C(TH.line), .5f);
+    T("D-pad: select, change     LB / RB: faster     X: default     B: save and close", P_W / 2.f, 663, 20, C(TH.dim), 0);
     static int n; if (n++ < 3) { LARGE_INTEGER f; QueryPerformanceFrequency(&f); Log("menu Controller dessine en %.1f ms", (Tick().QuadPart - t0.QuadPart) * 1000.0 / f.QuadPart); }
 }
 static void MenuDraw(IDirect3DDevice9 *d, bool hint) {
@@ -91,7 +110,7 @@ static void MenuDraw(IDirect3DDevice9 *d, bool hint) {
     const int W = (int)(P_W * s), H = (int)(P_H * s); if (W < 200) return;
     if (g_p.dev != d || g_p.W != W || g_p.H != H) {
         for (IDirect3DTexture9 **t : { &g_p.tex, &g_p.dot, &g_p.hint }) { if (*t && g_p.dev == d) (*t)->Release(); *t = nullptr; }
-        free(g_p.px); g_p.px = (DWORD *)malloc(W * H * 4); g_p.dev = d; g_p.W = W; g_p.H = H; g_p.rev = -1; if (!g_p.px) { g_p.W = 0; return; }
+        free(g_p.px); free(g_p.bg); g_p.bg = nullptr; g_p.px = (DWORD *)malloc(W * H * 4); g_p.dev = d; g_p.W = W; g_p.H = H; g_p.rev = -1; if (!g_p.px) { g_p.W = 0; return; }
         const int n = g_p.dotS = (int)(16 * s) + 4; DWORD *p = (DWORD *)calloc(n * n, 4);
         if (p) { for (int y = 0; y < n; y++) for (int x = 0; x < n; x++) { float dx = x + .5f - n / 2.f, dy = y + .5f - n / 2.f, r = sqrtf(dx * dx + dy * dy);
                 p[y * n + x] = Mix(Mix(0, 0, 0, 0, Clamp01(n / 2.f - r)), 255, 250, 235, Clamp01(n / 2.f - 2 - r)); }
@@ -106,5 +125,7 @@ static void MenuDraw(IDirect3DDevice9 *d, bool hint) {
         const float x = (float)(((int)ds.Width - W) / 2), y = (float)(((int)ds.Height - H) / 2), h = g_p.dotS / 2.f; o.Quad(g_p.tex, x, y, (float)W, (float)H);
         const float l = Clamp01(g_liveL), r = Clamp01(g_liveR);
         if (g_p.dot) { o.Quad(g_p.dot, x + (G_X + G_S * r) * s - h, y + (G_Y + G_S * (1 - Resp(r))) * s - h, h * 2, h * 2); o.Quad(g_p.dot, x + (B_X + B_W * l) * s - h, y + (B_Y + B_H / 2) * s - h, h * 2, h * 2); }
+        FxPanel(d, (float)ds.Width, (float)ds.Height, x, y, (float)W, (float)H, floorf(26 * s));
     } else if (hint && g_p.hint) o.Quad(g_p.hint, ds.Width - g_p.hw - 20 * s, ds.Height - g_p.hh - 20 * s, (float)g_p.hw, (float)g_p.hh);
 }
+#undef C
