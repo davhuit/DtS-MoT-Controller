@@ -222,7 +222,8 @@ Compilée depuis Linux avec MinGW-w64, SDL3 intégré : une seule DLL à install
 - « Break », dans la liste des touches du jeu, est le frein de la voiture, mal orthographié.
 - Hiei- a proposé RT pour accélérer et LT pour freiner. Le jeu n'écoute pas le tir en voiture, donc on n'y perd rien. LT
   freine, puis recule une fois à l'arrêt. Avant, il envoyait le clic droit, qui fait sortir le joueur.
-- Le stick gauche ne fait que tourner, et B freine aussi.
+- Le stick gauche ne fait que tourner. Au début, B freinait aussi, mais Hiei- l'a trouvé peu utile, sauf si c'était un frein à
+  main. Ce n'en est pas un : le jeu n'a qu'un seul frein, celui que LT utilise déjà. B ne fait plus rien en voiture.
 - **Zoom de la lunette** : le jeu n'a qu'un niveau, x9, et Hiei- trouvait difficile de viser avec. Comme dans
   DXController-Revision, il y en a maintenant trois : x3, x4,5 et x9, jamais plus que l'original. La lunette s'ouvre sur x3,
   la croix haut / bas change le zoom. La vitesse de visée suit le zoom. C'est le premier changement dans le
@@ -266,5 +267,5 @@ Compilée depuis Linux avec MinGW-w64, SDL3 intégré : une seule DLL à install
 ## Manques connus
 
 - Triches : la page s'ouvre et marche en jeu, mais l'effet de chacune reste à vérifier.
-- Conduite : Hiei- a pu rouler, mais le frein, la marche arrière et le klaxon restent à vérifier un par un.
+- Conduite : Hiei- a pu rouler, mais la marche arrière et le klaxon restent à vérifier un par un.
 - Pas testés : MoTmod, son Addon, la version GOG, les autres manettes.
