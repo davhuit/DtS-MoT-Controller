@@ -207,7 +207,48 @@ Built from Linux with MinGW-w64, with SDL3 linked in: a single DLL to install.
 
   ![SVT-40 scope](docs/screenshots/sniper-scope.jpg)
 
+## 11. Driving and scope zoom (v0.0.10)
+
+*v0.0.10 is being tested: the DLL in Install is still v0.0.9.*
+
+- "Break", in the game's key list, is the car brake, misspelled.
+- Hiei- suggested RT to accelerate and LT to brake. The game does not listen to the fire button in a car, so nothing is
+  lost. LT brakes, then reverses once stopped. It used to send the right click, which makes the player get out.
+- The left stick only steers, and B also brakes.
+- **Scope zoom**: the game has a single level, x9, and Hiei- found it hard to aim with. As in DXController-Revision, there are
+  now three: x3, x4.5 and x9, never more than the original. The scope opens at x3, D-pad up / down changes it. Aiming speed follows the zoom. This is the first change to how the game itself behaves; it is only made in memory.
+
+  ![The three zoom levels](docs/screenshots/scope-zooms.jpg)
+
+- In game: the three levels work. First version: the D-pad only zoomed while LT was held, but the game lets go of LT once in
+  the scope. Fixed.
+- **Holding LT**: in the game, one press enters the scope, another leaves it, and holding the same button once inside holds the
+  breath for 3 seconds. Hiei- found it odd on a controller. LT can now be held to stay in the scope, and RB holds the breath.
+- **Gameplay assists**: a new page in the Controller menu, also his idea, to turn the zoom levels and the held LT on or off.
+  Both work in game. They are off by default, so that the game stays as it was unless the player asks for them.
+
+  ![Gameplay assists page](docs/screenshots/gameplay-assists.jpg)
+
+## 12. Cheats page (v0.0.10)
+
+- Hiei- asked whether the game had cheats, first of all to reach a car and test driving. It does: its hidden console has a
+  "cheat" command (invisible, silent, no AI, disguises, mission complete), an invincibility setting and a command that opens
+  every mission.
+- They are now in a **Cheats** page of the Controller menu, with others that the game does not have: infinite ammo and breath,
+  steady scope, no weight limit, items on demand, vehicles unlocked, HUD hidden, a remembered place to return to, and
+  **Go to the next vehicle**.
+
+  ![Cheats page](docs/screenshots/cheats-page.jpg)
+
+- First try of "Go to the next vehicle": Hiei- appeared inside the car, and it blew up. The game counts about 10 units per
+  meter, not 1, so he landed 26 cm from its center. He now lands where the game itself puts a driver who gets out.
+- Everything goes back to No when the game restarts, and nothing is written in `dtspad.ini`.
+- Left out: showing everyone on the map. In the game's code, the map already draws everyone on the current floor, except
+  those the mission hides on purpose.
+
 ## Known gaps
 
-- Not checked yet: driving, with its brake (LB + RB), which the game misspells "Break".
+- Cheats: the page opens and works in game, but the effect of each cheat is still to be checked, and so is the new landing
+  spot next to vehicles.
+- Driving has not been checked in game yet.
 - Not tested: MoTmod, its Addon, the GOG version, other controllers.

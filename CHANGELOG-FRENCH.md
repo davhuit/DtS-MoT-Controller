@@ -215,7 +215,53 @@ Compilée depuis Linux avec MinGW-w64, SDL3 intégré : une seule DLL à install
 
   ![Lunette du SVT-40](docs/screenshots/sniper-scope.jpg)
 
+## 11. La conduite et le zoom de la lunette (v0.0.10)
+
+*La v0.0.10 est en cours de test : la DLL du dossier Install est encore la v0.0.9.*
+
+- « Break », dans la liste des touches du jeu, est le frein de la voiture, mal orthographié.
+- Hiei- a proposé RT pour accélérer et LT pour freiner. Le jeu n'écoute pas le tir en voiture, donc on n'y perd rien. LT
+  freine, puis recule une fois à l'arrêt. Avant, il envoyait le clic droit, qui fait sortir le joueur.
+- Le stick gauche ne fait que tourner, et B freine aussi.
+- **Zoom de la lunette** : le jeu n'a qu'un niveau, x9, et Hiei- trouvait difficile de viser avec. Comme dans
+  DXController-Revision, il y en a maintenant trois : x3, x4,5 et x9, jamais plus que l'original. La lunette s'ouvre sur x3,
+  la croix haut / bas change le zoom. La vitesse de visée suit le zoom. C'est le premier changement dans le
+  comportement du jeu lui-même ; il n'est fait qu'en mémoire.
+
+  ![Les trois niveaux de zoom](docs/screenshots/scope-zooms.jpg)
+
+- En jeu : les trois niveaux marchent. Première version : la croix ne zoomait qu'en tenant LT, alors que le jeu permet de
+  le lâcher une fois dans la lunette. Corrigé.
+- **LT maintenu** : dans le jeu, un appui fait entrer dans la lunette, un autre en fait sortir, et tenir ce même bouton une
+  fois dedans retient la respiration 3 secondes. Hiei- trouvait ça bizarre à la manette. On peut maintenant tenir LT pour
+  rester dans la lunette, et RB retient la respiration.
+- **Gameplay assists** : une nouvelle page du menu Controller, aussi son idée, pour activer ou non les niveaux de zoom et le
+  LT maintenu. Les deux marchent en jeu. Elles sont désactivées par défaut : le jeu reste comme à l'origine tant que le
+  joueur ne les demande pas.
+
+  ![Page Gameplay assists](docs/screenshots/gameplay-assists.jpg)
+
+## 12. La page Cheats (v0.0.10)
+
+- Hiei- a demandé si le jeu avait des triches, d'abord pour atteindre une voiture et tester la conduite. Il en a : sa console
+  cachée a une commande « cheat » (invisible, silencieux, sans IA, déguisements, mission réussie), un réglage
+  d'invincibilité et une commande qui ouvre toutes les missions.
+- Elles sont maintenant dans une page **Cheats** du menu Controller, avec d'autres que le jeu n'a pas : munitions et souffle
+  infinis, lunette stable, pas de limite de poids, objets à la demande, véhicules débloqués, interface cachée, un endroit
+  retenu où revenir, et **Go to the next vehicle** (aller au véhicule suivant).
+
+  ![Page Cheats](docs/screenshots/cheats-page.jpg)
+
+- Premier essai de « Go to the next vehicle » : Hiei- est apparu dans la voiture, qui a explosé. Le jeu compte environ
+  10 unités par mètre, pas 1 : il arrivait donc à 26 cm du centre. Il est maintenant posé là où le jeu met lui-même un
+  conducteur qui descend.
+- Tout revient à « No » quand le jeu redémarre, et rien n'est écrit dans `dtspad.ini`.
+- Laissé de côté : montrer tout le monde sur la carte. D'après le code du jeu, la carte dessine déjà tous les personnages de
+  l'étage, sauf ceux que la mission cache exprès.
+
 ## Manques connus
 
-- Pas encore vérifiée : la conduite, avec son frein (LB + RB), que le jeu écrit « Break » par erreur.
+- Triches : la page s'ouvre et marche en jeu, mais l'effet de chacune reste à vérifier, comme le nouveau point d'arrivée à
+  côté des véhicules.
+- La conduite n'a pas encore été vérifiée en jeu.
 - Pas testés : MoTmod, son Addon, la version GOG, les autres manettes.
