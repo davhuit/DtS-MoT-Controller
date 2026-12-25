@@ -343,5 +343,4 @@ Compilée depuis Linux avec MinGW-w64, SDL3 intégré : une seule DLL à install
 
 ## Manques connus
 
-- Triches : toutes vérifiées en jeu. « Invisible » ne cache pas le bruit : c'est le rôle de « Silent ».
 - Pas testés : MoTmod, son Addon, les autres manettes.

@@ -326,5 +326,4 @@ Built from Linux with MinGW-w64, with SDL3 linked in: a single DLL to install.
 
 ## Known gaps
 
-- Cheats: all checked in game. "Invisible" does not hide your noises: that is what "Silent" is for.
 - Not tested: MoTmod, its Addon, other controllers.
