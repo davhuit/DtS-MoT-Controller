@@ -343,6 +343,9 @@ Compilée depuis Linux avec MinGW-w64, SDL3 intégré : une seule DLL à install
 
 ## Manques connus
 
-- Pas testés : MoTmod et son Addon.
+- MoTmod 1.11 (version GOG) : il démarre et la manette marche. Pas encore joué plus loin. Son Addon n'a pas été testé.
+- Si MoTmod se ferme tout seul au bout de quelques secondes : les fichiers texte téléchargés sur son GitHub ont des fins de ligne
+  Unix (LF), que le jeu ne sait pas lire. Il faut convertir ses fichiers `.txt`, `.lua` et `Scripts/startup.shad` en fins de ligne
+  Windows (CRLF), et copier `intro_3.vid` depuis le premier Death to Spies. Le mod manette n'y est pour rien.
 - Testé seulement avec une manette Xbox One. Les autres (PlayStation, Switch Pro...) devraient marcher aussi, puisque SDL3 les
   connaît, mais les noms de boutons affichés à l'écran sont toujours ceux de la Xbox.

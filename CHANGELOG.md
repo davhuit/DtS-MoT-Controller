@@ -326,6 +326,9 @@ Built from Linux with MinGW-w64, with SDL3 linked in: a single DLL to install.
 
 ## Known gaps
 
-- Not tested: MoTmod and its Addon.
+- MoTmod 1.11 (GOG version): it starts and the controller works. Not played further yet. Its Addon has not been tested.
+- If MoTmod closes by itself after a few seconds: the text files in its GitHub download have Unix line endings (LF), which the game
+  cannot read. Convert its `.txt`, `.lua` and `Scripts/startup.shad` files to Windows line endings (CRLF), and copy `intro_3.vid`
+  from the first Death to Spies. This has nothing to do with the controller mod.
 - Only tested with an Xbox One controller. Others (PlayStation, Switch Pro...) should work too, since SDL3 knows them, but the
   button names shown on screen are always the Xbox ones.

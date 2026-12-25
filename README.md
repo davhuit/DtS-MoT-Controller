@@ -9,7 +9,8 @@ a wheel for weapons and items, a settings menu and an on-screen keyboard.
 ![Weapon and item wheel](docs/screenshots/wheel-inventory.jpg)
 
 **Tested on:** the Steam and GOG versions, without mods, with an Xbox One controller. Other controllers known to
-SDL3 (PlayStation, Switch Pro...) should work, with Xbox button names on screen. MoTmod and its Addon have not been tested yet.
+SDL3 (PlayStation, Switch Pro...) should work, with Xbox button names on screen. It also
+works with MoTmod 1.11 (only a quick test so far); its Addon has not been tested yet.
 
 ## Credits
 
