@@ -337,7 +337,11 @@ Compilée depuis Linux avec MinGW-w64, SDL3 intégré : une seule DLL à install
 - La triche débloquait les véhicules sans rien dire. Elle annonce maintenant combien elle en a ouvert, ou qu'aucun n'était bloqué.
 - « No weight limit » : Hiei- porte ce qu'il veut, le jeu affiche une limite de 999 kg.
 - **Inventaire** : Hiei- ne savait pas comment prendre un objet sur un corps, et rien dans le jeu ne le dit. Un rappel s'affiche
-  maintenant en bas de l'écran : X déplace l'objet, RT maintenu le fait glisser, Y ferme. À vérifier en jeu.
+  maintenant en bas de l'écran : X déplace l'objet, RT maintenu le fait glisser, B ferme.
+  En jeu : il ne cache rien. Il disait d'abord Y, la touche inventaire du jeu ; Hiei- a fait remarquer que B ferme tout le reste, donc B
+  ferme maintenant aussi l'inventaire.
+
+  ![Rappel sous l'inventaire, première version](docs/screenshots/inventory-reminder.jpg)
 
 ## Manques connus
 

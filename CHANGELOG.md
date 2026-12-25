@@ -320,7 +320,11 @@ Built from Linux with MinGW-w64, with SDL3 linked in: a single DLL to install.
 - The cheat unlocked the vehicles without a word. It now says how many it opened, or that none was locked.
 - "No weight limit": Hiei- carries what he wants, the game shows a limit of 999 kg.
 - **Inventory**: Hiei- did not know how to take an item from a body, and nothing in the game says so. A reminder now shows at the
-  bottom of the screen: X moves the item, RT held drags it, Y closes. To be checked in game.
+  bottom of the screen: X moves the item, RT held drags it, B closes.
+  In game: it hides nothing. It first said Y, the game's inventory key; Hiei- pointed out that B closes everything else, so B now
+  closes the inventory too.
+
+  ![Reminder under the inventory, first version](docs/screenshots/inventory-reminder.jpg)
 
 ## Known gaps
 
