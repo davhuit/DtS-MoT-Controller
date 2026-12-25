@@ -218,7 +218,13 @@ Built from Linux with MinGW-w64, with SDL3 linked in: a single DLL to install.
   the game has a single brake, the one LT already uses. B no longer brakes.
 - Hiei-'s next idea: B, held, to look behind, and the horn on RB. The game stops the camera at 90 degrees on each side; the mod
   turns it right around while B is held, then gives back the previous view. It is a third line in Gameplay assists, off by
-  default. In a car, map size moves from RB to the right stick click; Back still shows the map. To be checked in game.
+  default. In a car, map size moves from RB to the right stick click; Back still shows the map. In game: it works.
+
+  ![Normal view, then rear view](docs/screenshots/rear-view.jpg)
+
+- **LT braked but never reversed.** The mod waited for the car to be under 2 km/h, but read its speed ten times too high
+  (the same mistake with the game's units as in the Cheats page): it was really waiting for 0.2 km/h. It now uses the game's
+  own speedometer function, which also tells forward from backward. To be checked in game.
 - **Scope zoom**: the game has a single level, x9, and Hiei- found it hard to aim with. As in DXController-Revision, there are
   now three: x3, x4.5 and x9, never more than the original. The scope opens at x3, D-pad up / down changes it. Aiming speed follows the zoom. This is the first change to how the game itself behaves; it is only made in memory.
 
@@ -249,6 +255,11 @@ Built from Linux with MinGW-w64, with SDL3 linked in: a single DLL to install.
 - Second try, in Lightning: Hiei- lands next to the vehicle, gets in and drives. Then it blows up. The likely culprit is the
   mission itself: the airfield is surrounded by a minefield, which sets off an explosion under the player five times a second.
   God mode protects him, not the vehicle. New cheat: **No minefield**. The log now also notes where he gets out, to be sure.
+- Third try, without the new cheat: it blew up again in the same area. Hiei-'s screenshot shows why, on the right of the path:
+  "Achtung Minen!".
+
+  ![Minefield sign](docs/screenshots/minefield-sign.jpg)
+
 - Everything goes back to No when the game restarts, and nothing is written in `dtspad.ini`.
 - Left out: showing everyone on the map. In the game's code, the map already draws everyone on the current floor, except
   those the mission hides on purpose.
@@ -256,5 +267,5 @@ Built from Linux with MinGW-w64, with SDL3 linked in: a single DLL to install.
 ## Known gaps
 
 - Cheats: the page opens and works in game, but the effect of each cheat is still to be checked.
-- Driving: Hiei- could drive, but braking, reversing and the horn are still to be checked one by one.
+- Driving: Hiei- could drive, but reversing and the horn are still to be checked.
 - Not tested: MoTmod, its Addon, the GOG version, other controllers.

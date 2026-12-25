@@ -227,7 +227,13 @@ Compilée depuis Linux avec MinGW-w64, SDL3 intégré : une seule DLL à install
 - L'idée suivante de Hiei- : B, maintenu, pour regarder derrière, et le klaxon sur RB. Le jeu arrête la caméra à 90 degrés de
   chaque côté ; le mod la retourne complètement tant que B est tenu, puis rend la vue d'avant. C'est une troisième ligne
   dans Gameplay assists, désactivée par défaut. En voiture, la taille de la carte passe de RB au clic du stick droit ; Back
-  affiche toujours la carte. À vérifier en jeu.
+  affiche toujours la carte. En jeu : ça marche.
+
+  ![Vue normale, puis vue arrière](docs/screenshots/rear-view.jpg)
+
+- **LT freinait mais ne reculait jamais.** Le mod attendait que la voiture passe sous 2 km/h, mais lisait une vitesse dix fois
+  trop grande (la même erreur sur les unités du jeu que dans la page Cheats) : il attendait en fait 0,2 km/h. Il utilise
+  maintenant la fonction du compteur du jeu, qui distingue aussi la marche avant de la marche arrière. À vérifier en jeu.
 - **Zoom de la lunette** : le jeu n'a qu'un niveau, x9, et Hiei- trouvait difficile de viser avec. Comme dans
   DXController-Revision, il y en a maintenant trois : x3, x4,5 et x9, jamais plus que l'original. La lunette s'ouvre sur x3,
   la croix haut / bas change le zoom. La vitesse de visée suit le zoom. C'est le premier changement dans le
@@ -264,6 +270,11 @@ Compilée depuis Linux avec MinGW-w64, SDL3 intégré : une seule DLL à install
   la mission elle-même : l'aérodrome est entouré d'un champ de mines, qui déclenche une explosion sous le joueur cinq fois
   par seconde. L'invincibilité le protège, lui, pas le véhicule. Nouvelle triche : **No minefield**. Le journal note aussi
   où il descend, pour en être sûr.
+- Troisième essai, sans la nouvelle triche : nouvelle explosion, dans le même secteur. La capture de Hiei- montre pourquoi, à droite du
+  chemin : « Achtung Minen! ».
+
+  ![Panneau du champ de mines](docs/screenshots/minefield-sign.jpg)
+
 - Tout revient à « No » quand le jeu redémarre, et rien n'est écrit dans `dtspad.ini`.
 - Laissé de côté : montrer tout le monde sur la carte. D'après le code du jeu, la carte dessine déjà tous les personnages de
   l'étage, sauf ceux que la mission cache exprès.
@@ -271,5 +282,5 @@ Compilée depuis Linux avec MinGW-w64, SDL3 intégré : une seule DLL à install
 ## Manques connus
 
 - Triches : la page s'ouvre et marche en jeu, mais l'effet de chacune reste à vérifier.
-- Conduite : Hiei- a pu rouler, mais le frein, la marche arrière et le klaxon restent à vérifier un par un.
+- Conduite : Hiei- a pu rouler, mais la marche arrière et le klaxon restent à vérifier.
 - Pas testés : MoTmod, son Addon, la version GOG, les autres manettes.
