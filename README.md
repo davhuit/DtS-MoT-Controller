@@ -10,7 +10,7 @@ a wheel for weapons and items, a settings menu and an on-screen keyboard.
 
 **Tested on:** the Steam and GOG versions, without mods, with an Xbox One controller. Other controllers known to
 SDL3 (PlayStation, Switch Pro...) should work, with Xbox button names on screen. It also
-works with MoTmod 1.11 (only a quick test so far); its Addon has not been tested yet.
+works with MoTmod 1.11 and Liz Shaw's Addon v15.0 (only a quick test so far).
 
 ## Credits
 

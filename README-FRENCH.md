@@ -10,7 +10,7 @@ roue pour les armes et les objets, un menu de réglages et un clavier virtuel.
 
 **Testé sur :** les versions Steam et GOG, sans mod, avec une manette Xbox One. Les autres manettes
 connues de SDL3 (PlayStation, Switch Pro...) devraient marcher, avec les noms de boutons Xbox à l'écran. Il marche
-aussi avec MoTmod 1.11 (juste un essai rapide pour l'instant) ; son Addon n'a pas encore été testé.
+aussi avec MoTmod 1.11 et l'Addon v15.0 de Liz Shaw (juste un essai rapide pour l'instant).
 
 ## Crédits
 
