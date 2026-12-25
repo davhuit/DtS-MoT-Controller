@@ -290,6 +290,20 @@ Compilée depuis Linux avec MinGW-w64, SDL3 intégré : une seule DLL à install
 - Laissé de côté : montrer tout le monde sur la carte. D'après le code du jeu, la carte dessine déjà tous les personnages de
   l'étage, sauf ceux que la mission cache exprès.
 
+## 13. La trousse de soins depuis la roue (v0.0.11)
+
+*La v0.0.11 est en cours de test : la DLL du dossier Install est encore la v0.0.10.*
+
+- Hiei- n'arrivait pas à utiliser une trousse de soins, ni avec la roue ni autrement. Deux causes :
+  - avec l'invincibilité, la vie reste pleine, et le jeu ignore alors la trousse sans rien dire ;
+  - le jeu veut la touche tenue jusqu'à ce que la jauge de soin soit pleine, mais la roue n'envoyait qu'un appui court : le
+    soin était aussitôt annulé.
+- Après le choix de la trousse dans la roue, le mod tient maintenant la touche jusqu'à ce que la vie soit pleine. N'importe
+  quel bouton annule. Si la vie est déjà pleine, un message le dit. LB + A marche toujours, mais doit être tenu jusqu'au
+  bout. À vérifier en jeu.
+- Triche **Refill health** : la vie remontait, mais la barre à l'écran ne suivait pas. Le jeu la redessine avec un appel séparé,
+  que le mod fait maintenant. À vérifier en jeu.
+
 ## Manques connus
 
 - Triches vérifiées en jeu : invincible (la vie ne baisse pas), invisible (l'ennemi entend toujours), silencieux (il n'entend plus), IA désactivée (il devient un plot et ne bouge plus), munitions infinies (six tirs avec un fusil de sniper à cinq balles), souffle infini, lunette stable, interface cachée, pas de champ de mines, aller au véhicule suivant. L'effet des autres reste à vérifier.

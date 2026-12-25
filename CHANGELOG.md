@@ -274,6 +274,19 @@ Built from Linux with MinGW-w64, with SDL3 linked in: a single DLL to install.
 - Left out: showing everyone on the map. In the game's code, the map already draws everyone on the current floor, except
   those the mission hides on purpose.
 
+## 13. First aid kit from the wheel (v0.0.11)
+
+*v0.0.11 is being tested: the DLL in Install is still v0.0.10.*
+
+- Hiei- could not use a first aid kit, from the wheel or otherwise. Two causes:
+  - with god mode on, health stays full, and the game then ignores the kit without a word;
+  - the game wants the key held until the healing gauge is full, but the wheel only sent a short press, so healing was cancelled
+    at once.
+- After choosing First Aid Kit in the wheel, the mod now holds the key until health is full. Any button cancels. If health is
+  already full, a message says so. LB + A still works, but must be held to the end. To be checked in game.
+- **Refill health** cheat: health went back up, but the bar on screen did not follow. The game redraws it with a separate call,
+  now made. To be checked in game.
+
 ## Known gaps
 
 - Cheats checked in game: god mode (health does not drop), invisible (enemies still hear you), silent (they no longer do), AI disabled (they stand still like posts), infinite ammo (six shots from a five-round sniper rifle), infinite breath, steady scope, HUD hidden, no minefield, go to the next vehicle. The effect of the others is still to be checked.
