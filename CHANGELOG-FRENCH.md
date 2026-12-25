@@ -116,11 +116,24 @@ Compilée depuis Linux avec MinGW-w64, SDL3 intégré : une seule DLL à install
   |---|---|
   | ![Activé](docs/screenshots/depth-of-field-on.jpg) | ![Désactivé](docs/screenshots/depth-of-field-off.jpg) |
 
+## 7. Le menu Controller (v0.0.5)
+
+- Sur le modèle de l'écran Controller de DXController-Revision : zones mortes, courbe du stick droit avec son graphique,
+  sensibilité, axe Y. Propres à ce jeu : seuil marche / course (il n'y a pas d'allure entre les deux), vitesse du
+  curseur dans les menus, appui long. Deux points montrent la position des sticks en direct.
+
+  ![Menu Controller](docs/screenshots/controller-menu.jpg)
+
+- S'ouvre en cliquant sur le stick droit dans n'importe quel menu, avec un rappel en bas à droite. Le jeu ne reçoit rien
+  de la manette tant qu'il est ouvert. Une vraie ligne dans le menu Controls du jeu serait plus visible ; à étudier.
+- En jeu : la sensibilité change tout de suite (« 1000 rend la caméra folle »).
+- Corrigé : F12 fermait le menu. L'enregistrement de l'image figeait le jeu 0,7 s, pendant lesquelles le curseur n'était
+  plus dessiné, donc le menu semblait fermé.
+
 ## Manques connus
 
 - Les valeurs des options ne sont pas accessibles avec les flèches, au clavier non plus : utiliser le stick droit et A.
 - Les boutons de mini-carte et de carte semblent faire la même chose ; à revérifier dans une mission suivante.
 - « Break » (LB + RB) et les fusils à lunette ne sont pas encore vérifiés.
 - La roue montre toujours ses dix cases, même pour ce que le joueur ne porte pas.
-- Pas encore de menu de réglages.
 - Pas testés : MoTmod, son Addon, la version GOG, les autres manettes.

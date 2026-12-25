@@ -111,11 +111,24 @@ Built from Linux with MinGW-w64, with SDL3 linked in: a single DLL to install.
   |---|---|
   | ![On](docs/screenshots/depth-of-field-on.jpg) | ![Off](docs/screenshots/depth-of-field-off.jpg) |
 
+## 7. Controller menu (v0.0.5)
+
+- Modeled on the Controller screen of DXController-Revision: dead zones, right stick curve with its graph, sensitivity,
+  Y axis. Specific to this game: walk / run threshold (there is no speed in between), menu cursor speed, long press.
+  Two dots show the live position of the sticks.
+
+  ![Controller menu](docs/screenshots/controller-menu.jpg)
+
+- Opened by clicking the right stick in any menu, with a reminder at the bottom right. The game receives nothing from
+  the controller while it is open. A real entry in the game's own Controls menu would be easier to find; to be studied.
+- In game: sensitivity changes apply at once ("1000 makes the camera go crazy").
+- Fixed: F12 closed the menu. Saving the picture froze the game for 0.7 s, during which the cursor was no longer drawn,
+  so the menu looked closed.
+
 ## Known gaps
 
 - Option values cannot be reached with the arrows, on the keyboard either: use the right stick and A.
 - Mini-map and map buttons look the same so far; to be checked in a later mission.
 - "Break" (LB + RB) and sniper rifles have not been checked.
 - The wheel always shows its ten items, even those the player does not carry.
-- No settings menu yet.
 - Not tested: MoTmod, its Addon, the GOG version, other controllers.

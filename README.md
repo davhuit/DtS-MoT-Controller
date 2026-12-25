@@ -3,8 +3,8 @@ Gamepad support for Death to Spies: Moment of Truth (PC).
 
 [Version française](README-FRENCH.md) · [Changelog](CHANGELOG.md)
 
-**Status: 0.0.4, early version.** Menus and missions can be played with the controller, with a wheel for weapons
-and items. A settings menu is planned.
+**Status: 0.0.5, early version.** Menus and missions can be played with the controller, with a wheel for weapons
+and items and a settings menu.
 
 ![Weapon and item wheel](docs/screenshots/wheel.jpg)
 
@@ -67,6 +67,7 @@ most recent profile, so it follows your changes.
 | RT / X | Click / double click (moves an item in the inventory) |
 | B | Back |
 | Y | Inventory key, to close it |
+| R-stick click | Controller menu |
 | LB / RB | Mouse wheel, for lists |
 
 Shortcuts while holding LB, without the wheel: A first aid kit, B binoculars, X grenades, Y mines / dynamite,
@@ -82,7 +83,13 @@ After throw or grenades, D-pad up / down picks the item, RT throws, LT cancels.
 
 ## Settings
 
-`dtspad.ini`: camera speed and curve, cursor speed, walk / run threshold, stick dead zone, vertical inversion, long press duration.
+Open any menu of the game, then click the right stick:
+
+![Controller menu](docs/screenshots/controller-menu.jpg)
+
+Dead zones, walk / run threshold, right stick curve, camera sensitivity (X and Y), Y axis inversion, menu cursor speed
+and long press duration. Changes apply at once and are saved in `dtspad.ini`.
+
 `dtspad.log` is rewritten at each start. It holds technical information only, not what you type.
 
 ## Building

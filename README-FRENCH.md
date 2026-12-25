@@ -3,8 +3,8 @@ Prise en charge de la manette pour Death to Spies: Moment of Truth (PC).
 
 [English version](README.md) · [Historique](CHANGELOG-FRENCH.md)
 
-**État : 0.0.4, version de travail.** Les menus et les missions se jouent à la manette, avec une roue pour les
-armes et les objets. Un menu de réglages est prévu.
+**État : 0.0.5, version de travail.** Les menus et les missions se jouent à la manette, avec une roue pour les
+armes et les objets et un menu de réglages.
 
 ![Roue d'armes et d'objets](docs/screenshots/wheel.jpg)
 
@@ -67,6 +67,7 @@ plus récent, donc il suit vos changements.
 | RT / X | Clic / double-clic (déplace un objet dans l'inventaire) |
 | B | Retour |
 | Y | Touche inventaire, pour le refermer |
+| Clic stick droit | Menu Controller |
 | LB / RB | Molette, pour les listes |
 
 Raccourcis avec LB maintenu, sans passer par la roue : A trousse de soins, B jumelles, X grenades, Y mines / dynamite,
@@ -82,7 +83,14 @@ Après lancer ou grenades, la croix haut / bas choisit l'objet, RT le lance, LT 
 
 ## Réglages
 
-`dtspad.ini` : vitesse et courbe de la caméra, vitesse du curseur, seuil marche / course, zone morte des sticks, inversion verticale, durée d'un appui long.
+Ouvrir un menu du jeu, puis cliquer sur le stick droit :
+
+![Menu Controller](docs/screenshots/controller-menu.jpg)
+
+Zones mortes, seuil marche / course, courbe du stick droit, sensibilité de la caméra (X et Y), inversion de l'axe Y,
+vitesse du curseur dans les menus et durée d'un appui long. Les changements s'appliquent tout de suite et sont
+enregistrés dans `dtspad.ini`.
+
 `dtspad.log` est réécrit à chaque lancement. Il ne contient que des informations techniques, pas ce que vous tapez.
 
 ## Compilation

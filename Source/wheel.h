@@ -21,7 +21,8 @@ static DWORD Mix(DWORD under, float r, float g, float b, float a) {     // coule
     return (DWORD)(oa * 255 + 0.5f) << 24 | c(r, 16) << 16 | c(g, 8) << 8 | c(b, 0);
 }
 // Texte centre en (cx, cy), lisse, dans une image BGRA.
-static void Text(DWORD *img, int S, const char *t, float cx, float cy, int px, float r, float g, float b) {
+static void Text(DWORD *img, int S, const char *t, float cx, float cy, int px, float r, float g, float b, int align = 0, int H = 0) {
+    if (!H) H = S;      // align : 0 centre, -1 a gauche, 1 a droite
     if (!*t) return;
     HDC dc = CreateCompatibleDC(nullptr); if (!dc) return;
     HFONT f = CreateFontA(-px, 0, 0, 0, FW_BOLD, 0, 0, 0, ANSI_CHARSET, OUT_TT_PRECIS, 0, ANTIALIASED_QUALITY, 0, "Arial");
@@ -31,10 +32,10 @@ static void Text(DWORD *img, int S, const char *t, float cx, float cy, int px, f
     HBITMAP bm = CreateDIBSection(dc, &bi, DIB_RGB_COLORS, (void **)&px32, nullptr, 0);
     if (bm && px32) {
         HGDIOBJ ob = SelectObject(dc, bm); SetBkColor(dc, 0); SetTextColor(dc, 0xffffff); TextOutA(dc, 2, 1, t, (int)strlen(t)); GdiFlush();
-        int x0 = (int)(cx - (sz.cx + 4) / 2.f + .5f), y0 = (int)(cy - (sz.cy + 2) / 2.f + .5f);
+        int x0 = (int)(cx - (align < 0 ? 2 : align > 0 ? sz.cx + 2 : (sz.cx + 4) / 2.f) + .5f), y0 = (int)(cy - (sz.cy + 2) / 2.f + .5f);
         for (int y = 0; y < sz.cy + 2; y++) for (int x = 0; x < sz.cx + 4; x++) {
             int X = x0 + x, Y = y0 + y; float a = ((px32[y * (sz.cx + 4) + x] >> 8) & 255) / 255.f;
-            if (a > 0 && X >= 0 && Y >= 0 && X < S && Y < S) img[Y * S + X] = Mix(img[Y * S + X], r, g, b, a);
+            if (a > 0 && X >= 0 && Y >= 0 && X < S && Y < H) img[Y * S + X] = Mix(img[Y * S + X], r, g, b, a);
         }
         SelectObject(dc, ob);
     }
@@ -70,6 +71,41 @@ static bool WheelBuild(int S) {
     }
     g_w.size = S; g_w.sel = -2; return true;
 }
+// Dessin par-dessus l'image du jeu : tous ses reglages DirectX sont remis ensuite.
+struct Overlay {
+    IDirect3DDevice9 *d; IDirect3DSurface9 *bb = nullptr, *rt = nullptr, *zs = nullptr; IDirect3DStateBlock9 *sb = nullptr; bool ok = false;
+    Overlay(IDirect3DDevice9 *dev) : d(dev) {
+        if (FAILED(d->GetBackBuffer(0, 0, D3DBACKBUFFER_TYPE_MONO, &bb)) || !bb) return;
+        if (FAILED(d->CreateStateBlock(D3DSBT_ALL, &sb)) || !sb) return;
+        d->GetRenderTarget(0, &rt); d->GetDepthStencilSurface(&zs);
+        if (FAILED(d->BeginScene())) return;
+        ok = true; d->SetRenderTarget(0, bb); d->SetDepthStencilSurface(nullptr);
+        d->SetVertexShader(nullptr); d->SetPixelShader(nullptr); d->SetFVF(D3DFVF_XYZRHW | D3DFVF_TEX1);
+        static const DWORD rs[][2] = { { D3DRS_ZENABLE, 0 }, { D3DRS_ZWRITEENABLE, 0 }, { D3DRS_ALPHATESTENABLE, 0 }, { D3DRS_CULLMODE, D3DCULL_NONE },
+            { D3DRS_FOGENABLE, 0 }, { D3DRS_STENCILENABLE, 0 }, { D3DRS_SCISSORTESTENABLE, 0 }, { D3DRS_SRGBWRITEENABLE, 0 }, { D3DRS_FILLMODE, D3DFILL_SOLID },
+            { D3DRS_COLORWRITEENABLE, 15 }, { D3DRS_CLIPPLANEENABLE, 0 }, { D3DRS_LIGHTING, 0 }, { D3DRS_ALPHABLENDENABLE, 1 }, { D3DRS_SEPARATEALPHABLENDENABLE, 0 },
+            { D3DRS_BLENDOP, D3DBLENDOP_ADD }, { D3DRS_SRCBLEND, D3DBLEND_SRCALPHA }, { D3DRS_DESTBLEND, D3DBLEND_INVSRCALPHA } };
+        for (auto &e : rs) d->SetRenderState((D3DRENDERSTATETYPE)e[0], e[1]);
+        d->SetTextureStageState(0, D3DTSS_COLOROP, D3DTOP_SELECTARG1); d->SetTextureStageState(0, D3DTSS_COLORARG1, D3DTA_TEXTURE);
+        d->SetTextureStageState(0, D3DTSS_ALPHAOP, D3DTOP_SELECTARG1); d->SetTextureStageState(0, D3DTSS_ALPHAARG1, D3DTA_TEXTURE);
+        d->SetTextureStageState(0, D3DTSS_TEXCOORDINDEX, 0); d->SetTextureStageState(0, D3DTSS_TEXTURETRANSFORMFLAGS, 0);
+        d->SetTextureStageState(1, D3DTSS_COLOROP, D3DTOP_DISABLE); d->SetTextureStageState(1, D3DTSS_ALPHAOP, D3DTOP_DISABLE);
+        d->SetSamplerState(0, D3DSAMP_MINFILTER, D3DTEXF_POINT); d->SetSamplerState(0, D3DSAMP_MAGFILTER, D3DTEXF_POINT);
+        d->SetSamplerState(0, D3DSAMP_MIPFILTER, D3DTEXF_NONE); d->SetSamplerState(0, D3DSAMP_SRGBTEXTURE, 0);
+    }
+    void Quad(IDirect3DTexture9 *t, float x, float y, float w, float h) {
+        x = floorf(x) - .5f; y = floorf(y) - .5f; d->SetTexture(0, t);
+        const struct { float x, y, z, w, u, v; } q[4] = { { x, y, 0, 1, 0, 0 }, { x + w, y, 0, 1, 1, 0 }, { x, y + h, 0, 1, 0, 1 }, { x + w, y + h, 0, 1, 1, 1 } };
+        d->DrawPrimitiveUP(D3DPT_TRIANGLESTRIP, 2, q, sizeof q[0]);
+    }
+    ~Overlay() {
+        if (ok) d->EndScene();
+        if (rt) { d->SetRenderTarget(0, rt); rt->Release(); d->SetDepthStencilSurface(zs); }
+        if (zs) zs->Release();
+        if (sb) { sb->Apply(); sb->Release(); }
+        if (bb) bb->Release();
+    }
+};
 static void WheelDraw(IDirect3DDevice9 *d) {
     IDirect3DSurface9 *bb = nullptr, *rt = nullptr, *zs = nullptr; D3DSURFACE_DESC ds;
     if (FAILED(d->GetBackBuffer(0, 0, D3DBACKBUFFER_TYPE_MONO, &bb)) || !bb) return;
@@ -92,37 +128,6 @@ static void WheelDraw(IDirect3DDevice9 *d) {
             g_w.tex->UnlockRect(0); g_w.sel = sel;
         }
     }
-    IDirect3DStateBlock9 *sb = nullptr; if (FAILED(d->CreateStateBlock(D3DSBT_ALL, &sb)) || !sb) { bb->Release(); return; }
-    d->GetRenderTarget(0, &rt); d->GetDepthStencilSurface(&zs);
-    if (SUCCEEDED(d->BeginScene())) {
-        d->SetRenderTarget(0, bb); d->SetDepthStencilSurface(nullptr);
-        d->SetVertexShader(nullptr); d->SetPixelShader(nullptr); d->SetFVF(D3DFVF_XYZRHW | D3DFVF_TEX1);
-        static const DWORD rs[][2] = { { D3DRS_ZENABLE, 0 }, { D3DRS_ZWRITEENABLE, 0 }, { D3DRS_ALPHATESTENABLE, 0 }, { D3DRS_CULLMODE, D3DCULL_NONE },
-            { D3DRS_FOGENABLE, 0 }, { D3DRS_STENCILENABLE, 0 }, { D3DRS_SCISSORTESTENABLE, 0 }, { D3DRS_SRGBWRITEENABLE, 0 }, { D3DRS_FILLMODE, D3DFILL_SOLID },
-            { D3DRS_COLORWRITEENABLE, 15 }, { D3DRS_CLIPPLANEENABLE, 0 }, { D3DRS_LIGHTING, 0 }, { D3DRS_ALPHABLENDENABLE, 1 }, { D3DRS_SEPARATEALPHABLENDENABLE, 0 },
-            { D3DRS_BLENDOP, D3DBLENDOP_ADD }, { D3DRS_SRCBLEND, D3DBLEND_SRCALPHA }, { D3DRS_DESTBLEND, D3DBLEND_INVSRCALPHA } };
-        for (auto &e : rs) d->SetRenderState((D3DRENDERSTATETYPE)e[0], e[1]);
-        d->SetTexture(0, g_w.tex);
-        d->SetTextureStageState(0, D3DTSS_COLOROP, D3DTOP_SELECTARG1); d->SetTextureStageState(0, D3DTSS_COLORARG1, D3DTA_TEXTURE);
-        d->SetTextureStageState(0, D3DTSS_ALPHAOP, D3DTOP_SELECTARG1); d->SetTextureStageState(0, D3DTSS_ALPHAARG1, D3DTA_TEXTURE);
-        d->SetTextureStageState(0, D3DTSS_TEXCOORDINDEX, 0); d->SetTextureStageState(0, D3DTSS_TEXTURETRANSFORMFLAGS, 0);
-        d->SetTextureStageState(1, D3DTSS_COLOROP, D3DTOP_DISABLE); d->SetTextureStageState(1, D3DTSS_ALPHAOP, D3DTOP_DISABLE);
-        d->SetSamplerState(0, D3DSAMP_MINFILTER, D3DTEXF_POINT); d->SetSamplerState(0, D3DSAMP_MAGFILTER, D3DTEXF_POINT);
-        d->SetSamplerState(0, D3DSAMP_MIPFILTER, D3DTEXF_NONE); d->SetSamplerState(0, D3DSAMP_SRGBTEXTURE, 0);
-        const float x = floorf((ds.Width - S) / 2.f) - .5f, y = floorf((ds.Height - S) / 2.f) - .5f, s = (float)S;
-        const struct { float x, y, z, w, u, v; } q[4] = { { x, y, 0, 1, 0, 0 }, { x + s, y, 0, 1, 1, 0 }, { x, y + s, 0, 1, 0, 1 }, { x + s, y + s, 0, 1, 1, 1 } };
-        d->DrawPrimitiveUP(D3DPT_TRIANGLESTRIP, 2, q, sizeof q[0]);
-        d->EndScene();
-#ifdef FAKE_PAD
-        static int shot; IDirect3DSurface9 *m = nullptr;                    // image de controle
-        if (shot < 2 && sel >= 0 && ++shot == 2 && SUCCEEDED(d->CreateOffscreenPlainSurface(ds.Width, ds.Height, ds.Format, D3DPOOL_SYSTEMMEM, &m, nullptr))) {
-            D3DLOCKED_RECT lr; if (SUCCEEDED(d->GetRenderTargetData(bb, m)) && SUCCEEDED(m->LockRect(&lr, nullptr, D3DLOCK_READONLY))) {
-                FILE *f = fopen("wheel.raw", "wb"); for (UINT i = 0; i < ds.Height; i++) fwrite((BYTE *)lr.pBits + i * lr.Pitch, 4, ds.Width, f);
-                fclose(f); m->UnlockRect(); Log("capture %u x %u", ds.Width, ds.Height); }
-            m->Release(); }
-#endif
-    }
-    if (rt) { d->SetRenderTarget(0, rt); rt->Release(); }
-    d->SetDepthStencilSurface(zs); if (zs) zs->Release();
-    sb->Apply(); sb->Release(); bb->Release();
+    bb->Release();
+    Overlay o(d); if (o.ok) o.Quad(g_w.tex, (ds.Width - S) / 2.f, (ds.Height - S) / 2.f, (float)S, (float)S);
 }
