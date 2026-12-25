@@ -335,8 +335,11 @@ Compilée depuis Linux avec MinGW-w64, SDL3 intégré : une seule DLL à install
 
 - Après le chargement d'une sauvegarde, le compte des véhicules pouvait afficher « 3 of 2 ». Corrigé.
 - La triche débloquait les véhicules sans rien dire. Elle annonce maintenant combien elle en a ouvert, ou qu'aucun n'était bloqué.
+- « No weight limit » : Hiei- porte ce qu'il veut, le jeu affiche une limite de 999 kg.
+- **Inventaire** : Hiei- ne savait pas comment prendre un objet sur un corps, et rien dans le jeu ne le dit. Un rappel s'affiche
+  maintenant en bas de l'écran : X déplace l'objet, RT maintenu le fait glisser, Y ferme. À vérifier en jeu.
 
 ## Manques connus
 
-- Triches : toutes vérifiées en jeu, sauf « No weight limit ». « Invisible » ne cache pas le bruit : c'est le rôle de « Silent ».
+- Triches : toutes vérifiées en jeu. « Invisible » ne cache pas le bruit : c'est le rôle de « Silent ».
 - Pas testés : MoTmod, son Addon, les autres manettes.

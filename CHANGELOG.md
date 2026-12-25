@@ -318,8 +318,11 @@ Built from Linux with MinGW-w64, with SDL3 linked in: a single DLL to install.
 
 - After loading a saved game, the vehicle count could read "3 of 2". Fixed.
 - The cheat unlocked the vehicles without a word. It now says how many it opened, or that none was locked.
+- "No weight limit": Hiei- carries what he wants, the game shows a limit of 999 kg.
+- **Inventory**: Hiei- did not know how to take an item from a body, and nothing in the game says so. A reminder now shows at the
+  bottom of the screen: X moves the item, RT held drags it, Y closes. To be checked in game.
 
 ## Known gaps
 
-- Cheats: all checked in game, except "No weight limit". "Invisible" does not hide your noises: that is what "Silent" is for.
+- Cheats: all checked in game. "Invisible" does not hide your noises: that is what "Silent" is for.
 - Not tested: MoTmod, its Addon, other controllers.
