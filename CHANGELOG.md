@@ -317,6 +317,7 @@ Built from Linux with MinGW-w64, with SDL3 linked in: a single DLL to install.
   ![Between a car and a truck](docs/screenshots/tight-garage.jpg)
 
 - After loading a saved game, the vehicle count could read "3 of 2". Fixed.
+- The cheat unlocked the vehicles without a word. It now says how many it opened, or that none was locked.
 
 ## Known gaps
 

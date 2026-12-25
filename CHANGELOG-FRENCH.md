@@ -334,6 +334,7 @@ Compilée depuis Linux avec MinGW-w64, SDL3 intégré : une seule DLL à install
   ![Entre une voiture et un camion](docs/screenshots/tight-garage.jpg)
 
 - Après le chargement d'une sauvegarde, le compte des véhicules pouvait afficher « 3 of 2 ». Corrigé.
+- La triche débloquait les véhicules sans rien dire. Elle annonce maintenant combien elle en a ouvert, ou qu'aucun n'était bloqué.
 
 ## Manques connus
 
