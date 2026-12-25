@@ -286,6 +286,7 @@ Built from Linux with MinGW-w64, with SDL3 linked in: a single DLL to install.
   already full, a message says so. LB + A still works, but must be held to the end. To be checked in game.
 - **Refill health** cheat: health went back up, but the bar on screen did not follow. The game redraws it with a separate call,
   now made. In game: it works.
+- Action menu (hold Y) on a body, checked in game: pick up the body, open its inventory, arm a trap on it and disarm it.
 - The main menu now shows the name and version of the mod at the bottom right, asked by Hiei- to know at a glance which one is
   installed.
 
