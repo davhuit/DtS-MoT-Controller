@@ -219,6 +219,7 @@ Compilée depuis Linux avec MinGW-w64, SDL3 intégré : une seule DLL à install
 
 *La v0.0.10 est en cours de test : la DLL du dossier Install est encore la v0.0.9.*
 
+- La conduite est maintenant entièrement vérifiée en jeu : accélérer, freiner, reculer, klaxon sur RB.
 - « Break », dans la liste des touches du jeu, est le frein de la voiture, mal orthographié.
 - Hiei- a proposé RT pour accélérer et LT pour freiner. Le jeu n'écoute pas le tir en voiture, donc on n'y perd rien. LT
   freine, puis recule une fois à l'arrêt. Avant, il envoyait le clic droit, qui fait sortir le joueur.
@@ -235,14 +236,14 @@ Compilée depuis Linux avec MinGW-w64, SDL3 intégré : une seule DLL à install
   n'était pas la vitesse : c'était la direction de l'avant de la voiture, qui donnait toujours 3,6 km/h. Il utilise
   maintenant la fonction du compteur du jeu, qui distingue aussi la marche avant de la marche arrière. En jeu : il freine, puis recule. Moteur coupé, LT le démarre aussi et recule directement.
 - Hiei- a ensuite remarqué que le jeu fait tourner doucement sa caméra tout seul en marche arrière. La vue arrière sur B est
-  donc moins utile qu'on ne pensait : elle est immédiate, et marche aussi en marche avant. Il la garde.
-  Mais B faisait seulement faire un demi-tour à la caméra : une fois que le jeu l'avait tournée, tenir B en reculant montrait
+  donc moins utile qu'on ne pensait : elle est immédiate, et marche aussi en marche avant.
+  Hiei- l'a d'abord gardée. Mais B faisait seulement faire un demi-tour à la caméra : une fois que le jeu l'avait tournée, tenir B en reculant montrait
   l'avant.
 
   ![B tenu en reculant : le mauvais côté](docs/screenshots/rear-view-wrong.jpg)
 
-- B montre maintenant toujours l'arrière de la voiture, quoi que le jeu fasse de sa caméra. À vérifier en jeu ; si ça ne tient
-  pas, l'option sera retirée.
+- B montre maintenant toujours l'arrière de la voiture, quoi que le jeu fasse de sa caméra. En jeu : la même vue que sans B,
+  puisque le jeu le fait déjà. Option retirée, B ne fait rien en voiture.
 - **Zoom de la lunette** : le jeu n'a qu'un niveau, x9, et Hiei- trouvait difficile de viser avec. Comme dans
   DXController-Revision, il y en a maintenant trois : x3, x4,5 et x9, jamais plus que l'original. La lunette s'ouvre sur x3,
   la croix haut / bas change le zoom. La vitesse de visée suit le zoom. C'est le premier changement dans le
@@ -293,6 +294,5 @@ Compilée depuis Linux avec MinGW-w64, SDL3 intégré : une seule DLL à install
 
 ## Manques connus
 
-- Triches : la page s'ouvre et marche en jeu, mais l'effet de chacune reste à vérifier.
-- Conduite : Hiei- a pu rouler, mais le klaxon sur RB reste à vérifier.
+- Triches vérifiées en jeu : invincible, pas de champ de mines, aller au véhicule suivant. L'effet des autres reste à vérifier.
 - Pas testés : MoTmod, son Addon, la version GOG, les autres manettes.

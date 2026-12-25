@@ -211,6 +211,7 @@ Built from Linux with MinGW-w64, with SDL3 linked in: a single DLL to install.
 
 *v0.0.10 is being tested: the DLL in Install is still v0.0.9.*
 
+- Driving is now fully checked in game: accelerate, brake, reverse, horn on RB.
 - "Break", in the game's key list, is the car brake, misspelled.
 - Hiei- suggested RT to accelerate and LT to brake. The game does not listen to the fire button in a car, so nothing is
   lost. LT brakes, then reverses once stopped. It used to send the right click, which makes the player get out.
@@ -226,13 +227,13 @@ Built from Linux with MinGW-w64, with SDL3 linked in: a single DLL to install.
   the direction the car faces, which always gave 3.6 km/h. It now uses the game's
   own speedometer function, which also tells forward from backward. In game: it brakes, then reverses. With the engine off, LT also starts it and reverses at once.
 - Hiei- then noticed that the game slowly swings its camera round by itself when reversing. The rear view on B is therefore
-  less needed than we thought: it is instant, and also works while driving forward. He keeps it.
-  But B only turned the camera half a turn: once the game had swung it, holding B while reversing showed the front.
+  less needed than we thought: it is instant, and also works while driving forward.
+  Hiei- kept it at first. But B only turned the camera half a turn: once the game had swung it, holding B while reversing showed the front.
 
   ![Holding B while reversing: the wrong side](docs/screenshots/rear-view-wrong.jpg)
 
-- B now always shows the back of the car, whatever the game does with its camera. To be checked in game; if it does not hold,
-  the option goes.
+- B now always shows the back of the car, whatever the game does with its camera. In game: the same view as
+  without B, since the game already does it. Option removed, B does nothing in a vehicle.
 - **Scope zoom**: the game has a single level, x9, and Hiei- found it hard to aim with. As in DXController-Revision, there are
   now three: x3, x4.5 and x9, never more than the original. The scope opens at x3, D-pad up / down changes it. Aiming speed follows the zoom. This is the first change to how the game itself behaves; it is only made in memory.
 
@@ -277,6 +278,5 @@ Built from Linux with MinGW-w64, with SDL3 linked in: a single DLL to install.
 
 ## Known gaps
 
-- Cheats: the page opens and works in game, but the effect of each cheat is still to be checked.
-- Driving: Hiei- could drive, but the horn on RB is still to be checked.
+- Cheats checked in game: god mode, no minefield, go to the next vehicle. The effect of the others is still to be checked.
 - Not tested: MoTmod, its Addon, the GOG version, other controllers.
