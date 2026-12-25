@@ -224,7 +224,7 @@ Built from Linux with MinGW-w64, with SDL3 linked in: a single DLL to install.
 
 - **LT braked but never reversed.** The mod waited for the car to be under 2 km/h, but what it read was not the speed: it was
   the direction the car faces, which always gave 3.6 km/h. It now uses the game's
-  own speedometer function, which also tells forward from backward. In game: it brakes, then reverses.
+  own speedometer function, which also tells forward from backward. In game: it brakes, then reverses. With the engine off, LT also starts it and reverses at once.
 - Hiei- then noticed that the game slowly swings its camera round by itself when reversing. The rear view on B is therefore
   less needed than we thought: it is instant, and also works while driving forward. He keeps it.
   But B only turned the camera half a turn: once the game had swung it, holding B while reversing showed the front.

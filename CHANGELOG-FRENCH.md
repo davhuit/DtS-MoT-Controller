@@ -233,7 +233,7 @@ Compilée depuis Linux avec MinGW-w64, SDL3 intégré : une seule DLL à install
 
 - **LT freinait mais ne reculait jamais.** Le mod attendait que la voiture passe sous 2 km/h, mais ce qu'il lisait
   n'était pas la vitesse : c'était la direction de l'avant de la voiture, qui donnait toujours 3,6 km/h. Il utilise
-  maintenant la fonction du compteur du jeu, qui distingue aussi la marche avant de la marche arrière. En jeu : il freine, puis recule.
+  maintenant la fonction du compteur du jeu, qui distingue aussi la marche avant de la marche arrière. En jeu : il freine, puis recule. Moteur coupé, LT le démarre aussi et recule directement.
 - Hiei- a ensuite remarqué que le jeu fait tourner doucement sa caméra tout seul en marche arrière. La vue arrière sur B est
   donc moins utile qu'on ne pensait : elle est immédiate, et marche aussi en marche avant. Il la garde.
   Mais B faisait seulement faire un demi-tour à la caméra : une fois que le jeu l'avait tournée, tenir B en reculant montrait
