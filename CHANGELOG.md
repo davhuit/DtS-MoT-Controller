@@ -253,5 +253,5 @@ Built from Linux with MinGW-w64, with SDL3 linked in: a single DLL to install.
 ## Known gaps
 
 - Cheats: the page opens and works in game, but the effect of each cheat is still to be checked.
-- Driving: Hiei- could drive, but reversing and the horn are still to be checked one by one.
+- Driving: Hiei- could drive, but braking, reversing and the horn are still to be checked one by one.
 - Not tested: MoTmod, its Addon, the GOG version, other controllers.

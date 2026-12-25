@@ -267,5 +267,5 @@ Compilée depuis Linux avec MinGW-w64, SDL3 intégré : une seule DLL à install
 ## Manques connus
 
 - Triches : la page s'ouvre et marche en jeu, mais l'effet de chacune reste à vérifier.
-- Conduite : Hiei- a pu rouler, mais la marche arrière et le klaxon restent à vérifier un par un.
+- Conduite : Hiei- a pu rouler, mais le frein, la marche arrière et le klaxon restent à vérifier un par un.
 - Pas testés : MoTmod, son Addon, la version GOG, les autres manettes.
