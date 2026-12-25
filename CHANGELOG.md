@@ -215,7 +215,10 @@ Built from Linux with MinGW-w64, with SDL3 linked in: a single DLL to install.
 - Hiei- suggested RT to accelerate and LT to brake. The game does not listen to the fire button in a car, so nothing is
   lost. LT brakes, then reverses once stopped. It used to send the right click, which makes the player get out.
 - The left stick only steers. B also braked at first, but Hiei- found it of little use unless it was a handbrake. It is not:
-  the game has a single brake, the one LT already uses. B now does nothing in a car.
+  the game has a single brake, the one LT already uses. B no longer brakes.
+- Hiei-'s next idea: B, held, to look behind, and the horn on RB. The game stops the camera at 90 degrees on each side; the mod
+  turns it right around while B is held, then gives back the previous view. It is a third line in Gameplay assists, off by
+  default. In a car, map size moves from RB to the right stick click; Back still shows the map. To be checked in game.
 - **Scope zoom**: the game has a single level, x9, and Hiei- found it hard to aim with. As in DXController-Revision, there are
   now three: x3, x4.5 and x9, never more than the original. The scope opens at x3, D-pad up / down changes it. Aiming speed follows the zoom. This is the first change to how the game itself behaves; it is only made in memory.
 

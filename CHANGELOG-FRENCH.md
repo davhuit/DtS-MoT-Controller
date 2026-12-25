@@ -223,7 +223,11 @@ Compilée depuis Linux avec MinGW-w64, SDL3 intégré : une seule DLL à install
 - Hiei- a proposé RT pour accélérer et LT pour freiner. Le jeu n'écoute pas le tir en voiture, donc on n'y perd rien. LT
   freine, puis recule une fois à l'arrêt. Avant, il envoyait le clic droit, qui fait sortir le joueur.
 - Le stick gauche ne fait que tourner. Au début, B freinait aussi, mais Hiei- l'a trouvé peu utile, sauf si c'était un frein à
-  main. Ce n'en est pas un : le jeu n'a qu'un seul frein, celui que LT utilise déjà. B ne fait plus rien en voiture.
+  main. Ce n'en est pas un : le jeu n'a qu'un seul frein, celui que LT utilise déjà. B ne freine plus.
+- L'idée suivante de Hiei- : B, maintenu, pour regarder derrière, et le klaxon sur RB. Le jeu arrête la caméra à 90 degrés de
+  chaque côté ; le mod la retourne complètement tant que B est tenu, puis rend la vue d'avant. C'est une troisième ligne
+  dans Gameplay assists, désactivée par défaut. En voiture, la taille de la carte passe de RB au clic du stick droit ; Back
+  affiche toujours la carte. À vérifier en jeu.
 - **Zoom de la lunette** : le jeu n'a qu'un niveau, x9, et Hiei- trouvait difficile de viser avec. Comme dans
   DXController-Revision, il y en a maintenant trois : x3, x4,5 et x9, jamais plus que l'original. La lunette s'ouvre sur x3,
   la croix haut / bas change le zoom. La vitesse de visée suit le zoom. C'est le premier changement dans le
