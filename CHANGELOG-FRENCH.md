@@ -303,6 +303,8 @@ Compilée depuis Linux avec MinGW-w64, SDL3 intégré : une seule DLL à install
   bout. À vérifier en jeu.
 - Triche **Refill health** : la vie remontait, mais la barre à l'écran ne suivait pas. Le jeu la redessine avec un appel séparé,
   que le mod fait maintenant. À vérifier en jeu.
+- Le menu principal affiche maintenant le nom et la version du mod en bas à droite, à la demande de Hiei-, pour savoir d'un
+  coup d'œil laquelle est installée.
 
 ## Manques connus
 
