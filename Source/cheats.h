@@ -14,7 +14,7 @@ static bool ChReady() {     // les octets attendus, sinon la page ne fait rien
         { 0x54fb02, 6, { 0xd9,0x9e,0xac,0x00,0x00,0x00 } }, { 0x5da380, 6, { 0x8b,0x81,0xfc,0x42,0x00,0x00 } },     // point de descente
         { 0x569920, 12, { 0x88,0x0d,0xc0,0x20,0x85,0x00,0x88,0x0d,0x69,0x27,0x84,0x00 } },     // r_hud
         { 0x559335, 6, { 0x8b,0x8e,0x78,0x05,0x00,0x00 } }, { 0x559356, 6, { 0x66,0xc7,0x44,0x03,0x50,0x01 } },     // OpenLevels
-        { 0x505617, 7, { 0xc6,0x82,0x88,0x07,0x00,0x00,0xff } },                               // vie pleine : 255
+        { 0x505617, 7, { 0xc6,0x82,0x88,0x07,0x00,0x00,0xff } }, { 0x50561e, 5, { 0xe8,0x4d,0x31,0x06,0x00 } },     // vie pleine : 255, puis barre redessinee (0x568770)
         { 0x539685, 6, { 0x8b,0x90,0xc0,0x03,0x00,0x00 } },                                    // taille du chargeur
         { 0x4fa2b7, 6, { 0xd9,0x86,0x0c,0x03,0x00,0x00 } }, { 0x58a5b3, 6, { 0xd9,0x87,0x28,0x0c,0x00,0x00 } } };   // souffle, poids
     BYTE b[12]; int bad = 0; for (auto &e : sg) if (!RdMem(e.at, b, e.n) || memcmp(b, e.s, e.n)) { bad++; Log("triches : octets differents en %lx", e.at); }
@@ -99,7 +99,7 @@ static void ChFrame(bool menu) {        // sur le fil du jeu, a chaque image
     if (Take(CH_LEVELS)) { const DWORD n = Rd(g + 0x578), t = Rd(g + 0x57c); if (t && n && n < 100) { for (DWORD i = 0; i < n; i++) *(WORD *)(t + i * 0x5c + 0x50) = 1; Log("triches : %lu missions ouvertes", n); Say("All missions unlocked"); } else Say("No mission list"); }
     if (!ready || !g_chDo) return;
     if (Rd(a + 0x6cc) >> 0x11 & 1) { g_chDo = 0; for (auto &x : g_chGive) x = 0; return; }       // mort
-    if (Take(CH_HEAL)) { *(BYTE *)(a + 0x788) = 255; Say("Health refilled"); }
+    if (Take(CH_HEAL)) { *(BYTE *)(a + 0x788) = 255; if (Rd(0x851f20)) ((void(__stdcall *)(float))0x568770)(1); Say("Health refilled"); }
     if (Take(CH_GIVE)) {
         int put = 0, asked = 0; const DWORD vm = Rd(g + 0x4bc); bool full = false, held = false;
         for (int i = 0; i < N_GIFT; i++) for (LONG n = InterlockedExchange(&g_chGive[i], 0); n > 0; n--) {

@@ -3,7 +3,7 @@ Gamepad support for Death to Spies: Moment of Truth (PC).
 
 [Version française](README-FRENCH.md) · [Changelog](CHANGELOG.md)
 
-**Status: 0.0.10, early version.** Menus and missions can be played with the controller, without mouse or keyboard, with
+**Status: 0.0.11, early version.** Menus and missions can be played with the controller, without mouse or keyboard, with
 a wheel for weapons and items, a settings menu and an on-screen keyboard.
 
 ![Weapon and item wheel](docs/screenshots/wheel-inventory.jpg)
@@ -96,7 +96,7 @@ grayed out.
 Saved games are named after the mission: A is enough. On-screen keyboard: A type, X backspace, Y lower case, Start confirm,
 B close.
 
-Shortcuts while holding LB, without the wheel: A first aid kit, B binoculars, X grenades, Y mines / dynamite,
+Shortcuts while holding LB, without the wheel: A (held) first aid kit, B binoculars, X grenades, Y mines / dynamite,
 D-pad up throw, down drop weapon, left plant dynamite, right inventory.
 After throw or grenades, D-pad up / down picks the item, RT throws, LT cancels.
 

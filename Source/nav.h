@@ -245,9 +245,8 @@ static void Nav() {
     frame = g_nFrame; const int cmd = InterlockedExchange(&g_navCmd, 0);
     static DWORD sig, done; static int stable; static struct { DWORD sig; int x, y; } mem[8]; static int nm;
     InvRead(); CarRead(); ZoomFrame(); ChFrame(InMenu(GetTickCount())); g_credits = false;
-    if (!InMenu(GetTickCount())) {          // niveau "gamemenu" sans curseur : generique (ou chargement)
-        char n[48]; const DWORD g = Rd(0x851cdc); if (g && NavReady()) { RdStr(g + 0x170, n, sizeof n); const char *b = n; for (const char *q = n; *q; q++) if (*q == '\\' || *q == '/' || *q == ':') b = q + 1; g_credits = !_stricmp(b, "gamemenu"); }
-    }
+    {   char n[48]; const DWORD g = Rd(0x851cdc); bool mm = false; if (g && NavReady()) { RdStr(g + 0x170, n, sizeof n); const char *b = n; for (const char *q = n; *q; q++) if (*q == '\\' || *q == '/' || *q == ':') b = q + 1; mm = !_stricmp(b, "gamemenu"); }
+        g_mainMenu = mm; if (!InMenu(GetTickCount())) g_credits = mm; }     // niveau "gamemenu" sans curseur : generique (ou chargement)
     static bool cr; if (cr != g_credits) { cr = g_credits; Log(cr ? "menu principal sans curseur (credits) : A et B ferment" : "fin des credits"); }
     BYTE *mgr, *in;
     if (!InMenu(GetTickCount()) || !NavReady() || !(mgr = *(BYTE *volatile *)0x8504d0) || !(in = PTR(mgr, 0x7c))) { NavOff(); sig = done = 0; return; }

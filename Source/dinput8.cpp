@@ -65,6 +65,7 @@ static HANDLE g_events[8];
 static int g_nEvents;
 
 // Actions du jeu, dans l'ordre de settings.scg (voir plus bas), puis les notres.
+#define VERSION "0.0.11c"      // a changer a chaque version : journal et menu principal
 enum Act { FORWARD, BACKWARD, LEFT, RIGHT, CROUCH, SNEAK, CRAWL, INVENTORY, BRIEFING, SNIPER, MINIMAP, MAP,
            LEAN_L, LEAN_R, WHISTLE, THROW, PLANT, BINOCULARS, CAMERA, UNK19, BREAK, HANDGUN, SMG, KNIFE, GARROTTE,
            GRENADES, MINES, RELOAD, HIDE, DROP, FIRE, AIM, RUNWALK, JUMP, ACTION, MEDKIT, QSAVE, QLOAD, N_BIND,
@@ -160,12 +161,24 @@ static void ToastDraw(IDirect3DDevice9 *d) {
         Text(p, w, strcpy(shown, g_toast), w / 2.f, h / 2.f, h * 21 / 46 < 10 ? 10 : h * 21 / 46, 20, 16, 12, 0, h); tex = Upload(d, tex, p, w, h); free(p); }
     Overlay o(d); if (o.ok && tex) o.Quad(tex, (float)(((int)ds.Width - w) / 2), ds.Height * .03f, (float)w, (float)h);
 }
+// Nom et version, en bas a droite du menu principal.
+static volatile bool g_mainMenu;       // pose par Nav() : ecrans du niveau "gamemenu"
+static void VersionDraw(IDirect3DDevice9 *d) {
+    static IDirect3DTexture9 *tex; static IDirect3DDevice9 *dev; static int w, h, sh;
+    D3DSURFACE_DESC ds; { IDirect3DSurface9 *bb = nullptr; if (FAILED(d->GetBackBuffer(0, 0, D3DBACKBUFFER_TYPE_MONO, &bb)) || !bb) return; bb->GetDesc(&ds); bb->Release(); }
+    if (dev != d || sh != (int)ds.Height) {
+        if (tex && dev == d) tex->Release();
+        tex = nullptr; dev = d; sh = ds.Height; w = 460 * sh / 1080; h = 36 * sh / 1080; const int px = 20 * sh / 1080 < 11 ? 11 : 20 * sh / 1080, o = sh > 900 ? 2 : 1;
+        if (DWORD *p = (DWORD *)calloc(w * h, 4)) { Text(p, w, "DtS-MoT-Controller v" VERSION, w - 4.f + o, h / 2.f + o, px, 0, 0, 0, 1, h); Text(p, w, "DtS-MoT-Controller v" VERSION, w - 4.f, h / 2.f, px, 226, 216, 190, 1, h); tex = Upload(d, nullptr, p, w, h); free(p); } }
+    Overlay o(d); if (o.ok && tex) o.Quad(tex, ds.Width - w - 20.f * sh / 1080, ds.Height - h - 14.f * sh / 1080, (float)w, (float)h);
+}
 static HRESULT WINAPI My_Present(IDirect3DDevice9 *d, const RECT *a, const RECT *b, HWND w, const RGNDATA *r) {
     g_nFrame++;
     // Prepare la roue des le premier menu, pour ne pas ralentir sa premiere ouverture.
     if (g_wheelOpen || (g_w.dev != d && InMenu(GetTickCount()))) WheelDraw(d);
     const bool inMenu = InMenu(GetTickCount());
     if (g_cfgOpen || (inMenu && !g_native)) MenuDraw(d, inMenu);   // rappel seulement sans la ligne CONTROLLER
+    if (inMenu && g_mainMenu && g_native) VersionDraw(d);
     KbDraw(d);
     if (g_shot) { g_shot = false; Shot(d); }
     ToastDraw(d);
@@ -431,6 +444,7 @@ static bool CfgInput(Raw r, bool menu, DWORD now) {
 static void Translate(Raw r) {
     static bool lt0, rt0, rtMenu, wasMenu, lbUsed, pick, walk, wheelOn; bool wheelPick = false;
     static DWORD wheelAt, navAt; static int wheelDir, navDir; static bool nav = true;   // nav : croix, sinon souris
+    static DWORD healAt, fullAt;       // soin lance par la roue
     const DWORD now = GetTickCount();
     bool on[N_ACT] = {}; Pad p; memset(&p, 0, sizeof p);
     const bool live = r.ok && Focused(), menu = InMenu(now), car = g_car && !menu;
@@ -439,8 +453,8 @@ static void Translate(Raw r) {
     if (live) { bool any = fabsf(r.lx) > .5f || fabsf(r.ly) > .5f || fabsf(r.rx) > .5f || fabsf(r.ry) > .5f || r.lt > .5f || r.rt > .5f; for (bool b : r.b) any |= b; if (any) g_padAt = now | 1; }
     static bool f12; bool k12 = Focused() && (GetAsyncKeyState(VK_F12) & 0x8000); if (k12 && !f12) g_shot = true;
     f12 = k12;
-    if (Focused() && (KbInput(r, now) || CfgInput(r, menu, now))) { lt0 = rt0 = pick = wheelOn = false; wheelDir = 0; g_wheelOpen = false; memset(g_pulse, 0, sizeof g_pulse); }
-    else if (!live) { memset(g_btn, 0, sizeof g_btn); memset(g_pulse, 0, sizeof g_pulse); lt0 = rt0 = pick = wheelOn = false; wheelDir = 0; g_wheelOpen = false; }
+    if (Focused() && (KbInput(r, now) || CfgInput(r, menu, now))) { lt0 = rt0 = pick = wheelOn = false; wheelDir = 0; g_wheelOpen = false; healAt = 0; memset(g_pulse, 0, sizeof g_pulse); }
+    else if (!live) { memset(g_btn, 0, sizeof g_btn); memset(g_pulse, 0, sizeof g_pulse); lt0 = rt0 = pick = wheelOn = false; wheelDir = 0; g_wheelOpen = false; healAt = 0; }
     else {
         float x = r.lx, y = r.ly, mag = sqrtf(x * x + y * y);
         p.rx = r.rx; p.ry = r.ry; Radial(p.rx, p.ry, g_curve, g_dead);
@@ -506,7 +520,7 @@ static void Translate(Raw r) {
                 bool combo = false; for (int i = 0; i < SDL_GAMEPAD_BUTTON_COUNT; i++) if (r.b[i] && !g_btn[i].down) combo = true;
                 if (!lb || combo) {
                     int k = g_wheelSel; g_wheelOpen = wheelOn = false;
-                    if (!lb && !menu && k >= 0) { int a = g_sec[k].act; g_pulse[a] = now + 80; wheelPick = a == THROW || a == GRENADES; }
+                    if (!lb && !menu && k >= 0) { int a = g_sec[k].act; if (a != MEDKIT) g_pulse[a] = now + 80; else if (g_hp == 255) Say("Health is already full"); else { healAt = now | 1; fullAt = 0; } wheelPick = a == THROW || a == GRENADES; }
                 }
             }
         }
@@ -558,6 +572,12 @@ static void Translate(Raw r) {
             }
         }
         if (wheelPick) pick = true;
+        if (healAt) {       // le jeu veut la touche tenue jusqu'au bout du soin : on la garde. N'importe quel bouton annule.
+            bool any = lt0 || rt0 || menu; for (bool b : r.b) any |= b;
+            if (g_hp != 255) fullAt = 0; else if (!fullAt) fullAt = now | 1;
+            if (any || (LONG)(now - healAt) > 15000 || (fullAt && (LONG)(now - fullAt) > 300)) { Log("soin : %s apres %lu ms", any ? "annule" : fullAt ? "fini" : "abandonne", now - healAt); healAt = 0; }
+            else on[MEDKIT] = true; }
+        static bool med; if (on[MEDKIT] != med) { med = on[MEDKIT]; Log(med ? "touche de soin, vie %d / 255" : "touche de soin lachee, vie %d / 255", g_hp); }
         for (int a = 0; a < N_ACT; a++) if (g_pulse[a]) { if ((LONG)(g_pulse[a] - now) > 0) on[a] = true; else g_pulse[a] = 0; }
         if (on[A_DBLCLICK]) { DWORD left = g_pulse[A_DBLCLICK] - now; if (menu && (left > 160 || left <= 80)) on[A_CLICK] = true; }
 
@@ -858,7 +878,7 @@ static void Start() {
     g_dead = g_deadL = IniF("DeadZone", g_dead, p);             // ancien reglage commun aux deux sticks
     g_camSpeedY = IniF("CameraSpeed", g_camSpeedY, p);
     for (auto &o : g_opt) { *o.v = IniF(o.key, *o.v, p); if (*o.v < o.lo) *o.v = o.lo; if (*o.v > o.hi) *o.v = o.hi; }
-    Log("dtspad 0.0.10m - camera %g / %g, zones mortes %g / %g, inverser Y %g", g_camSpeed, g_camSpeedY, g_deadL, g_dead, g_invertY);
+    Log("dtspad " VERSION " - camera %g / %g, zones mortes %g / %g, inverser Y %g", g_camSpeed, g_camSpeedY, g_deadL, g_dead, g_invertY);
     CloseHandle(CreateThread(nullptr, 0, PadThread, nullptr, 0, nullptr));
 }
 
@@ -903,6 +923,12 @@ extern "C" __declspec(dllexport) void TestScope(void *ctl, void *w) {
 }
 extern "C" __declspec(dllexport) void TestAssists(int on) { g_scopeZoom = g_scopeHold = (float)on; }
 extern "C" __declspec(dllexport) int TestCar() { CarRead(); return g_car ? (int)(g_carV + .5f) : -1; }
+extern "C" __declspec(dllexport) void TestHeal() {       // roue : LB, stick droit sur les soins, relacher
+    g_testNav = true; Sleep(50); g_hwCursor = g_credits = g_car = g_scope = false; g_nFrame += 100; const float an = S_MEDKIT * 6.2831853f / N_SEC;
+    auto go = [&](int ms, bool lb, bool b, bool stick) { const DWORD t0 = GetTickCount(); while (GetTickCount() - t0 < (DWORD)ms) { Raw r; memset(&r, 0, sizeof r); r.ok = true; r.b[SDL_GAMEPAD_BUTTON_LEFT_SHOULDER] = lb; r.b[SDL_GAMEPAD_BUTTON_EAST] = b; if (stick) { r.rx = sinf(an); r.ry = -cosf(an); } Translate(r); Sleep(5); } return g_pad.key[g_bind[MEDKIT]] ? "SOIN" : "-"; };
+    for (int k = 0; k < 3; k++) { g_hp = k == 2 ? 255 : 100; *g_toast = 0; printf("  roue soins, vie %d : tenue %s", g_hp, go(400, true, false, true)); printf(", lachee %s", go(50, false, false, true)); printf(", 3 s apres %s", go(3000, false, false, false));
+        if (k == 0) { g_hp = 255; printf(", vie pleine %s", go(100, false, false, false)); printf(", puis %s", go(500, false, false, false)); } if (k == 1) { printf(", bouton B %s", go(50, false, true, false)); go(400, false, false, false); } printf("  %s\n", g_toast); }
+}
 extern "C" __declspec(dllexport) void TestDrive() {   // conduite : touches envoyees selon les gachettes, le stick et la vitesse
     static const struct { const char *what; bool car; float v, lt, rt, lx, ly; bool b, y, rb = false, rs = false; } t[] = { { "a pied LT RT", false, 0, 1, 1, 0, 0, false, false }, { "RT", true, 0, 0, 1, 0, 0, false, false }, { "RT + stick a gauche et en haut", true, 30, 0, 1, -.7f, -.7f, false, false },
         { "LT a 40 km/h", true, 40, 1, 0, 0, 0, false, false }, { "LT a 1 km/h", true, 1, 1, 0, 0, 0, false, false }, { "LT tenu, recule a 10", true, -10, 1, 0, 0, 0, false, false }, { "rien", true, 10, 0, 0, 0, 0, false, false }, { "LT de nouveau, recule a 10", true, -10, 1, 0, 0, 0, false, false }, { "LT de nouveau a 10", true, 10, 1, 0, 0, 0, false, false },

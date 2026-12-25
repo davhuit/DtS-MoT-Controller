@@ -125,6 +125,7 @@ int main() {
             auto say = [&](const char *s, int r) { printf("  lunette %-8s : %d, %.2f degres, vitesse %.2f\n", s, r, *(float *)(ct + 0x2c) * 57.29578f, *(float *)(ct + 0x340)); };
             say("ouverte", zo(ct, w, 0)); say("bas", zo(ct, w, -1)); say("haut", zo(ct, w, 1)); say("haut", zo(ct, w, 1)); say("haut", zo(ct, w, 1)); say("bas", zo(ct, w, -1)); say("fermee", zo(ct, 0, 0)); say("haut", zo(ct, 0, 1)); say("rouverte", zo(ct, w, 0)); printf("  branchement : %02x\n", *(BYTE *)0x4feb30);
             typedef void (*Se_t)(void *, void *); if (Se_t se = (Se_t)GetProcAddress(GetModuleHandleA("dinput8.dll"), "TestScope")) se(ct, w); }
+        if (void (*he)() = (void (*)())GetProcAddress(GetModuleHandleA("dinput8.dll"), "TestHeal")) he();
         typedef void (*Dr_t)(); if (Dr_t dr = (Dr_t)GetProcAddress(GetModuleHandleA("dinput8.dll"), "TestDrive")) dr(); }
     typedef void (*Ch_t)(DWORD, DWORD, int); if (Ch_t ch = (Ch_t)GetProcAddress(GetModuleHandleA("dinput8.dll"), "TestCheat")) {
         void (*pg)(int, const char *) = (void (*)(int, const char *))GetProcAddress(GetModuleHandleA("dinput8.dll"), "TestPage");

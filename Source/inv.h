@@ -71,7 +71,7 @@ static void InvRead() {         // sur le fil du jeu
     if (memcmp(&v, &g_inv, sizeof v)) { if (v.ok != g_inv.ok) Log(v.ok ? "inventaire lu" : "pas de personnage"); g_inv = v; InterlockedIncrement(&g_invRev); }
 }
 // Au volant : la camera du joueur est celle d'un vehicule ('VEHL'). +0x1f0 vehicule, dont +0x334 +0x2eac vitesse (m/s, 3 axes).
-static volatile bool g_car; static volatile float g_carV;      // km/h ; negatif en marche arriere
+static volatile bool g_car; static volatile int g_hp; static volatile float g_carV;      // km/h ; negatif en marche arriere
 static void CarRead() {         // sur le fil du jeu, a chaque image
     static int st; if (!st) { static const BYTE s1[6] = { 0xb8,0x4c,0x48,0x45,0x56,0xc3 }, s2[12] = { 0x83,0xec,0x34,0x56,0x8b,0xf1,0xf3,0x0f,0x10,0x86,0x40,0x2e }, s3[4] = { 0x0f,0xb7,0x4d,0x28 }; BYTE b[12];
         st = RdMem(0x5d7e00, b, 6) && !memcmp(b, s1, 6) && RdMem(0x6074a0, b, 12) && !memcmp(b, s2, 12) && RdMem(0x5da9b1, b, 4) && !memcmp(b, s3, 4) && InvReady() ? 1 : -1; Log(st > 0 ? "vehicules : code reconnu" : "vehicules : version non reconnue"); }
@@ -82,4 +82,5 @@ static void CarRead() {         // sur le fil du jeu, a chaque image
     if (car != g_car) { float p[3] = {}; const DWORD h = Rd(Rd(Rd(0x851cdc) + 0x19c) + 0xd0); RdMem(Rd(Rd(h + 0x34) + 0xf8) + 0x30, p, 12);
         if (car) Log("au volant en %.0f %.0f %.0f", p[0], p[1], p[2]); else Log("a pied en %.0f %.0f %.0f, dernier compteur %.0f km/h", p[0], p[1], p[2], g_carV); }
     g_carV = v; g_car = car;
+    { BYTE b = 0; g_hp = RdMem(Rd(Rd(Rd(0x851cdc) + 0x19c) + 0xd0) + 0x788, &b, 1) ? b : 0; }      // vie : 255 = pleine
 }
