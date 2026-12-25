@@ -58,6 +58,19 @@ static void Windows() {
     Nav(f, "bas tenu : reste au bout", B | REP, ls, bar); Nav(f, "bas : sort de la liste", B, ls, bar);
     start->w[0x5c / 4] = 0x4c4f4144; Nav(f, "haut : liste", U, ls, bar); Sleep(450); Nav(f, "A sans START : double-clic", OK, ls, bar);
     ls->w[0x148 / 4] = 0x40; Sleep(450); Nav(f, "A, touches du clavier", OK, ls, bar);
+    // saisie d'un nom : profil, puis sauvegarde
+    typedef int (*Kb_t)(int); Kb_t kb = (Kb_t)GetProcAddress(GetModuleHandleA("dinput8.dll"), "TestKb");
+    for (int pass = 0; pass < 2; pass++) {
+        g_win = (Wn *)calloc(1, sizeof(Wn)); g_win->w[0] = 0x7fd188; g_win->w[0x5c / 4] = 0x43505246; g_win->w[0x18 / 4] = 1280 | 720 << 16; g_mgr[0x50 / 4] = (DWORD)g_win;
+        Ct(0x7fc718, 0x42544f4b, 400, 400, 100, 40, g_win); Ct(0x7fc718, 0x4254434c, 600, 400, 100, 40, g_win); Wn *ed = Ct(0x7fc938, 0x45444954, 400, 300, 300, 32, g_win); ed->w[0xa4 / 4] = 64;
+        ed->w[0x44 / 4] = (DWORD)calloc(1, 65); ed->w[0x48 / 4] = 65; D(0x842cf8) = pass ? 0x53415645 : 0; printf("%s\n", pass ? "sauvegarde" : "profil");
+        for (int i = 0; i < 8; i++) Step(f, 0);
+        printf("  ouvert : clavier %d, texte '%s', pointeur %ld,%ld\n", kb(0), (char *)ed->w[0x44 / 4], (long)g_in[0x48 / 4], (long)g_in[0x4c / 4]);
+        if (!pass) for (const char *q = " Hiei-\bX"; *q; q++) { kb(*q); Step(f, 0); printf("  touche %d -> '%s'\n", *q, (char *)ed->w[0x44 / 4]); }
+        if (!pass) kb(13); else Step(f, OK);
+        for (int i = 0; i < 6; i++) Step(f, 0);
+        printf("  valide : clavier %d\n", kb(0)); if (pass) { Nav(f, "haut : champ", U, ls, bar); Step(f, OK); printf("  A sur le champ : clavier %d\n", kb(0)); }
+    }
 }
 int main() {
     if (!Load("Truth.exe")) return 1;

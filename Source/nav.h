@@ -5,7 +5,7 @@
 enum { C_TEXT = 1, C_IMAGE, C_EDIT, C_LISTBOX, C_SCROLL, C_PROGRESS, C_BUTTON, C_RICH, C_LIST, C_SMF, C_COMBO };
 enum { NAV_UP = 1, NAV_DOWN, NAV_LEFT, NAV_RIGHT, NAV_OK, NAV_REPEAT = 16 };
 static volatile LONG g_navCmd;              // ordre du fil manette
-static volatile int g_uiKind;               // 0 : fleches du clavier ; 1 : pointeur ; 2 : pointeur sur une liste ; 3 : sur un curseur
+static volatile int g_uiKind;               // 0 : fleches du clavier ; 1 : pointeur ; 2 : pointeur sur une liste ; 3 : sur un curseur ; 4 : sur un champ de saisie
 static volatile bool g_navPad;              // la croix est utilisee (et pas le stick droit)
 static volatile DWORD g_padAt, g_mouseAt;   // derniere action a la manette, a la vraie souris
 static LONG g_clickAt; static int g_clickN; // clics demandes, comptes en images du jeu
@@ -115,7 +115,7 @@ static const Ctl *Next(const Ctl &c, int dir) {
 }
 static const Ctl *Default() {
     for (int i = 0; i < g_nCtl; i++) if (g_ctl[i].type == C_LIST && Rows(g_ctl[i].p) > 0) return &g_ctl[i];
-    for (int i = 0; i < g_nCtl; i++) if (g_ctl[i].type == C_BUTTON && I32(g_ctl[i].p, 0x5c) == 0x424f544b /* BOTK */) return &g_ctl[i];
+    for (int i = 0; i < g_nCtl; i++) if (g_ctl[i].type == C_BUTTON && I32(g_ctl[i].p, 0x5c) == 0x42544f4b /* BTOK */) return &g_ctl[i];
     const Ctl *b = nullptr; for (int i = 0; i < g_nCtl; i++) { const Ctl &c = g_ctl[i]; if (!b || c.t < b->t - 4 || (c.t <= b->t + 4 && c.l < b->l)) b = &c; }
     return b;
 }
@@ -132,6 +132,7 @@ static void NavMove(BYTE *mgr, BYTE *in, int cmd) {
     }
     const Ctl *c = Under(x, y);
     if (!c) { if (cmd == NAV_OK) Click(1); else if ((c = Default())) GoCtl(in, *c, false); return; }
+    if (c->type == C_EDIT && cmd == NAV_OK) { KbOpen(); return; }
     if (c->type == C_LIST && Rows(c->p) > 0) {
         const int n = Rows(c->p), sel = I32(c->p, 0x128); int r = sel >= 0 && sel < n ? sel : -1;
         if (cmd == NAV_OK) {
@@ -155,23 +156,50 @@ static void NavMove(BYTE *mgr, BYTE *in, int cmd) {
     }
     if (const Ctl *o = Next(*c, cmd)) GoCtl(in, *o, o->type == C_LIST);
 }
+// Champ de saisie (nom de profil ou de sauvegarde) : le texte est un simple tampon du controle.
+static void EditSet(BYTE *p, const char *t) { SetText(p, t); }
+static void EditFrame(BYTE *in, bool fresh, bool pad) {     // fresh : la fenetre vient de s'ouvrir
+    BYTE *p = nullptr; for (int i = 0; i < g_nCtl && !p; i++) if (g_ctl[i].type == C_EDIT) p = g_ctl[i].p;
+    g_editWin = p && pad; if (!p) { g_kbOpen = false; return; }
+    const bool save = *(DWORD *)0x842cf8 == 0x53415645 /* SAVE */; const char *t = (char *)PTR(p, 0x44); if (!t) { EditSet(p, ""); t = (char *)PTR(p, 0x44); if (!t) return; }
+    if (fresh && pad) {
+        strcpy(g_kbTitle, save ? "Save name" : "Profile name");
+        if (!save) KbOpen();
+        else if (!*t) { SYSTEMTIME n; GetLocalTime(&n); char b[40]; snprintf(b, sizeof b, "%04d-%02d-%02d %02dh%02d", n.wYear, n.wMonth, n.wDay, n.wHour, n.wMinute); EditSet(p, b); Log("nom de sauvegarde propose : %s", b); }
+    }
+    if (const int k = InterlockedExchange(&g_kbCmd, 0)) {
+        char b[72]; strncpy(b, (char *)PTR(p, 0x44), 71); b[71] = 0; int n = (int)strlen(b), max = I32(p, 0xa4); if (max < 1 || max > 40) max = 40;
+        if (k == KB_BACK) { if (n) { b[n - 1] = 0; EditSet(p, b); } }
+        else if (k == KB_DONE) { for (int i = 0; n && i < g_nCtl; i++) if (I32(g_ctl[i].p, 0x5c) == 0x42544f4b) { g_kbOpen = false; GoCtl(in, g_ctl[i], false); Click(1); break; } }
+        else if (n < max && (k != ' ' || n)) { b[n] = (char)k; b[n + 1] = 0; EditSet(p, b); }      // pas d'espace au debut
+    }
+    t = (char *)PTR(p, 0x44); if (strncmp(t, g_kbText, 71)) { strncpy(g_kbText, t, 71); InterlockedIncrement(&g_kbRev); }
+}
 static bool NavReady() {
     static int st; if (st) return st > 0;
     static const struct { DWORD at; BYTE sig[16]; } s[] = {
         { 0x464ff0, { 0x51,0x56,0x8b,0xf1,0x8b,0x86,0xbc,0,0,0,0xdb,0x86,0xc0,0,0,0 } }, { 0x465100, { 0x83,0xec,0x14,0x56,0x8b,0xf1,0x83,0xbe,0xe4,0,0,0,0,0x74,0x28,0x8b } },
         { 0x45ee40, { 0x83,0xec,0x10,0x53,0x56,0x8b,0xf1,0x8b,0x9e,0xf4,0,0,0,0x33,0xc9,0x3b } }, { 0x45f060, { 0x8b,0x54,0x24,0x08,0x85,0xd2,0x7c,0x4b,0x8b,0x81,0xf4,0,0,0,0x3b,0xd0 } },
-        { 0x46cf00, { 0x83,0xec,0x34,0x53,0x56,0x8b,0xf1,0x33,0xdb,0xf6,0x86,0xdc,0,0,0,0x02 } }, { 0x410a50, { 0x0f,0x57,0xc0,0x83,0xec,0x0c,0x55,0x56,0x8b,0xf1,0x33,0xed,0x39,0x6e,0x28,0xf3 } } };
+        { 0x46cf00, { 0x83,0xec,0x34,0x53,0x56,0x8b,0xf1,0x33,0xdb,0xf6,0x86,0xdc,0,0,0,0x02 } }, { 0x410a50, { 0x0f,0x57,0xc0,0x83,0xec,0x0c,0x55,0x56,0x8b,0xf1,0x33,0xed,0x39,0x6e,0x28,0xf3 } },
+        { 0x46de90, { 0x53,0x8b,0x5c,0x24,0x08,0x85,0xdb,0x56,0x8b,0xf1,0x75,0x0e,0x8b,0x76,0x44,0x85 } } };
+    static const BYTE dlg[12] = { 0xa3,0xf8,0x2c,0x84,0x00,0x88,0x1d,0xf0,0x2c,0x84,0x00,0xe8 };
     static const DWORD vt[][2] = { { 0x7fc718, 0x453bd0 }, { 0x7fcbd0, 0x460850 }, { 0x7fcda8, 0x464d50 }, { 0x7fc7d8, 0x4559b0 }, { 0x7fc938, 0x459d10 }, { 0x7fca68, 0x45c430 }, { 0x7fc9f0, 0x45aa50 }, { 0x80a658, 0x596ab0 } };
-    bool ok = true; for (auto &e : s) ok = ok && Same(e.at, e.sig, 16);
+    bool ok = Same(0x5940bd, dlg, 12); for (auto &e : s) ok = ok && Same(e.at, e.sig, 16);
     for (auto &v : vt) ok = ok && Same(v[0], &v[1], 4);
     st = ok ? 1 : -1; Log(ok ? "fenetres du jeu : code reconnu" : "fenetres du jeu : version non reconnue, souris au stick droit"); return ok;
+}
+static void NavOff() {
+    g_uiKind = 0; g_clickN = 0;
+#ifndef FAKE_PAD
+    g_editWin = g_kbOpen = false;
+#endif
 }
 static void Nav() {
     static LONG frame; if (g_nFrame == frame) return;
     frame = g_nFrame; const int cmd = InterlockedExchange(&g_navCmd, 0);
     static DWORD sig, done; static int stable; static struct { DWORD sig; int x, y; } mem[8]; static int nm;
     BYTE *mgr, *in;
-    if (!InMenu(GetTickCount()) || !NavReady() || !(mgr = *(BYTE *volatile *)0x8504d0) || !(in = PTR(mgr, 0x7c))) { g_uiKind = 0; g_clickN = 0; sig = done = 0; return; }
+    if (!InMenu(GetTickCount()) || !NavReady() || !(mgr = *(BYTE *volatile *)0x8504d0) || !(in = PTR(mgr, 0x7c))) { NavOff(); sig = done = 0; return; }
     const BYTE *ov = *(BYTE *volatile *)0x851f94;           // menu principal : sa liste de gauche repond deja aux fleches
     const bool list = ov && *(const DWORD *)ov == 0x80a658 && ov[0x51];
     g_nCtl = 0; g_uiSig = 0; BYTE *modal = PTR(mgr, 0x184);
@@ -179,23 +207,25 @@ static void Nav() {
         if (modal && !Hidden(modal)) { Collect(PTR(modal, 0x60), in, 0); g_uiSig = (DWORD)modal; }
         else for (BYTE *w = PTR(mgr, 0x50); w; w = PTR(w, 4)) if (!Hidden(w)) { int n = g_nCtl; Collect(PTR(w, 0x60), in, 0); if (g_nCtl > n) g_uiSig = g_uiSig * 31 + (DWORD)w; }
     }
-    if (!g_nCtl) { g_uiKind = 0; g_clickN = 0; sig = done = 0; return; }
+    if (!g_nCtl) { NavOff(); sig = done = 0; return; }
     if (g_uiSig != sig) { sig = g_uiSig; stable = 0; g_clickN = 0; } else stable++;
     if (stable == 3) { static DWORD seen[64]; static int ns; bool old = false; DWORD key = 0; for (int i = 0; i < g_nCtl; i++) key = key * 31 + I32(g_ctl[i].p, 0x5c); for (DWORD s : seen) old |= s == key;
         if (!old && ns < 64) { seen[ns++] = key; Log("fenetre du jeu %08lx : %d controles utilisables", sig, g_nCtl); for (BYTE *w = PTR(mgr, 0x50); w; w = PTR(w, 4)) if (!Hidden(w) && (w == modal || !modal || Hidden(modal))) { char id[5]; Tag(I32(w, 0x5c), id); Log(" %s", id); DumpUi(PTR(w, 0x60), 1); } } }
     // Nouvelle fenetre ouverte a la manette : pointeur sur le dernier choix, sinon sur le choix par defaut.
-    if (stable >= 3 && done != sig) {
+    const bool pad = g_padAt && (LONG)(g_padAt - g_mouseAt) > 0, fresh = stable >= 3 && done != sig;
+    if (fresh) {
         done = sig;
-        if (g_navPad && g_padAt && (LONG)(g_padAt - g_mouseAt) > 0) {
+        if (g_navPad && pad) {
             const Ctl *c = nullptr; for (auto &m : mem) if (m.sig == sig && (c = Under(m.x, m.y))) break;
             if (c || (c = Default())) GoCtl(in, *c, false);
         }
     }
-    if (cmd && !g_clickN) {
+    EditFrame(in, fresh, pad);
+    if (cmd && !g_clickN && !g_kbOpen) {
         NavMove(mgr, in, cmd); int i = 0; while (i < 8 && mem[i].sig != sig) i++;
         if (i == 8) i = nm++ & 7;
         mem[i].sig = sig; mem[i].x = I32(in, 0x48); mem[i].y = I32(in, 0x4c);
     }
     const Ctl *c = Under(I32(in, 0x48), I32(in, 0x4c)); BYTE *cap = PTR(mgr, 0x19c);
-    g_uiKind = !c || (cap && CtlType(cap) == C_COMBO) ? 1 : c->type == C_LIST ? 2 : c->type == C_SCROLL ? 3 : 1;
+    g_uiKind = !c || (cap && CtlType(cap) == C_COMBO) ? 1 : c->type == C_LIST ? 2 : c->type == C_SCROLL ? 3 : c->type == C_EDIT ? 4 : 1;
 }

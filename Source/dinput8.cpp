@@ -71,6 +71,7 @@ enum Act { FORWARD, BACKWARD, LEFT, RIGHT, CROUCH, SNEAK, CRAWL, INVENTORY, BRIE
 #include "wheel.h"
 #include "menu.h"
 #include "native.h"
+#include "kb.h"
 
 // ---------------------------------------------------------------- detection des menus
 // Un menu est ouvert quand le jeu affiche son curseur (ui\\cursor.dds, 32x32). Le jeu le confie a
@@ -133,6 +134,7 @@ static HRESULT WINAPI My_Present(IDirect3DDevice9 *d, const RECT *a, const RECT 
     if (g_wheelOpen || (g_w.dev != d && InMenu(GetTickCount()))) WheelDraw(d);
     const bool inMenu = InMenu(GetTickCount());
     if (g_cfgOpen || (inMenu && !g_native)) MenuDraw(d, inMenu);   // rappel seulement sans la ligne CONTROLLER
+    KbDraw(d);
     if (g_shot) { g_shot = false; Shot(d); }
     return g_present(d, a, b, w, r);
 }
@@ -283,13 +285,13 @@ static bool InMenu(DWORD) { return g_hwCursor || (LONG)(g_nFrame - g_cursorFrame
 static int MenuAct(int i, bool nav) {
     switch (i) {
         case SDL_GAMEPAD_BUTTON_SOUTH:
-            if (nav && g_uiKind == 2) { InterlockedExchange(&g_navCmd, NAV_OK); return NONE; }
+            if (nav && (g_uiKind == 2 || g_uiKind == 4)) { InterlockedExchange(&g_navCmd, NAV_OK); return NONE; }
             return nav && !g_uiKind ? A_ENTER : A_CLICK;
         case SDL_GAMEPAD_BUTTON_EAST: return A_ESC;
         case SDL_GAMEPAD_BUTTON_WEST: return A_DBLCLICK;      // transferer un objet de l'inventaire
         case SDL_GAMEPAD_BUTTON_NORTH: return INVENTORY;      // refermer l'inventaire
         case SDL_GAMEPAD_BUTTON_START: return A_ESC;
-        case SDL_GAMEPAD_BUTTON_BACK: return MAP;
+        case SDL_GAMEPAD_BUTTON_BACK: return g_editWin ? NONE : (int)MAP;     // sinon sa touche s'ecrit dans le nom
         case SDL_GAMEPAD_BUTTON_LEFT_SHOULDER: return A_WHEELUP;
         case SDL_GAMEPAD_BUTTON_RIGHT_SHOULDER: return A_WHEELDN;
     }
@@ -315,6 +317,26 @@ static int LbAct(int i) {
 // Menu Controller : tant qu'il est ouvert, le jeu ne recoit rien de la manette. Vrai = appui absorbe.
 static volatile DWORD g_cfgUntil;          // juste apres la fermeture, le jeu ne doit pas voir la touche qui l'a fermee
 static bool Blocked() { DWORD u = g_cfgUntil; return g_cfgOpen || (u && (LONG)(u - GetTickCount()) > 0); }
+static void Absorb(const Raw &r, DWORD now) {       // les boutons deja enfonces ne comptent plus jusqu'a leur relachement
+    for (int i = 0; i < SDL_GAMEPAD_BUTTON_COUNT; i++) { Btn b = {}; b.down = r.b[i]; b.menu = true; b.tap = b.hold = NONE; b.at = now - 10000; g_btn[i] = b; } }
+// Clavier virtuel. Vrai = appui absorbe.
+static bool KbInput(const Raw &r, DWORD now) {
+    static bool prev[SDL_GAMEPAD_BUTTON_COUNT]; static int dir; static DWORD at; bool hit[SDL_GAMEPAD_BUTTON_COUNT];
+    for (int i = 0; i < SDL_GAMEPAD_BUTTON_COUNT; i++) { hit[i] = r.b[i] && !prev[i]; prev[i] = r.b[i]; }
+    if (!g_kbOpen) { if (!g_editWin || !hit[SDL_GAMEPAD_BUTTON_NORTH]) return false; KbOpen(); return true; }
+    if (hit[SDL_GAMEPAD_BUTTON_EAST]) { g_kbOpen = false; Absorb(r, now); return true; }
+    if (hit[SDL_GAMEPAD_BUTTON_START]) { InterlockedExchange(&g_kbCmd, KB_DONE); Absorb(r, now); return true; }
+    if (hit[SDL_GAMEPAD_BUTTON_SOUTH]) KbPress();
+    if (hit[SDL_GAMEPAD_BUTTON_NORTH]) { g_kbLower = !g_kbLower; InterlockedIncrement(&g_kbRev); }
+    int d = r.b[SDL_GAMEPAD_BUTTON_DPAD_UP] ? 1 : r.b[SDL_GAMEPAD_BUTTON_DPAD_DOWN] ? 2 : r.b[SDL_GAMEPAD_BUTTON_DPAD_LEFT] ? 3 : r.b[SDL_GAMEPAD_BUTTON_DPAD_RIGHT] ? 4 : 0;
+    if (!d && sqrtf(r.lx * r.lx + r.ly * r.ly) > (dir ? .45f : .6f)) d = fabsf(r.ly) >= fabsf(r.lx) ? (r.ly < 0 ? 1 : 2) : (r.lx < 0 ? 3 : 4);
+    if (!d && r.b[SDL_GAMEPAD_BUTTON_WEST]) d = 5;      // effacer, en repetition si maintenu
+    if (d && (d != dir || (LONG)(now - at) >= 0)) {
+        at = now + (d != dir ? 400 : 110);
+        if (d == 5) InterlockedExchange(&g_kbCmd, KB_BACK); else KbMove(d == 3 ? -1 : d == 4 ? 1 : 0, d == 1 ? -1 : d == 2 ? 1 : 0);
+    }
+    dir = d; return true;
+}
 static bool CfgInput(Raw r, bool menu, DWORD now) {
     if (g_cfgOpen || g_cfgReq) {           // au clavier : fleches, Entree, Echap, Suppr, Page haut / bas
         static const struct { int vk, b; } kb[] = { { VK_UP, SDL_GAMEPAD_BUTTON_DPAD_UP }, { VK_DOWN, SDL_GAMEPAD_BUTTON_DPAD_DOWN }, { VK_LEFT, SDL_GAMEPAD_BUTTON_DPAD_LEFT },
@@ -331,8 +353,7 @@ static bool CfgInput(Raw r, bool menu, DWORD now) {
         g_cfgRow = 0; InterlockedIncrement(&g_cfgRev); g_cfgOpen = true; dir = 0; Log("menu Controller ouvert"); return true;
     }
     if (!menu || hit[SDL_GAMEPAD_BUTTON_EAST] || hit[SDL_GAMEPAD_BUTTON_START] || (!g_native && hit[SDL_GAMEPAD_BUTTON_RIGHT_STICK])) {
-        g_cfgUntil = now + 250; g_cfgOpen = false; OptSave();
-        for (int i = 0; i < SDL_GAMEPAD_BUTTON_COUNT; i++) { Btn b = {}; b.down = r.b[i]; b.menu = true; b.tap = b.hold = NONE; b.at = now - 10000; g_btn[i] = b; }
+        g_cfgUntil = now + 250; g_cfgOpen = false; OptSave(); Absorb(r, now);
         return true;
     }
     int d = r.b[SDL_GAMEPAD_BUTTON_DPAD_UP] ? 1 : r.b[SDL_GAMEPAD_BUTTON_DPAD_DOWN] ? 2 : r.b[SDL_GAMEPAD_BUTTON_DPAD_LEFT] ? 3 : r.b[SDL_GAMEPAD_BUTTON_DPAD_RIGHT] ? 4
@@ -360,7 +381,7 @@ static void Translate(Raw r) {
     if (live) { bool any = fabsf(r.lx) > .5f || fabsf(r.ly) > .5f || fabsf(r.rx) > .5f || fabsf(r.ry) > .5f || r.lt > .5f || r.rt > .5f; for (bool b : r.b) any |= b; if (any) g_padAt = now | 1; }
     static bool f12; bool k12 = Focused() && (GetAsyncKeyState(VK_F12) & 0x8000); if (k12 && !f12) g_shot = true;
     f12 = k12;
-    if (Focused() && CfgInput(r, menu, now)) { lt0 = rt0 = pick = wheelOn = false; wheelDir = 0; g_wheelOpen = false; memset(g_pulse, 0, sizeof g_pulse); }
+    if (Focused() && (KbInput(r, now) || CfgInput(r, menu, now))) { lt0 = rt0 = pick = wheelOn = false; wheelDir = 0; g_wheelOpen = false; memset(g_pulse, 0, sizeof g_pulse); }
     else if (!live) { memset(g_btn, 0, sizeof g_btn); memset(g_pulse, 0, sizeof g_pulse); lt0 = rt0 = pick = wheelOn = false; wheelDir = 0; g_wheelOpen = false; }
     else {
         float x = r.lx, y = r.ly, mag = sqrtf(x * x + y * y);
@@ -506,7 +527,7 @@ static DWORD WINAPI PadThread(void *) {
         { 3900, 4000, SDL_GAMEPAD_BUTTON_EAST, "MENU B" }, { 4100, 4140, SDL_GAMEPAD_BUTTON_RIGHT_STICK, "MENU R3 : Controller" },
         { 4180, 4200, SDL_GAMEPAD_BUTTON_DPAD_DOWN, "croix bas" }, { 4230, 4250, SDL_GAMEPAD_BUTTON_DPAD_DOWN, "croix bas" }, { 4280, 4300, SDL_GAMEPAD_BUTTON_DPAD_RIGHT, "croix droite" },
         { 4300, 4420, -7, "sticks a moitie" }, { 4460, 4600, SDL_GAMEPAD_BUTTON_EAST, "B ferme" },
-        { 4700, 4760, SDL_GAMEPAD_BUTTON_RIGHT_SHOULDER, "MENU RB" }, { 4900, 5500, SDL_GAMEPAD_BUTTON_SOUTH, "MENU A garde pendant la fermeture" },
+        { 4700, 4760, SDL_GAMEPAD_BUTTON_RIGHT_SHOULDER, "MENU RB" }, { 4780, 4895, -8, "clavier virtuel" }, { 4900, 5500, SDL_GAMEPAD_BUTTON_SOUTH, "MENU A garde pendant la fermeture" },
         { 5700, 5800, SDL_GAMEPAD_BUTTON_SOUTH, "A" },
         { 5900, 6400, SDL_GAMEPAD_BUTTON_LEFT_SHOULDER, "LB tenu 2" }, { 6250, 6300, SDL_GAMEPAD_BUTTON_EAST, "LB + B, roue annulee" } };
     Sleep(300); LoadBinds(); DWORD t0 = GetTickCount(); bool said[32] = {};
@@ -515,7 +536,7 @@ static DWORD WINAPI PadThread(void *) {
         Raw r; memset(&r, 0, sizeof r); r.ok = true; int t = GetTickCount() - t0, n = 0;
         for (auto &e : sc) { if (t >= e.t0 && t < e.t1) {
             if (!said[n]) { said[n] = true; Log("SCENARIO %s", e.what); }
-            if (e.b == -1) r.lt = 1; else if (e.b == -2) { r.lx = 0.7f; r.ly = -0.7f; } else if (e.b == -3) r.ly = t > 3000 ? -0.8f : -0.5f; else if (e.b == -5) r.rx = 1; else if (e.b == -7) { r.lx = 0.55f; r.rx = 0.7f; if (t > 4380) { static bool one; if (!one) one = g_shot = true; } } else if (e.b == -6) { r.rx = 0.59f; r.ry = 0.81f; if (t > 1770) { static bool two; if (!two) two = g_shot = true; } } else if (e.b == -4) r.rt = 1; else r.b[e.b] = true; } n++; }
+            if (e.b == -8) { static bool k; if (!k) { k = true; strcpy(g_kbTitle, "Profile name"); strcpy(g_kbText, "ALEXIS"); KbOpen(); } if (t > 4860) { static bool s; if (!s) s = g_shot = true; } if (t > 4890) g_kbOpen = false; } else if (e.b == -1) r.lt = 1; else if (e.b == -2) { r.lx = 0.7f; r.ly = -0.7f; } else if (e.b == -3) r.ly = t > 3000 ? -0.8f : -0.5f; else if (e.b == -5) r.rx = 1; else if (e.b == -7) { r.lx = 0.55f; r.rx = 0.7f; if (t > 4380) { static bool one; if (!one) one = g_shot = true; } } else if (e.b == -6) { r.rx = 0.59f; r.ry = 0.81f; if (t > 1770) { static bool two; if (!two) two = g_shot = true; } } else if (e.b == -4) r.rt = 1; else r.b[e.b] = true; } n++; }
         Translate(r); Sleep(4); if (t / 1000 != (t - 4) / 1000) Census();
     }
 #endif
@@ -761,7 +782,7 @@ static void Start() {
     g_dead = g_deadL = IniF("DeadZone", g_dead, p);             // ancien reglage commun aux deux sticks
     g_camSpeedY = IniF("CameraSpeed", g_camSpeedY, p);
     for (auto &o : g_opt) { *o.v = IniF(o.key, *o.v, p); if (*o.v < o.lo) *o.v = o.lo; if (*o.v > o.hi) *o.v = o.hi; }
-    Log("dtspad 0.0.7b - camera %g / %g, zones mortes %g / %g, inverser Y %g", g_camSpeed, g_camSpeedY, g_deadL, g_dead, g_invertY);
+    Log("dtspad 0.0.8 - camera %g / %g, zones mortes %g / %g, inverser Y %g", g_camSpeed, g_camSpeedY, g_deadL, g_dead, g_invertY);
     CloseHandle(CreateThread(nullptr, 0, PadThread, nullptr, 0, nullptr));
 }
 
@@ -777,6 +798,7 @@ extern "C" HRESULT WINAPI My_DirectInput8Create(HINSTANCE i, DWORD v, REFIID id,
     return h;
 }
 #ifdef FAKE_PAD     // pour test_native.cpp : une image du jeu, un ordre de navigation
+extern "C" __declspec(dllexport) int TestKb(int cmd) { if (cmd) g_kbCmd = cmd; return (g_kbOpen ? 1 : 0) | (g_editWin ? 2 : 0); }
 extern "C" __declspec(dllexport) int TestFrame(int cmd) { g_testNav = g_hwCursor = g_navPad = true; g_padAt = GetTickCount() | 1; g_nFrame++; if (cmd) g_navCmd = cmd; Rehook(); return g_uiKind | (NavClick() ? 256 : 0); }
 #endif
 extern "C" HRESULT WINAPI My_DllCanUnloadNow() { return S_FALSE; }
