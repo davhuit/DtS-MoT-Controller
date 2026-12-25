@@ -311,8 +311,14 @@ Built from Linux with MinGW-w64, with SDL3 linked in: a single DLL to install.
 - "Perfect disguise" now does both, and the menu explains the difference. In game, in civilian clothes: a guard talks to Hiei- but
   leaves him alone.
 - "Always in uniform" is no longer of any use: removed.
+- "All vehicles usable", tried in a mission that locks its two vehicles: "Go to the next vehicle" says "(locked)", and with the cheat Hiei-
+  gets in. In a garage, the landing spot can be tight, but it still works.
+
+  ![Between a car and a truck](docs/screenshots/tight-garage.jpg)
+
+- After loading a saved game, the vehicle count could read "3 of 2". Fixed.
 
 ## Known gaps
 
-- Cheats checked in game: god mode (health does not drop), invisible (enemies still hear you), silent (they no longer do), AI disabled (they stand still like posts), infinite ammo (six shots from a five-round sniper rifle), infinite breath, steady scope, HUD hidden, refill health, give items, unlock all missions, complete the mission, perfect disguise, no minefield, go to the next vehicle. The effect of the others is still to be checked.
+- Cheats checked in game: god mode (health does not drop), invisible (enemies still hear you), silent (they no longer do), AI disabled (they stand still like posts), infinite ammo (six shots from a five-round sniper rifle), infinite breath, steady scope, HUD hidden, refill health, give items, unlock all missions, complete the mission, perfect disguise, all vehicles usable, no minefield, go to the next vehicle. The effect of the others is still to be checked.
 - Not tested: MoTmod, its Addon, other controllers.

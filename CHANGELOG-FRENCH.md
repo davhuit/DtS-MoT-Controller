@@ -328,8 +328,14 @@ Compilée depuis Linux avec MinGW-w64, SDL3 intégré : une seule DLL à install
 - « Perfect disguise » fait maintenant les deux, et le menu explique la différence. En jeu, en costume civil : un
   garde interpelle Hiei-, mais le laisse tranquille.
 - « Always in uniform » ne sert donc plus à rien : retirée.
+- « All vehicles usable », essayée dans une mission qui bloque ses deux véhicules : « Go to the next vehicle » indique « (locked) », et avec la
+  triche, Hiei- peut monter. Dans un garage, l'arrivée peut être serrée, mais ça marche quand même.
+
+  ![Entre une voiture et un camion](docs/screenshots/tight-garage.jpg)
+
+- Après le chargement d'une sauvegarde, le compte des véhicules pouvait afficher « 3 of 2 ». Corrigé.
 
 ## Manques connus
 
-- Triches vérifiées en jeu : invincible (la vie ne baisse pas), invisible (l'ennemi entend toujours), silencieux (il n'entend plus), IA désactivée (il devient un plot et ne bouge plus), munitions infinies (six tirs avec un fusil de sniper à cinq balles), souffle infini, lunette stable, interface cachée, soigner, recevoir des objets, débloquer toutes les missions, réussir la mission, déguisement parfait, pas de champ de mines, aller au véhicule suivant. L'effet des autres reste à vérifier.
+- Triches vérifiées en jeu : invincible (la vie ne baisse pas), invisible (l'ennemi entend toujours), silencieux (il n'entend plus), IA désactivée (il devient un plot et ne bouge plus), munitions infinies (six tirs avec un fusil de sniper à cinq balles), souffle infini, lunette stable, interface cachée, soigner, recevoir des objets, débloquer toutes les missions, réussir la mission, déguisement parfait, tous les véhicules utilisables, pas de champ de mines, aller au véhicule suivant. L'effet des autres reste à vérifier.
 - Pas testés : MoTmod, son Addon, les autres manettes.
