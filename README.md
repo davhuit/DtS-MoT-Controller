@@ -56,3 +56,7 @@ Key names are for a QWERTY keyboard; the physical keys are the same on AZERTY.
 ## Building
 
 `Source/build.sh` (Linux, MinGW-w64) downloads SDL3 and builds the DLL.
+
+## License
+
+[GPLv3](LICENSE). SDL3, built into the DLL, is under the zlib license.

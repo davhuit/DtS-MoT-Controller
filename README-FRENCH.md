@@ -55,3 +55,7 @@ certains boutons ne correspondront pas.
 ## Compilation
 
 `Source/build.sh` (Linux, MinGW-w64) télécharge SDL3 et compile la DLL.
+
+## Licence
+
+[GPLv3](LICENSE). SDL3, intégré à la DLL, est sous licence zlib.

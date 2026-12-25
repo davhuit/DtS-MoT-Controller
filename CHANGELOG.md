@@ -47,7 +47,7 @@ Built from Linux with MinGW-w64, with SDL3 linked in: a single DLL to install.
 
 ## 3. Repository and layout
 
-- Repository `DtS-MoT-Controller` created.
+- Repository `DtS-MoT-Controller` created (GPLv3, like DXController-Revision).
 - The layout of the proof of concept is temporary. The next one will follow Alekhine's Gun, the closest
   reference, rather than Deus Ex.
 

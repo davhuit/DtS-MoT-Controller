@@ -48,7 +48,7 @@ Compilée depuis Linux avec MinGW-w64, SDL3 intégré : une seule DLL à install
 
 ## 3. Dépôt et attribution des boutons
 
-- Dépôt `DtS-MoT-Controller` créé.
+- Dépôt `DtS-MoT-Controller` créé (GPLv3, comme DXController-Revision).
 - Les boutons de la preuve de concept sont provisoires. Les prochains suivront Alekhine's Gun, la référence la
   plus proche, plutôt que Deus Ex.
 
