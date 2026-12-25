@@ -75,9 +75,32 @@ Compilée depuis Linux avec MinGW-w64, SDL3 intégré : une seule DLL à install
   - Le raccourci de l'inventaire (LB + croix droite) marche mais n'est pas pratique.
 - Les captures Steam avec F12 ne marchent pas dans ce jeu. C'est pareil sans la DLL, donc le mod n'y est pour rien.
 
+## 5. Les menus (v0.0.3)
+
+- But : d'autres boutons dans les menus qu'en jeu, donc la DLL doit savoir quand un menu est ouvert. Le code du jeu
+  n'est pas lisible sur le disque, mais son curseur est une image à part (`ui\cursor.dds`). La DLL la reconnaît
+  quand le jeu la charge, puis surveille quand elle est dessinée : curseur à l'écran = menu ouvert.
+- **Premier essai** : image reconnue, mais aucun menu détecté : « les menus ça passe pas, avant la mission ou
+  pendant ».
+- **Deuxième essai** (mauvaise piste) : j'ai supposé que le curseur était confié à la carte graphique. Toujours rien,
+  mais cette version notait ce que fait le jeu chaque seconde : 108 images vues la première seconde, puis aucune.
+- **Vraie cause** : DirectX remet ses propres fonctions en place peu après le lancement, ce qui supprimait la
+  surveillance. La DLL vérifie maintenant à chaque image et se rebranche. Menus détectés. La panne a été reproduite
+  dans le programme de test.
+- Les deux sticks déplaçaient d'abord le curseur. Hiei- a remarqué que les flèches haut / bas du clavier marchent dans
+  les menus : la croix et le stick gauche envoient donc les flèches, A envoie Entrée (un clic si le curseur a servi en
+  dernier), B Échap.
+- Marcher ou courir dépend maintenant du stick gauche ; A saute tout de suite ; LB court ouvre l'inventaire ;
+  caméra à 500.
+- Le lancer était inutilisable en 0.0.2 : le jeu ouvre une liste à faire défiler à la molette. La croix la fait
+  maintenant défiler après LB + haut ou les grenades, jusqu'à RT ou LT.
+- Un clic qui ferme un menu ne déclenche pas de tir au retour en jeu.
+- En jeu : menus à la croix avec A et B, déplacements, Start et retour, inventaire et jumelles, tout marche.
+
 ## Manques connus
 
+- Les valeurs des options ne sont pas accessibles avec les flèches, au clavier non plus : utiliser le stick droit et A.
 - Les boutons de mini-carte et de carte semblent faire la même chose ; à revérifier dans une mission suivante.
 - « Break » (LB + RB) et les fusils à lunette ne sont pas encore vérifiés.
-- Menus, inventaire et carte sans vraie navigation à la manette ; pas encore de roue d'armes.
+- Pas encore de roue d'armes ni de menu de réglages.
 - Pas testés : MoTmod, son Addon, la version GOG, les autres manettes.

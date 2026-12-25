@@ -74,9 +74,28 @@ Built from Linux with MinGW-w64, with SDL3 linked in: a single DLL to install.
   - The inventory shortcut (LB + D-pad right) works but is not convenient.
 - Steam's F12 screenshots do not work in this game. Same without the DLL, so the mod is not the cause.
 
+## 5. Menus (v0.0.3)
+
+- Goal: other buttons in menus than in game, so the DLL has to know when a menu is open. The game's code cannot be
+  read on disk, but its cursor is a separate image (`ui\cursor.dds`). The DLL recognizes that image when the game
+  loads it, then watches when it is drawn: cursor on screen = menu open.
+- **First try**: image recognized, but no menu ever detected: "menus don't work, before or during the mission".
+- **Second try** (wrong guess): assumed the cursor was handed to the graphics card as a hardware cursor. Still
+  nothing, but this version logged what the game does every second: 108 images seen in the first second, then none.
+- **Real cause**: DirectX puts its own functions back shortly after startup, which removed the watch. The DLL now
+  checks at every frame and hooks itself again. Menus detected. The failure was reproduced in the test program.
+- Both sticks first moved the cursor. Hiei- noticed that the keyboard's up / down arrows work in the menus, so the
+  D-pad and left stick now send the arrow keys, A sends Enter (a click if the cursor was used last), B Escape.
+- Walk / run now depends on the left stick; A jumps at once; short LB opens the inventory; camera speed 500.
+- Throwing did nothing useful in 0.0.2: the game opens a list to scroll with the mouse wheel. The D-pad now
+  scrolls it after LB + up or grenades, until RT or LT.
+- A click that closes a menu does not fire a shot when the game resumes.
+- In game: menus with the D-pad, A and B, movement, Start and back, inventory and binoculars all work.
+
 ## Known gaps
 
+- Option values cannot be reached with the arrows, on the keyboard either: use the right stick and A.
 - Mini-map and map buttons look the same so far; to be checked in a later mission.
 - "Break" (LB + RB) and sniper rifles have not been checked.
-- Menus, inventory and map have no real controller navigation; no weapon wheel yet.
+- No weapon wheel or settings menu yet.
 - Not tested: MoTmod, its Addon, the GOG version, other controllers.

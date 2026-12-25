@@ -3,8 +3,8 @@ Prise en charge de la manette pour Death to Spies: Moment of Truth (PC).
 
 [English version](README.md) · [Historique](CHANGELOG-FRENCH.md)
 
-**État : 0.0.2, version de travail.** Les missions se jouent à la manette. Les menus marchent avec un curseur au
-stick droit ; une vraie navigation, une roue d'armes et un menu de réglages sont prévus.
+**État : 0.0.3, version de travail.** Les menus et les missions se jouent à la manette. Une roue d'armes et un
+menu de réglages sont prévus.
 
 **Testé sur :** la version Steam, sans mod, avec une manette Xbox One.
 MoTmod, son Addon et la version GOG n'ont pas encore été testés.
@@ -34,15 +34,19 @@ Pour désinstaller, supprimer `dinput8.dll`, `dtspad.ini` et `dtspad.log`.
 Basées sur Alekhine's Gun, le troisième jeu de la série. Le mod lit vos propres touches dans le profil le
 plus récent, donc il suit vos changements.
 
+**En jeu**
+
 | Manette | Appui court | Appui long |
 |---|---|---|
-| Stick gauche / droit | Se déplacer / caméra, curseur dans les menus | |
-| RT / LT | Tirer, cliquer dans les menus / viser | |
-| A | Sauter, grimper | Maj gauche : marcher |
+| Stick gauche | Se déplacer : marcher si peu incliné, courir à fond | |
+| Stick droit | Caméra | |
+| RT / LT | Tirer / viser | |
+| A | Sauter, grimper | |
 | B | Furtif | Ramper |
 | X | Ranger l'arme | Recharger |
 | Y (maintenu) | | Menu Actions : croix haut / bas, puis relâcher |
 | Clic stick gauche / droit | S'accroupir / siffler | |
+| LB | Inventaire | Voir plus bas |
 | RB | Carte mini / plein écran | |
 | Back | Carte | Briefing |
 | Start | Menu | |
@@ -51,12 +55,25 @@ plus récent, donc il suit vos changements.
 | LT + croix gauche / droite | Se pencher | |
 | LT + croix haut / bas | Molette | |
 
+**Dans les menus**
+
+| Manette | Action |
+|---|---|
+| Croix ou stick gauche | Flèches du clavier : changer la sélection |
+| Stick droit | Curseur de la souris |
+| A | Valider ; clic si le curseur a servi en dernier |
+| RT / X | Clic / double-clic (déplace un objet dans l'inventaire) |
+| B | Retour |
+| Y | Touche inventaire, pour le refermer |
+| LB / RB | Molette, pour les listes |
+
 LB maintenu (provisoire, en attendant la roue) : A trousse de soins, B jumelles, X grenades, Y mines / dynamite,
 croix haut lancer, bas jeter l'arme, gauche poser la dynamite, droite inventaire, RB « Break ».
+Après lancer ou grenades, la croix haut / bas choisit l'objet, RT le lance, LT annule.
 
 ## Réglages
 
-`dtspad.ini` : vitesse et courbe de la caméra, zone morte des sticks, inversion verticale, durée d'un appui long.
+`dtspad.ini` : vitesse et courbe de la caméra, vitesse du curseur, seuil marche / course, zone morte des sticks, inversion verticale, durée d'un appui long.
 `dtspad.log` est réécrit à chaque lancement. Il ne contient que des informations techniques, pas ce que vous tapez.
 
 ## Compilation

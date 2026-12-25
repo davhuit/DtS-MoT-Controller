@@ -8,6 +8,7 @@
 #include <windows.h>
 #include <shlobj.h>
 #include <dinput.h>
+#include <d3d9.h>
 #include <math.h>
 #include <stdarg.h>
 #include <stdio.h>
@@ -15,6 +16,8 @@
 #define SDL_MAIN_HANDLED
 #include <SDL3/SDL.h>
 #include <SDL3/SDL_main.h>
+
+#define CURSOR_HASH 0x5e90181fu   // FNV-1a de UI\cursor.dds
 
 static HINSTANCE g_self;
 static CRITICAL_SECTION g_cs;      // etat manette
@@ -35,7 +38,8 @@ static void Log(const char *f, ...) {
 }
 
 // ---------------------------------------------------------------- reglages
-static float g_camSpeed = 650, g_dead = 0.20f, g_curve = 1.6f;
+static float g_cursorSpeed = 700, g_runAt = 0.75f;
+static float g_camSpeed = 500, g_dead = 0.20f, g_curve = 1.6f;
 static int g_invertY = 0, g_holdMs = 300;
 
 static float IniF(const char *k, float d, const char *ini) {
@@ -50,10 +54,128 @@ struct Pad {
     bool mb[2];        // clic gauche, clic droit
     float rx, ry;      // camera, -1..1 apres zone morte
     int wheel;         // crans de molette en attente
+    bool menu;         // curseur affiche
 };
 static Pad g_pad;
 static HANDLE g_events[8];
 static int g_nEvents;
+
+// ---------------------------------------------------------------- detection des menus
+// Un menu est ouvert quand le jeu affiche son curseur (ui\\cursor.dds, 32x32). Le jeu le confie a
+// DirectX comme curseur materiel (SetCursorProperties / ShowCursor / SetCursorPosition) ; on
+// surveille aussi le cas ou il serait dessine comme une image ordinaire.
+static volatile DWORD g_cursorAt;           // dernier dessin du curseur comme image
+static volatile bool g_hwCursor;            // curseur materiel affiche
+static void *volatile g_cursorTex[4];
+static volatile LONG g_nTex, g_nTexCur, g_nProp, g_nPos, g_nShow, g_nWinPos, g_nWinGet, g_nWinShow;
+typedef HRESULT(WINAPI *Prop_t)(IDirect3DDevice9 *, UINT, UINT, IDirect3DSurface9 *);
+typedef void(WINAPI *Pos_t)(IDirect3DDevice9 *, int, int, DWORD);
+typedef BOOL(WINAPI *Show_t)(IDirect3DDevice9 *, BOOL);
+static Prop_t g_prop; static Pos_t g_pos; static Show_t g_show;
+static volatile int g_curX, g_curY;
+static HRESULT WINAPI My_Prop(IDirect3DDevice9 *d, UINT x, UINT y, IDirect3DSurface9 *f) {
+    HRESULT h = g_prop(d, x, y, f); if (g_nProp++ < 5) Log("SetCursorProperties(%u, %u) -> %08lx", x, y, h); return h; }
+static void WINAPI My_Pos(IDirect3DDevice9 *d, int x, int y, DWORD f) { g_nPos++; g_curX = x; g_curY = y; g_pos(d, x, y, f); }
+static BOOL WINAPI My_Show(IDirect3DDevice9 *d, BOOL on) {
+    if (g_nShow++ < 40 && !!on != g_hwCursor) Log("ShowCursor DirectX : %d", on);
+    g_hwCursor = on != 0; return g_show(d, on); }
+typedef BOOL(WINAPI *WinPos_t)(int, int); typedef BOOL(WINAPI *WinGet_t)(LPPOINT); typedef int(WINAPI *WinShow_t)(BOOL);
+static WinPos_t g_winPos; static WinGet_t g_winGet; static WinShow_t g_winShow;
+static BOOL WINAPI My_WinPos(int x, int y) { g_nWinPos++; return g_winPos(x, y); }
+static BOOL WINAPI My_WinGet(LPPOINT p) { g_nWinGet++; return g_winGet(p); }
+static int WINAPI My_WinShow(BOOL on) { int n = g_winShow(on); if (g_nWinShow++ < 40) Log("ShowCursor Windows(%d) -> %d", on, n); return n; }
+typedef HRESULT(WINAPI *SetTex_t)(IDirect3DDevice9 *, DWORD, IDirect3DBaseTexture9 *);
+typedef HRESULT(WINAPI *TexMem_t)(IDirect3DDevice9 *, LPCVOID, UINT, UINT, UINT, UINT, DWORD, D3DFORMAT, D3DPOOL,
+                                  DWORD, DWORD, D3DCOLOR, void *, PALETTEENTRY *, IDirect3DTexture9 **);
+static SetTex_t g_setTex; static TexMem_t g_texMem;
+
+typedef HRESULT(WINAPI *Present_t)(IDirect3DDevice9 *, const RECT *, const RECT *, HWND, const RGNDATA *);
+static Present_t g_present;
+static volatile LONG g_nFrame;
+static HRESULT WINAPI My_Present(IDirect3DDevice9 *d, const RECT *a, const RECT *b, HWND w, const RGNDATA *r) {
+    g_nFrame++;
+    return g_present(d, a, b, w, r);
+}
+static HRESULT WINAPI My_SetTexture(IDirect3DDevice9 *d, DWORD st, IDirect3DBaseTexture9 *t) {
+    g_nTex++;
+    if (t && (t == g_cursorTex[0] || t == g_cursorTex[1] || t == g_cursorTex[2] || t == g_cursorTex[3])) {
+        g_nTexCur++; DWORD n = GetTickCount(); g_cursorAt = n ? n : 1; }
+    return g_setTex(d, st, t);
+}
+static bool Poke(void **slot, void *v) {
+    DWORD o; if (!VirtualProtect(slot, sizeof v, PAGE_EXECUTE_READWRITE, &o)) return false;
+    *slot = v; VirtualProtect(slot, sizeof v, o, &o); return true;
+}
+// DirectX remet ses propres fonctions en place (changement de mode, blocs d'etats...) : on verifie
+// a chaque lecture des entrees, sur le fil du jeu, et on se rebranche si besoin.
+static IDirect3DDevice9 *g_dev; static void **g_devVt; static volatile LONG g_nRehook;
+static void Rehook() {
+    if (!g_dev) return;
+    void **vt = nullptr; SIZE_T got = 0;
+    if (!ReadProcessMemory(GetCurrentProcess(), g_dev, &vt, sizeof vt, &got) || got != sizeof vt) { g_dev = nullptr; return; }
+    if (vt != g_devVt) {    // autre table : accepter seulement si elle ressemble a la notre
+        void *x = nullptr; if (!vt || !ReadProcessMemory(GetCurrentProcess(), vt + 65, &x, sizeof x, &got) || !x) { g_dev = nullptr; return; }
+        MEMORY_BASIC_INFORMATION mi; if (!VirtualQuery(x, &mi, sizeof mi) || !(mi.Protect & 0xf0)) { g_dev = nullptr; return; }
+        g_devVt = vt;
+    }
+    static const struct { int i; void *mine; void **orig; } h[] = {
+        { 65, (void *)My_SetTexture, (void **)&g_setTex }, { 10, (void *)My_Prop, (void **)&g_prop },
+        { 11, (void *)My_Pos, (void **)&g_pos }, { 12, (void *)My_Show, (void **)&g_show },
+        { 17, (void *)My_Present, (void **)&g_present } };
+    bool any = false;
+    for (auto &e : h) if (vt[e.i] != e.mine) { *e.orig = vt[e.i]; any = Poke(&vt[e.i], e.mine); }
+    if (any && g_nRehook++ < 10) Log("surveillance DirectX branchee (%ld)", g_nRehook);
+}
+static HRESULT WINAPI My_TexMem(IDirect3DDevice9 *d, LPCVOID src, UINT n, UINT w, UINT h, UINT m, DWORD u, D3DFORMAT f,
+        D3DPOOL p, DWORD fl, DWORD mf, D3DCOLOR ck, void *ii, PALETTEENTRY *pal, IDirect3DTexture9 **o) {
+    HRESULT hr = g_texMem(d, src, n, w, h, m, u, f, p, fl, mf, ck, ii, pal, o);
+    if (FAILED(hr) || !o || !*o) return hr;
+    bool cur = false;
+    if (src && n >= 4224 && n < 4300 && !memcmp(src, "DDS ", 4)) {
+        DWORD x = 0x811c9dc5; for (UINT i = 0; i < 4224; i++) x = (x ^ ((const BYTE *)src)[i]) * 0x01000193;
+        cur = x == CURSOR_HASH;
+    }
+    for (auto &t : g_cursorTex) if (t == *o) t = nullptr;   // adresse reutilisee par une autre image
+    g_dev = d; g_devVt = *(void ***)d;
+    if (cur) { static int next; g_cursorTex[next++ & 3] = *o; Log("curseur du jeu reconnu"); }
+    Rehook();
+    return hr;
+}
+// Branche une fonction dans la table d'imports de l'exe (en memoire seulement).
+static bool HookImport(const char *dll, const char *name, void *mine, void **orig) {
+    BYTE *b = (BYTE *)GetModuleHandleA(nullptr);
+    IMAGE_NT_HEADERS *nt = (IMAGE_NT_HEADERS *)(b + ((IMAGE_DOS_HEADER *)b)->e_lfanew);
+    DWORD rva = nt->OptionalHeader.DataDirectory[IMAGE_DIRECTORY_ENTRY_IMPORT].VirtualAddress; if (!rva) return false;
+    for (IMAGE_IMPORT_DESCRIPTOR *d = (IMAGE_IMPORT_DESCRIPTOR *)(b + rva); d->Name; d++) {
+        if (_strnicmp((char *)b + d->Name, dll, strlen(dll)) || !d->OriginalFirstThunk) continue;
+        IMAGE_THUNK_DATA *n = (IMAGE_THUNK_DATA *)(b + d->OriginalFirstThunk), *a = (IMAGE_THUNK_DATA *)(b + d->FirstThunk);
+        for (; n->u1.AddressOfData; n++, a++) {
+            if (IMAGE_SNAP_BY_ORDINAL(n->u1.Ordinal)) continue;
+            if (strcmp((char *)((IMAGE_IMPORT_BY_NAME *)(b + n->u1.AddressOfData))->Name, name)) continue;
+            void **slot = (void **)&a->u1.Function;
+            if (*slot == mine) return true;
+            *orig = *slot; return Poke(slot, mine);
+        }
+    }
+    return false;
+}
+static bool HookImports() {
+    HookImport("user32", "SetCursorPos", (void *)My_WinPos, (void **)&g_winPos);
+    HookImport("user32", "GetCursorPos", (void *)My_WinGet, (void **)&g_winGet);
+    HookImport("user32", "ShowCursor", (void *)My_WinShow, (void **)&g_winShow);
+    return HookImport("d3dx9_", "D3DXCreateTextureFromFileInMemoryEx", (void *)My_TexMem, (void **)&g_texMem);
+}
+// Releve pour le journal, seulement quand quelque chose change de rythme.
+static void Census() {
+    static LONG last[8]; static unsigned lastMask = ~0u; static int lines;
+    volatile LONG *v[8] = { &g_nTex, &g_nTexCur, &g_nProp, &g_nPos, &g_nShow, &g_nWinPos, &g_nWinGet, &g_nWinShow };
+    LONG d[8]; unsigned mask = g_hwCursor ? 256 : 0;
+    for (int i = 0; i < 8; i++) { LONG c = *v[i]; d[i] = c - last[i]; last[i] = c; if (d[i]) mask |= 1u << i; }
+    if (mask == lastMask || lines >= 200) return;
+    lastMask = mask; lines++;
+    Log("releve 1 s : trames %ld, rebranche %ld | images %ld, curseur dessine %ld | DirectX prop %ld pos %ld show %ld | Windows pos %ld lu %ld show %ld | affiche %d en %d,%d",
+        g_nFrame, g_nRehook, d[0], d[1], d[2], d[3], d[4], d[5], d[6], d[7], g_hwCursor, g_curX, g_curY);
+}
 
 // ---------------------------------------------------------------- actions du jeu
 // Ordre des 38 touches dans Profiles\<profil>\settings.scg, verifie avec l'ecran
@@ -61,7 +183,8 @@ static int g_nEvents;
 enum Act { FORWARD, BACKWARD, LEFT, RIGHT, CROUCH, SNEAK, CRAWL, INVENTORY, BRIEFING, SNIPER, MINIMAP, MAP,
            LEAN_L, LEAN_R, WHISTLE, THROW, PLANT, BINOCULARS, CAMERA, UNK19, BREAK, HANDGUN, SMG, KNIFE, GARROTTE,
            GRENADES, MINES, RELOAD, HIDE, DROP, FIRE, AIM, RUNWALK, JUMP, ACTION, MEDKIT, QSAVE, QLOAD, N_BIND,
-           A_ESC = N_BIND, A_SHIFT, A_WHEELUP, A_WHEELDN, N_ACT, NONE = -1 };
+           A_ESC = N_BIND, A_SHIFT, A_WHEELUP, A_WHEELDN, A_CLICK, A_DBLCLICK,
+           A_ENTER, A_UP, A_DOWN, A_LEFT, A_RIGHT, N_ACT, NONE = -1 };
 static WORD g_bind[N_BIND] = { 0x11, 0x1f, 0x1e, 0x20, 0x2e, 0x2f, 0x21, 0x17, 0x18, 0xcf, 0x32, 0x0f,
     0x2c, 0x2d, 0x14, 0x22, 0x25, 0x30, 0x19, 0x05, 0x10, 0x04, 0x05, 0x02, 0x03,
     0x06, 0x07, 0x13, 0x0b, 0x0e, 0x101, 0x102, 0x3a, 0x39, 0x12, 0x26, 0x3f, 0x42 };
@@ -112,72 +235,131 @@ static void Radial(float &x, float &y, float curve) {
 }
 
 // Un bouton choisit son action au moment de l'appui et la garde jusqu'au relachement.
-struct Btn { bool down; int tap, hold; bool held; DWORD at; };
+struct Btn { bool down, menu, held; int tap, hold; DWORD at; };
 static Btn g_btn[SDL_GAMEPAD_BUTTON_COUNT];
 static DWORD g_pulse[N_ACT];      // fin de l'impulsion d'un appui court
 
+static bool InMenu(DWORD now) { DWORD c = g_cursorAt; return g_hwCursor || (c && (LONG)(now - c) < 200); }
+
+// Appui dans un menu.
+static int MenuAct(int i, bool nav) {
+    switch (i) {
+        case SDL_GAMEPAD_BUTTON_SOUTH: return nav ? A_ENTER : A_CLICK;
+        case SDL_GAMEPAD_BUTTON_EAST: return A_ESC;
+        case SDL_GAMEPAD_BUTTON_WEST: return A_DBLCLICK;      // transferer un objet de l'inventaire
+        case SDL_GAMEPAD_BUTTON_NORTH: return INVENTORY;      // refermer l'inventaire
+        case SDL_GAMEPAD_BUTTON_START: return A_ESC;
+        case SDL_GAMEPAD_BUTTON_BACK: return MAP;
+        case SDL_GAMEPAD_BUTTON_LEFT_SHOULDER: return A_WHEELUP;
+        case SDL_GAMEPAD_BUTTON_RIGHT_SHOULDER: return A_WHEELDN;
+    }
+    return NONE;
+}
+// Appui en jeu, LB maintenu (provisoire, en attendant la roue).
+static int LbAct(int i) {
+    switch (i) {
+        case SDL_GAMEPAD_BUTTON_SOUTH: return MEDKIT;
+        case SDL_GAMEPAD_BUTTON_EAST: return BINOCULARS;
+        case SDL_GAMEPAD_BUTTON_WEST: return GRENADES;
+        case SDL_GAMEPAD_BUTTON_NORTH: return MINES;
+        case SDL_GAMEPAD_BUTTON_DPAD_UP: return THROW;
+        case SDL_GAMEPAD_BUTTON_DPAD_DOWN: return DROP;
+        case SDL_GAMEPAD_BUTTON_DPAD_LEFT: return PLANT;
+        case SDL_GAMEPAD_BUTTON_DPAD_RIGHT: return INVENTORY;
+        case SDL_GAMEPAD_BUTTON_RIGHT_SHOULDER: return BREAK;
+        case SDL_GAMEPAD_BUTTON_START: return A_ESC;
+    }
+    return NONE;
+}
+
 static void Translate(Raw r) {
-    static bool lt0, rt0; static DWORD wheelAt; static int wheelDir;
+    static bool lt0, rt0, rtMenu, wasMenu, lbUsed, pick, walk;
+    static DWORD wheelAt, navAt; static int wheelDir, navDir; static bool nav = true;   // nav : croix, sinon souris
     const DWORD now = GetTickCount();
     bool on[N_ACT] = {}; Pad p; memset(&p, 0, sizeof p);
-    const bool live = r.ok && Focused();
-    if (!live) { memset(g_btn, 0, sizeof g_btn); memset(g_pulse, 0, sizeof g_pulse); lt0 = rt0 = false; wheelDir = 0; }
+    const bool live = r.ok && Focused(), menu = InMenu(now);
+    if (menu != wasMenu) { wasMenu = menu; pick = false; navDir = 0; nav = true; Log(menu ? "menu ouvert" : "menu ferme"); }
+    p.menu = menu;
+    if (!live) { memset(g_btn, 0, sizeof g_btn); memset(g_pulse, 0, sizeof g_pulse); lt0 = rt0 = pick = false; wheelDir = 0; }
     else {
-        float x = r.lx, y = r.ly; Radial(x, y, 1);
-        if (x || y) {   // 8 directions
-            float m = sqrtf(x * x + y * y);
-            on[FORWARD] = y / m < -0.38f; on[BACKWARD] = y / m > 0.38f;
-            on[LEFT] = x / m < -0.38f;    on[RIGHT] = x / m > 0.38f;
+        float x = r.lx, y = r.ly, mag = sqrtf(x * x + y * y);
+        p.rx = r.rx; p.ry = r.ry; Radial(p.rx, p.ry, g_curve);
+        if (menu) {     // stick droit : souris ; croix et stick gauche : fleches du clavier
+            int dir = r.b[SDL_GAMEPAD_BUTTON_DPAD_UP] ? A_UP : r.b[SDL_GAMEPAD_BUTTON_DPAD_DOWN] ? A_DOWN
+                    : r.b[SDL_GAMEPAD_BUTTON_DPAD_LEFT] ? A_LEFT : r.b[SDL_GAMEPAD_BUTTON_DPAD_RIGHT] ? A_RIGHT : 0;
+            if (!dir && mag > (navDir ? 0.45f : 0.60f)) dir = fabsf(y) >= fabsf(x) ? (y < 0 ? A_UP : A_DOWN) : (x < 0 ? A_LEFT : A_RIGHT);
+            if (dir != navDir) { navDir = dir; navAt = now; }
+            if (dir) {          // un cran tout de suite, puis repetition
+                DWORD t = now - navAt; nav = true;
+                if (t < 70 || (t >= 400 && (t - 400) % 140 < 70)) on[dir] = true;
+            } else if (p.rx || p.ry) nav = false;
+            walk = false;
+        } else {
+            if (g_invertY) p.ry = -p.ry;
+            Radial(x, y, 1);
+            if (x || y) {   // 8 directions ; le jeu court par defaut, Maj fait marcher
+                float m = sqrtf(x * x + y * y);
+                on[FORWARD] = y / m < -0.38f; on[BACKWARD] = y / m > 0.38f;
+                on[LEFT] = x / m < -0.38f;    on[RIGHT] = x / m > 0.38f;
+                walk = mag < (walk ? g_runAt + 0.04f : g_runAt - 0.04f);
+                on[A_SHIFT] = walk;
+            } else walk = true;
         }
-        p.rx = r.rx; p.ry = r.ry; Radial(p.rx, p.ry, g_curve); if (g_invertY) p.ry = -p.ry;
+        bool rt1 = rt0;
         lt0 = r.lt > (lt0 ? 0.25f : 0.40f); rt0 = r.rt > (rt0 ? 0.25f : 0.40f);
-        on[AIM] = lt0; on[FIRE] = rt0;
+        if (rt0 && !rt1) rtMenu = menu;
+        if (rt0 && (menu || !rtMenu)) on[menu ? (int)A_CLICK : (int)FIRE] = true;   // un clic de menu ne tire pas ensuite
+        if (lt0 && !menu) on[AIM] = true;
+        if ((rt1 && !rt0) || lt0) pick = false;
 
-        const bool lb = r.b[SDL_GAMEPAD_BUTTON_LEFT_SHOULDER];
-        const bool wheelMode = lt0 || r.b[SDL_GAMEPAD_BUTTON_NORTH];   // croix haut/bas = molette
+        const bool lb = r.b[SDL_GAMEPAD_BUTTON_LEFT_SHOULDER] && !menu;
         for (int i = 0; i < SDL_GAMEPAD_BUTTON_COUNT; i++) {
             Btn &b = g_btn[i];
             if (r.b[i] && !b.down) {
                 int t = NONE, h = NONE;      // t seul : maintenu tel quel ; t + h : court / long
-                if (lb) switch (i) {         // provisoire, en attendant la roue
-                    case SDL_GAMEPAD_BUTTON_SOUTH: t = MEDKIT; break;
-                    case SDL_GAMEPAD_BUTTON_EAST: t = BINOCULARS; break;
-                    case SDL_GAMEPAD_BUTTON_WEST: t = GRENADES; break;
-                    case SDL_GAMEPAD_BUTTON_NORTH: t = MINES; break;
-                    case SDL_GAMEPAD_BUTTON_DPAD_UP: t = THROW; break;
-                    case SDL_GAMEPAD_BUTTON_DPAD_DOWN: t = DROP; break;
-                    case SDL_GAMEPAD_BUTTON_DPAD_LEFT: t = PLANT; break;
-                    case SDL_GAMEPAD_BUTTON_DPAD_RIGHT: t = INVENTORY; break;
-                    case SDL_GAMEPAD_BUTTON_RIGHT_SHOULDER: t = BREAK; break;
-                    case SDL_GAMEPAD_BUTTON_START: t = A_ESC; break;
-                } else switch (i) {
-                    case SDL_GAMEPAD_BUTTON_SOUTH: t = JUMP; h = A_SHIFT; break;
-                    case SDL_GAMEPAD_BUTTON_EAST: t = SNEAK; h = CRAWL; break;
-                    case SDL_GAMEPAD_BUTTON_WEST: t = HIDE; h = RELOAD; break;
-                    case SDL_GAMEPAD_BUTTON_NORTH: t = ACTION; break;
-                    case SDL_GAMEPAD_BUTTON_LEFT_STICK: t = CROUCH; break;
-                    case SDL_GAMEPAD_BUTTON_RIGHT_STICK: t = WHISTLE; break;
-                    case SDL_GAMEPAD_BUTTON_RIGHT_SHOULDER: t = MINIMAP; break;
-                    case SDL_GAMEPAD_BUTTON_BACK: t = MAP; h = BRIEFING; break;
-                    case SDL_GAMEPAD_BUTTON_START: t = A_ESC; break;
-                    case SDL_GAMEPAD_BUTTON_DPAD_UP: t = wheelMode ? A_WHEELUP : HANDGUN; break;
-                    case SDL_GAMEPAD_BUTTON_DPAD_DOWN: t = wheelMode ? A_WHEELDN : SMG; break;
-                    case SDL_GAMEPAD_BUTTON_DPAD_LEFT: t = lt0 ? LEAN_L : GARROTTE; break;
-                    case SDL_GAMEPAD_BUTTON_DPAD_RIGHT: t = lt0 ? LEAN_R : KNIFE; break;
+                const bool ud = i == SDL_GAMEPAD_BUTTON_DPAD_UP || i == SDL_GAMEPAD_BUTTON_DPAD_DOWN;
+                // Molette : choix dans le menu Actions, la liste d'objets a lancer ou de grenades, zoom.
+                const bool wheel = lt0 || pick || r.b[SDL_GAMEPAD_BUTTON_NORTH] || (lb && r.b[SDL_GAMEPAD_BUTTON_WEST]);
+                if (menu) t = MenuAct(i, nav);
+                else if (ud && wheel) t = i == SDL_GAMEPAD_BUTTON_DPAD_UP ? A_WHEELUP : A_WHEELDN;
+                else if (i == SDL_GAMEPAD_BUTTON_LEFT_SHOULDER) lbUsed = false;
+                else {
+                    pick = false;
+                    if (lb) { t = LbAct(i); pick = t == THROW || t == GRENADES; }
+                    else switch (i) {
+                        case SDL_GAMEPAD_BUTTON_SOUTH: t = JUMP; break;
+                        case SDL_GAMEPAD_BUTTON_EAST: t = SNEAK; h = CRAWL; break;
+                        case SDL_GAMEPAD_BUTTON_WEST: t = HIDE; h = RELOAD; break;
+                        case SDL_GAMEPAD_BUTTON_NORTH: t = ACTION; break;
+                        case SDL_GAMEPAD_BUTTON_LEFT_STICK: t = CROUCH; break;
+                        case SDL_GAMEPAD_BUTTON_RIGHT_STICK: t = WHISTLE; break;
+                        case SDL_GAMEPAD_BUTTON_RIGHT_SHOULDER: t = MINIMAP; break;
+                        case SDL_GAMEPAD_BUTTON_BACK: t = MAP; h = BRIEFING; break;
+                        case SDL_GAMEPAD_BUTTON_START: t = A_ESC; break;
+                        case SDL_GAMEPAD_BUTTON_DPAD_UP: t = HANDGUN; break;
+                        case SDL_GAMEPAD_BUTTON_DPAD_DOWN: t = SMG; break;
+                        case SDL_GAMEPAD_BUTTON_DPAD_LEFT: t = lt0 ? LEAN_L : GARROTTE; break;
+                        case SDL_GAMEPAD_BUTTON_DPAD_RIGHT: t = lt0 ? LEAN_R : KNIFE; break;
+                    }
                 }
-                b.down = true; b.tap = t; b.hold = h; b.held = false; b.at = now;
+                if (lb && i != SDL_GAMEPAD_BUTTON_LEFT_SHOULDER) lbUsed = true;
+                b.down = true; b.menu = menu; b.tap = t; b.hold = h; b.held = false; b.at = now;
+                if (t == A_DBLCLICK) { g_pulse[A_DBLCLICK] = now + 240; b.tap = NONE; }
             }
             if (!b.down) continue;
             if (r.b[i]) {
                 if (b.hold != NONE && !b.held && now - b.at >= (DWORD)g_holdMs) b.held = true;
-                if (b.hold == NONE) { if (b.tap != NONE) on[b.tap] = true; }
+                if (b.hold == NONE) { if (b.tap != NONE && ((b.tap != A_CLICK && b.tap != A_ENTER) || menu)) on[b.tap] = true; }
                 else if (b.held) on[b.hold] = true;
             } else {
                 if (b.hold != NONE && !b.held) g_pulse[b.tap] = now + 80;
+                if (i == SDL_GAMEPAD_BUTTON_LEFT_SHOULDER && !b.menu && !menu && !lbUsed && now - b.at < (DWORD)g_holdMs)
+                    g_pulse[INVENTORY] = now + 80;      // LB court : inventaire
                 b.down = false;
             }
         }
         for (int a = 0; a < N_ACT; a++) if (g_pulse[a]) { if ((LONG)(g_pulse[a] - now) > 0) on[a] = true; else g_pulse[a] = 0; }
+        if (on[A_DBLCLICK]) { DWORD left = g_pulse[A_DBLCLICK] - now; if (menu && (left > 160 || left <= 80)) on[A_CLICK] = true; }
 
         int dir = on[A_WHEELUP] ? 1 : on[A_WHEELDN] ? -1 : 0;
         if (dir && (dir != wheelDir || (LONG)(now - wheelAt) >= 0)) { p.wheel = dir; wheelAt = now + (dir != wheelDir ? 350 : 150); }
@@ -186,7 +368,13 @@ static void Translate(Raw r) {
             WORD k = g_bind[a];
             if (k > 0 && k < 256) p.key[k] = true; else if (k == 0x101 || k == 0x102) p.mb[k - 0x101] = true;
         }
+        if (on[A_CLICK]) p.mb[0] = true;
         if (on[A_ESC]) p.key[DIK_ESCAPE] = true;
+        if (on[A_ENTER]) p.key[DIK_RETURN] = true;
+        if (on[A_UP]) p.key[DIK_UP] = true;
+        if (on[A_DOWN]) p.key[DIK_DOWN] = true;
+        if (on[A_LEFT]) p.key[DIK_LEFT] = true;
+        if (on[A_RIGHT]) p.key[DIK_RIGHT] = true;
         if (on[A_SHIFT]) p.key[DIK_LSHIFT] = true;
     }
 
@@ -202,20 +390,22 @@ static DWORD WINAPI PadThread(void *) {
 #ifdef FAKE_PAD
     // { debut ms, fin ms, bouton } ; -1 = LT, -2 = stick gauche en haut a droite
     static const struct { int t0, t1, b; const char *what; } sc[] = {
-        { 500, 600, SDL_GAMEPAD_BUTTON_SOUTH, "A court" }, { 900, 1500, SDL_GAMEPAD_BUTTON_SOUTH, "A long" },
-        { 1800, 1900, SDL_GAMEPAD_BUTTON_EAST, "B court" }, { 2100, 2600, SDL_GAMEPAD_BUTTON_EAST, "B long" },
-        { 2900, 3000, SDL_GAMEPAD_BUTTON_DPAD_UP, "croix haut" }, { 3200, 3800, SDL_GAMEPAD_BUTTON_NORTH, "Y tenu" },
-        { 3400, 3500, SDL_GAMEPAD_BUTTON_DPAD_UP, "Y + croix haut" }, { 4000, 4600, -1, "LT tenu" },
-        { 4200, 4300, SDL_GAMEPAD_BUTTON_DPAD_LEFT, "LT + croix gauche" }, { 4800, 5400, SDL_GAMEPAD_BUTTON_LEFT_SHOULDER, "LB tenu" },
-        { 5000, 5100, SDL_GAMEPAD_BUTTON_SOUTH, "LB + A" }, { 5600, 5800, -2, "stick haut-droite" },
-        { 6000, 6100, SDL_GAMEPAD_BUTTON_BACK, "Back court" }, { 6300, 6800, SDL_GAMEPAD_BUTTON_WEST, "X long" } };
+        { 300, 400, SDL_GAMEPAD_BUTTON_SOUTH, "A" }, { 500, 700, -3, "stick peu incline" }, { 800, 1000, -2, "stick a fond" },
+        { 1100, 1200, SDL_GAMEPAD_BUTTON_LEFT_SHOULDER, "LB court" }, { 1400, 2000, SDL_GAMEPAD_BUTTON_LEFT_SHOULDER, "LB tenu" },
+        { 1500, 1600, SDL_GAMEPAD_BUTTON_DPAD_UP, "LB + haut (lancer)" }, { 2100, 2200, SDL_GAMEPAD_BUTTON_DPAD_DOWN, "bas (liste)" },
+        { 2300, 2450, -4, "RT (lance)" }, { 2600, 2700, SDL_GAMEPAD_BUTTON_DPAD_DOWN, "bas (mitraillette)" },
+        { 3300, 3350, SDL_GAMEPAD_BUTTON_DPAD_DOWN, "MENU croix bas" }, { 3420, 3480, SDL_GAMEPAD_BUTTON_SOUTH, "MENU A apres croix" },
+        { 3550, 3650, -3, "MENU stick gauche haut" }, { 3700, 3750, -5, "MENU stick droit" }, { 3800, 3860, SDL_GAMEPAD_BUTTON_SOUTH, "MENU A apres souris" },
+        { 3900, 4000, SDL_GAMEPAD_BUTTON_EAST, "MENU B" }, { 4100, 4200, SDL_GAMEPAD_BUTTON_WEST, "MENU X" },
+        { 4450, 4510, SDL_GAMEPAD_BUTTON_RIGHT_SHOULDER, "MENU RB" }, { 4900, 5500, SDL_GAMEPAD_BUTTON_SOUTH, "MENU A garde pendant la fermeture" },
+        { 5700, 5800, SDL_GAMEPAD_BUTTON_SOUTH, "A" } };
     Sleep(300); LoadBinds(); DWORD t0 = GetTickCount(); bool said[32] = {};
     for (;;) {
         Raw r; memset(&r, 0, sizeof r); r.ok = true; int t = GetTickCount() - t0, n = 0;
         for (auto &e : sc) { if (t >= e.t0 && t < e.t1) {
             if (!said[n]) { said[n] = true; Log("SCENARIO %s", e.what); }
-            if (e.b == -1) r.lt = 1; else if (e.b == -2) { r.lx = 0.7f; r.ly = -0.7f; } else r.b[e.b] = true; } n++; }
-        Translate(r); Sleep(4);
+            if (e.b == -1) r.lt = 1; else if (e.b == -2) { r.lx = 0.7f; r.ly = -0.7f; } else if (e.b == -3) r.ly = t > 3000 ? -0.8f : -0.5f; else if (e.b == -5) r.rx = 1; else if (e.b == -4) r.rt = 1; else r.b[e.b] = true; } n++; }
+        Translate(r); Sleep(4); if (t / 1000 != (t - 4) / 1000) Census();
     }
 #endif
     // DirectInput/RawInput/WGI coupes : inutiles ici, et evite de repasser par nous-memes.
@@ -229,9 +419,10 @@ static DWORD WINAPI PadThread(void *) {
     SDL_SetMainReady();
     if (!SDL_Init(SDL_INIT_GAMEPAD)) { Log("SDL_Init ECHEC : %s", SDL_GetError()); return 0; }
     Log("SDL3 pret (version %d)", SDL_GetVersion());
-    SDL_Gamepad *gp = nullptr; DWORD scan = 0, prof = 0; int seen = -1;
+    SDL_Gamepad *gp = nullptr; DWORD scan = 0, prof = 0, cens = 0; int seen = -1;
     for (;;) {
         if ((LONG)(GetTickCount() - prof) >= 0) { LoadBinds(); prof = GetTickCount() + 2000; }
+        if ((LONG)(GetTickCount() - cens) >= 0) { Census(); cens = GetTickCount() + 1000; }
         SDL_UpdateGamepads();
         SDL_FlushEvents(SDL_EVENT_FIRST, SDL_EVENT_LAST);
         if (gp && !SDL_GamepadConnected(gp)) { Log("manette debranchee"); SDL_CloseGamepad(gp); gp = nullptr; }
@@ -286,11 +477,11 @@ struct Dev final : IDirectInputDevice8A {
         LARGE_INTEGER n, f; QueryPerformanceCounter(&n); QueryPerformanceFrequency(&f);
         double dt = double(n.QuadPart - last.QuadPart) / f.QuadPart; last = n; if (dt > 0.05) dt = 0.05;
         EnterCriticalSection(&g_cs);
-        float x = g_pad.rx, y = g_pad.ry; dz = g_pad.wheel * 120; g_pad.wheel = 0;
+        float x = g_pad.rx, y = g_pad.ry; const float sp = g_pad.menu ? g_cursorSpeed : g_camSpeed; dz = g_pad.wheel * 120; g_pad.wheel = 0;
         LeaveCriticalSection(&g_cs);
         if (!x) fx = 0;
         if (!y) fy = 0;
-        fx += x * g_camSpeed * dt; fy += y * g_camSpeed * dt;
+        fx += x * sp * dt; fy += y * sp * dt;
         dx = (LONG)fx; dy = (LONG)fy; fx -= dx; fy -= dy;
     }
     void SetEv(HANDLE h) {
@@ -324,6 +515,7 @@ struct Dev final : IDirectInputDevice8A {
     STDMETHODIMP Unacquire() override { return r->Unacquire(); }
 
     STDMETHODIMP GetDeviceState(DWORD cb, LPVOID d) override {
+        Rehook();
         if (!saidState) { saidState = true; Log("%s lu par GetDeviceState(%lu), appel exe+%x", kind == 1 ? "clavier" : "souris", cb, RetOff(__builtin_return_address(0))); }
         HRESULT h = r->GetDeviceState(cb, d);
         if (FAILED(h) || !d) return h;
@@ -342,6 +534,7 @@ struct Dev final : IDirectInputDevice8A {
     }
 
     STDMETHODIMP GetDeviceData(DWORD cb, LPDIDEVICEOBJECTDATA d, LPDWORD n, DWORD fl) override {
+        Rehook();
         if (!saidData) { saidData = true; Log("%s lu par GetDeviceData(%lu, max %lu, drapeaux %lu), appel exe+%x", kind == 1 ? "clavier" : "souris", cb, n ? *n : 0, fl, RetOff(__builtin_return_address(0))); }
         DWORD cap = n ? *n : 0;
         HRESULT h = r->GetDeviceData(cb, d, n, fl);
@@ -447,10 +640,11 @@ static void Start() {
     if (!g_log) { char t[MAX_PATH]; GetTempPathA(sizeof t, t); snprintf(p, sizeof p, "%s\\dtspad.log", t); g_log = fopen(p, "w"); }
     snprintf(p, sizeof p, "%s\\dtspad.ini", g_dir);
     g_camSpeed = IniF("CameraSpeed", g_camSpeed, p); g_dead = IniF("DeadZone", g_dead, p);
-    g_curve = IniF("CameraCurve", g_curve, p); g_holdMs = (int)IniF("HoldTime", (float)g_holdMs, p); g_invertY = IniF("InvertY", 0, p) != 0;
+    g_curve = IniF("CameraCurve", g_curve, p); g_holdMs = (int)IniF("HoldTime", (float)g_holdMs, p);
+    g_cursorSpeed = IniF("CursorSpeed", g_cursorSpeed, p); g_runAt = IniF("RunAt", g_runAt, p); g_invertY = IniF("InvertY", 0, p) != 0;
     if (g_dead < 0) g_dead = 0;
     if (g_dead > 0.9f) g_dead = 0.9f;
-    Log("dtspad 0.0.2 - camera %g, zone morte %g, inverser Y %d", g_camSpeed, g_dead, g_invertY);
+    Log("dtspad 0.0.3 - camera %g, zone morte %g, inverser Y %d", g_camSpeed, g_dead, g_invertY);
     CloseHandle(CreateThread(nullptr, 0, PadThread, nullptr, 0, nullptr));
 }
 
@@ -459,7 +653,8 @@ extern "C" HRESULT WINAPI My_DirectInput8Create(HINSTANCE i, DWORD v, REFIID id,
     if (!f) return DIERR_GENERIC;
     HRESULT h = f(i, v, id, o, u);
     if (SUCCEEDED(h) && IsEqualGUID(id, IID_IDirectInput8A)) {
-        Start(); Log("DirectInput8Create version %lx -> %08lx", v, h);
+        Start(); Log("surveillance des images : %s", HookImports() ? "ok" : "ECHEC, menus non detectes");
+        Log("DirectInput8Create version %lx -> %08lx", v, h);
         *o = new DI((IDirectInput8A *)*o);
     }
     return h;
@@ -475,6 +670,7 @@ BOOL WINAPI DllMain(HINSTANCE h, DWORD why, LPVOID) {
         g_self = h; DisableThreadLibraryCalls(h);
         InitializeCriticalSection(&g_cs); InitializeCriticalSection(&g_logcs);
         GetModuleFileNameA(h, g_dir, sizeof g_dir); char *s = strrchr(g_dir, '\\'); if (s) *s = 0;
+        HookImports();
     }
     return TRUE;
 }

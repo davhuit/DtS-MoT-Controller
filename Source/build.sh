@@ -13,4 +13,4 @@ $CC -shared -s -o "$W/dinput8.dll" dinput8.cpp dinput8.def -I"$W/SDL/include" $L
 # Test build: simulated pad (-DFAKE_PAD) + small DirectInput reader
 mkdir -p "$W/fake"
 $CC -DFAKE_PAD -shared -s -o "$W/fake/dinput8.dll" dinput8.cpp dinput8.def -I"$W/SDL/include" $L
-$CC -o "$W/fake/test.exe" test.cpp -ldinput8 -ldxguid -luser32
+$CC -o "$W/fake/test.exe" test.cpp -ldinput8 -ldxguid -luser32 -ld3d9 -ld3dx9_32
