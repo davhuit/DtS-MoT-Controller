@@ -3,8 +3,8 @@ Prise en charge de la manette pour Death to Spies: Moment of Truth (PC).
 
 [English version](README.md) · [Historique](CHANGELOG-FRENCH.md)
 
-**État : 0.0.1, preuve de concept.** Les déplacements, les menus et plusieurs boutons marchent en jeu.
-L'attribution des boutons est provisoire et va changer.
+**État : 0.0.2, version de travail.** Les missions se jouent à la manette. Les menus marchent avec un curseur au
+stick droit ; une vraie navigation, une roue d'armes et un menu de réglages sont prévus.
 
 **Testé sur :** la version Steam, sans mod, avec une manette Xbox One.
 MoTmod, son Addon et la version GOG n'ont pas encore été testés.
@@ -29,27 +29,34 @@ et de mouvements de souris. Aucun fichier du jeu n'est modifié, et clavier et s
 
 Pour désinstaller, supprimer `dinput8.dll`, `dtspad.ini` et `dtspad.log`.
 
-## Commandes provisoires
+## Commandes
 
-Elles envoient les touches du profil utilisé pour les tests. Si vous avez changé vos touches,
-certains boutons ne correspondront pas.
+Basées sur Alekhine's Gun, le troisième jeu de la série. Le mod lit vos propres touches dans le profil le
+plus récent, donc il suit vos changements.
 
-| Manette | Envoie | Action |
+| Manette | Appui court | Appui long |
 |---|---|---|
-| Stick gauche / clic | Z Q S D / Verr. Maj | Se déplacer / courir ou marcher |
-| Stick droit / clic | Souris / B | Caméra / jumelles |
-| RT / LT | Clic gauche / droit | Attaquer / viser |
-| A | Espace | Sauter, grimper ; valider dans les menus |
-| B / X | C / R | S'accroupir / recharger |
-| Y (maintenu) | E | Menu Actions, choix avec croix haut / bas, relâcher pour valider |
-| LB / RB | F / V | Postures (à confirmer) |
-| Croix haut / bas | Molette | Posture, zoom, menu Actions |
-| Croix gauche / droite | Tab / I | Mini-carte / inventaire |
-| Start / Back | Échap / M (position QWERTY, « , » en AZERTY) | Menu / carte |
+| Stick gauche / droit | Se déplacer / caméra, curseur dans les menus | |
+| RT / LT | Tirer, cliquer dans les menus / viser | |
+| A | Sauter, grimper | Maj gauche : marcher |
+| B | Furtif | Ramper |
+| X | Ranger l'arme | Recharger |
+| Y (maintenu) | | Menu Actions : croix haut / bas, puis relâcher |
+| Clic stick gauche / droit | S'accroupir / siffler | |
+| RB | Carte mini / plein écran | |
+| Back | Carte | Briefing |
+| Start | Menu | |
+| Croix haut / bas | Pistolet / mitraillette | |
+| Croix gauche / droite | Garrot, chloroforme / couteau | |
+| LT + croix gauche / droite | Se pencher | |
+| LT + croix haut / bas | Molette | |
+
+LB maintenu (provisoire, en attendant la roue) : A trousse de soins, B jumelles, X grenades, Y mines / dynamite,
+croix haut lancer, bas jeter l'arme, gauche poser la dynamite, droite inventaire, RB « Break ».
 
 ## Réglages
 
-`dtspad.ini` : vitesse et courbe de la caméra, zone morte des sticks, inversion verticale.
+`dtspad.ini` : vitesse et courbe de la caméra, zone morte des sticks, inversion verticale, durée d'un appui long.
 `dtspad.log` est réécrit à chaque lancement. Il ne contient que des informations techniques, pas ce que vous tapez.
 
 ## Compilation

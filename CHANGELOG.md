@@ -51,10 +51,32 @@ Built from Linux with MinGW-w64, with SDL3 linked in: a single DLL to install.
 - The layout of the proof of concept is temporary. The next one will follow Alekhine's Gun, the closest
   reference, rather than Deus Ex.
 
+## 4. Layout based on Alekhine's Gun (v0.0.2)
+
+- Source of the layout: the "Xbox controller" screen of Alekhine's Gun (v1.02). Kept as is: LT / RT, crouch on
+  the left stick click, whistle on the right one, Back for the map, weapons on the D-pad, reload by holding X.
+- Changed: Y opens the Action Menu, which this game requires to be held; RB (Instinct there) shows the
+  mini-map; LB will open a weapon wheel, and for now works as a modifier.
+- **Keys read from the profile**: the order of the 38 keys in `settings.scg` was checked against photos of the
+  in-game "Keyboard Configuration" screen. The mod follows the player's keys, even if changed during the game.
+- The French version calls both Crouch and Crawl "Ramper"; the English one settled which key is which.
+- The proof of concept had the two map keys mixed up: Map is Tab, Mini/Full Map is the other one.
+- Short and long presses. A button keeps the action chosen when it was pressed, so that releasing LB or LT first
+  leaves no key stuck.
+- Camera speed 900, "a bit fast", lowered to 650.
+- Checked with a simulated controller running through the combinations, then in a mission: movement, stances,
+  leaning, whistle, briefing, weapons, aiming and firing, Action Menu, inventory all work.
+- Findings for the next version:
+  - A no longer confirms in menus (RT clicks); it should click, and B go back.
+  - Holding A makes the character walk: running is the default and Shift slows down. The stick deflection will
+    choose between the two instead.
+  - The camera is still a little fast at 650.
+  - The inventory shortcut (LB + D-pad right) works but is not convenient.
+- Steam's F12 screenshots do not work in this game. Same without the DLL, so the mod is not the cause.
+
 ## Known gaps
 
-- Right stick camera: speed not confirmed in game yet.
-- Some buttons do nothing yet; the exact key of each action has to be checked.
-- Fixed keys: the DLL does not read the player's own key assignments yet.
+- Mini-map and map buttons look the same so far; to be checked in a later mission.
+- "Break" (LB + RB) and sniper rifles have not been checked.
 - Menus, inventory and map have no real controller navigation; no weapon wheel yet.
 - Not tested: MoTmod, its Addon, the GOG version, other controllers.

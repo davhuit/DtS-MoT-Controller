@@ -3,8 +3,8 @@ Gamepad support for Death to Spies: Moment of Truth (PC).
 
 [Version française](README-FRENCH.md) · [Changelog](CHANGELOG.md)
 
-**Status: 0.0.1, proof of concept.** Movement, menus and several buttons work in game.
-The button layout is temporary and will change.
+**Status: 0.0.2, early version.** The missions can be played with the controller. Menus work with a cursor on the
+right stick; real menu navigation, a weapon wheel and a settings menu are planned.
 
 **Tested on:** the Steam version, without mods, with an Xbox One controller.
 MoTmod, its Addon and the GOG version have not been tested yet.
@@ -29,28 +29,34 @@ key presses and mouse movements. No game file is modified, and keyboard and mous
 
 To uninstall, delete `dinput8.dll`, `dtspad.ini` and `dtspad.log`.
 
-## Temporary controls
+## Controls
 
-These send the keys of the profile used for testing. If you changed your keys, some buttons will not match.
+Based on Alekhine's Gun, the third game of the series. The mod reads your own key assignments from the
+most recent profile, so it follows your changes.
 
-| Pad | Sends | Action |
+| Pad | Short press | Long press |
 |---|---|---|
-| Left stick / click | W A S D / Caps Lock | Move / run or walk |
-| Right stick / click | Mouse / B | Camera / binoculars |
-| RT / LT | Left / right mouse button | Attack / aim |
-| A | Space | Jump, climb; confirm in menus |
-| B / X | C / R | Crouch / reload |
-| Y (hold) | E | Action menu, pick with D-pad up / down, release to confirm |
-| LB / RB | F / V | Stances (to be confirmed) |
-| D-pad up / down | Mouse wheel | Stance, zoom, action menu |
-| D-pad left / right | Tab / I | Mini-map / inventory |
-| Start / Back | Esc / M | Menu / map |
+| Left / right stick | Move / camera, cursor in menus | |
+| RT / LT | Fire, click in menus / aim | |
+| A | Jump, climb | Left Shift: walk |
+| B | Sneak | Crawl |
+| X | Hide weapon | Reload |
+| Y (hold) | | Action menu: D-pad up / down, then release |
+| L-stick / R-stick click | Crouch / whistle | |
+| RB | Mini / full map | |
+| Back | Map | Briefing |
+| Start | Menu | |
+| D-pad up / down | Handgun / SMG | |
+| D-pad left / right | Garrotte, chloroform / knife | |
+| LT + D-pad left / right | Lean | |
+| LT + D-pad up / down | Mouse wheel | |
 
-Key names are for a QWERTY keyboard; the physical keys are the same on AZERTY.
+Hold LB (temporary, until the weapon wheel): A first aid kit, B binoculars, X grenades, Y mines / dynamite,
+D-pad up throw, down drop weapon, left plant dynamite, right inventory, RB "Break".
 
 ## Settings
 
-`dtspad.ini`: camera speed and curve, stick dead zone, vertical inversion.
+`dtspad.ini`: camera speed and curve, stick dead zone, vertical inversion, long press duration.
 `dtspad.log` is rewritten at each start. It holds technical information only, not what you type.
 
 ## Building

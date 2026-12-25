@@ -20,7 +20,7 @@ int main() {
     printf("acquire %08lx %08lx\n", k->Acquire(), m->Acquire());
     long sx = 0, bx = 0, bz = 0; int wDown = 0, evK = 0, evB = 0, woke = 0;
     DWORD t = GetTickCount();
-    for (int i = 0; GetTickCount() - t < 4000; i++) {
+    for (int i = 0; GetTickCount() - t < 7800; i++) {
         MSG q; while (PeekMessage(&q, 0, 0, 0, PM_REMOVE)) DispatchMessage(&q);
         if (i & 1) {
             BYTE s[256]; if (SUCCEEDED(k->GetDeviceState(256, s)) && (s[DIK_W] & 0x80) && (s[DIK_SPACE] & 0x80)) wDown++;
