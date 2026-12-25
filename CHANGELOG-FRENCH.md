@@ -231,11 +231,13 @@ Compilée depuis Linux avec MinGW-w64, SDL3 intégré : une seule DLL à install
 
   ![Vue normale, puis vue arrière](docs/screenshots/rear-view.jpg)
 
-- **LT freinait mais ne reculait jamais.** Le mod attendait que la voiture passe sous 2 km/h, mais lisait une vitesse dix fois
-  trop grande (la même erreur sur les unités du jeu que dans la page Cheats) : il attendait en fait 0,2 km/h. Il utilise
+- **LT freinait mais ne reculait jamais.** Le mod attendait que la voiture passe sous 2 km/h, mais ce qu'il lisait
+  n'était pas la vitesse : c'était la direction de l'avant de la voiture, qui donnait toujours 3,6 km/h. Il utilise
   maintenant la fonction du compteur du jeu, qui distingue aussi la marche avant de la marche arrière. En jeu : il freine, puis recule.
 - Hiei- a ensuite remarqué que le jeu fait tourner doucement sa caméra tout seul en marche arrière. La vue arrière sur B est
-  donc moins utile qu'on ne pensait : elle est immédiate, et marche aussi en marche avant.
+  donc moins utile qu'on ne pensait : elle est immédiate, et marche aussi en marche avant. Il la garde.
+  B faisait faire un demi-tour à la caméra, donc aurait montré l'avant une fois la caméra tournée par le jeu. B montre
+  maintenant toujours l'arrière de la voiture. À vérifier en jeu.
 - **Zoom de la lunette** : le jeu n'a qu'un niveau, x9, et Hiei- trouvait difficile de viser avec. Comme dans
   DXController-Revision, il y en a maintenant trois : x3, x4,5 et x9, jamais plus que l'original. La lunette s'ouvre sur x3,
   la croix haut / bas change le zoom. La vitesse de visée suit le zoom. C'est le premier changement dans le
