@@ -301,6 +301,15 @@ Built from Linux with MinGW-w64, with SDL3 linked in: a single DLL to install.
 - After the wheel starts a treatment, the mod lets go of the key by itself after a while, in case something goes wrong. That limit
   was 15 seconds, one more than a full treatment: too close. It is now 30.
 
+## 15. Disguise cheats (v0.0.13)
+
+*v0.0.13 is being tested: the DLL in Install is still v0.0.12.*
+
+- Hiei- tried "Always in uniform", then "Perfect disguise", in his starting clothes: a guard caught him both times. In the game's
+  code, the first makes guards take you for one of them, but they can still unmask you. The second stops the unmasking, but
+  does nothing if you are not in uniform.
+- "Perfect disguise" now does both, and the menu explains the difference. To be checked in game.
+
 ## Known gaps
 
 - Cheats checked in game: god mode (health does not drop), invisible (enemies still hear you), silent (they no longer do), AI disabled (they stand still like posts), infinite ammo (six shots from a five-round sniper rifle), infinite breath, steady scope, HUD hidden, refill health, give items, unlock all missions, complete the mission, no minefield, go to the next vehicle. The effect of the others is still to be checked.

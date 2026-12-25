@@ -318,6 +318,15 @@ Compilée depuis Linux avec MinGW-w64, SDL3 intégré : une seule DLL à install
 - Quand la roue lance un soin, le mod finit par lâcher la touche tout seul, au cas où quelque chose se passerait mal. Cette limite
   était de 15 secondes, une de plus qu'un soin complet : trop juste. Elle passe à 30.
 
+## 15. Les triches de déguisement (v0.0.13)
+
+*La v0.0.13 est en cours de test : la DLL du dossier Install est encore la v0.0.12.*
+
+- Hiei- a essayé « Always in uniform », puis « Perfect disguise », dans sa tenue de départ : un garde l'a repéré les deux fois.
+  D'après le code du jeu, la première fait que les gardes te prennent pour l'un des leurs, mais ils peuvent encore te
+  démasquer. La seconde empêche d'être démasqué, mais ne fait rien si on n'est pas en uniforme.
+- « Perfect disguise » fait maintenant les deux, et le menu explique la différence. À vérifier en jeu.
+
 ## Manques connus
 
 - Triches vérifiées en jeu : invincible (la vie ne baisse pas), invisible (l'ennemi entend toujours), silencieux (il n'entend plus), IA désactivée (il devient un plot et ne bouge plus), munitions infinies (six tirs avec un fusil de sniper à cinq balles), souffle infini, lunette stable, interface cachée, soigner, recevoir des objets, débloquer toutes les missions, réussir la mission, pas de champ de mines, aller au véhicule suivant. L'effet des autres reste à vérifier.
