@@ -227,8 +227,12 @@ Built from Linux with MinGW-w64, with SDL3 linked in: a single DLL to install.
   own speedometer function, which also tells forward from backward. In game: it brakes, then reverses.
 - Hiei- then noticed that the game slowly swings its camera round by itself when reversing. The rear view on B is therefore
   less needed than we thought: it is instant, and also works while driving forward. He keeps it.
-  B used to turn the camera half a turn, so it would have shown the front once the game had swung it. It now always shows the
-  back of the car. To be checked in game.
+  But B only turned the camera half a turn: once the game had swung it, holding B while reversing showed the front.
+
+  ![Holding B while reversing: the wrong side](docs/screenshots/rear-view-wrong.jpg)
+
+- B now always shows the back of the car, whatever the game does with its camera. To be checked in game; if it does not hold,
+  the option goes.
 - **Scope zoom**: the game has a single level, x9, and Hiei- found it hard to aim with. As in DXController-Revision, there are
   now three: x3, x4.5 and x9, never more than the original. The scope opens at x3, D-pad up / down changes it. Aiming speed follows the zoom. This is the first change to how the game itself behaves; it is only made in memory.
 
@@ -265,6 +269,7 @@ Built from Linux with MinGW-w64, with SDL3 linked in: a single DLL to install.
   ![Minefield sign](docs/screenshots/minefield-sign.jpg)
 
 - Fourth try, with "No minefield": 46 seconds of driving, forward and backward, and no explosion.
+  Then the decisive test, at the same spot: without the cheat the vehicle blows up, with it nothing happens.
 
 - Everything goes back to No when the game restarts, and nothing is written in `dtspad.ini`.
 - Left out: showing everyone on the map. In the game's code, the map already draws everyone on the current floor, except

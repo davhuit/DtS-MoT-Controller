@@ -236,8 +236,13 @@ Compilée depuis Linux avec MinGW-w64, SDL3 intégré : une seule DLL à install
   maintenant la fonction du compteur du jeu, qui distingue aussi la marche avant de la marche arrière. En jeu : il freine, puis recule.
 - Hiei- a ensuite remarqué que le jeu fait tourner doucement sa caméra tout seul en marche arrière. La vue arrière sur B est
   donc moins utile qu'on ne pensait : elle est immédiate, et marche aussi en marche avant. Il la garde.
-  B faisait faire un demi-tour à la caméra, donc aurait montré l'avant une fois la caméra tournée par le jeu. B montre
-  maintenant toujours l'arrière de la voiture. À vérifier en jeu.
+  Mais B faisait seulement faire un demi-tour à la caméra : une fois que le jeu l'avait tournée, tenir B en reculant montrait
+  l'avant.
+
+  ![B tenu en reculant : le mauvais côté](docs/screenshots/rear-view-wrong.jpg)
+
+- B montre maintenant toujours l'arrière de la voiture, quoi que le jeu fasse de sa caméra. À vérifier en jeu ; si ça ne tient
+  pas, l'option sera retirée.
 - **Zoom de la lunette** : le jeu n'a qu'un niveau, x9, et Hiei- trouvait difficile de viser avec. Comme dans
   DXController-Revision, il y en a maintenant trois : x3, x4,5 et x9, jamais plus que l'original. La lunette s'ouvre sur x3,
   la croix haut / bas change le zoom. La vitesse de visée suit le zoom. C'est le premier changement dans le
@@ -280,6 +285,7 @@ Compilée depuis Linux avec MinGW-w64, SDL3 intégré : une seule DLL à install
   ![Panneau du champ de mines](docs/screenshots/minefield-sign.jpg)
 
 - Quatrième essai, avec « No minefield » : 46 secondes de conduite, en avant et en arrière, sans explosion.
+  Puis le test décisif, au même endroit : sans la triche, le véhicule saute ; avec, il ne se passe rien.
 
 - Tout revient à « No » quand le jeu redémarre, et rien n'est écrit dans `dtspad.ini`.
 - Laissé de côté : montrer tout le monde sur la carte. D'après le code du jeu, la carte dessine déjà tous les personnages de
