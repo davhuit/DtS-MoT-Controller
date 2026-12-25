@@ -321,5 +321,5 @@ Built from Linux with MinGW-w64, with SDL3 linked in: a single DLL to install.
 
 ## Known gaps
 
-- Cheats checked in game: god mode (health does not drop), invisible (enemies still hear you), silent (they no longer do), AI disabled (they stand still like posts), infinite ammo (six shots from a five-round sniper rifle), infinite breath, steady scope, HUD hidden, refill health, give items, unlock all missions, complete the mission, perfect disguise, all vehicles usable, no minefield, go to the next vehicle. The effect of the others is still to be checked.
+- Cheats: all checked in game, except "No weight limit". "Invisible" does not hide your noises: that is what "Silent" is for.
 - Not tested: MoTmod, its Addon, other controllers.
