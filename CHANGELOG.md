@@ -326,4 +326,6 @@ Built from Linux with MinGW-w64, with SDL3 linked in: a single DLL to install.
 
 ## Known gaps
 
-- Not tested: MoTmod, its Addon, other controllers.
+- Not tested: MoTmod and its Addon.
+- Only tested with an Xbox One controller. Others (PlayStation, Switch Pro...) should work too, since SDL3 knows them, but the
+  button names shown on screen are always the Xbox ones.

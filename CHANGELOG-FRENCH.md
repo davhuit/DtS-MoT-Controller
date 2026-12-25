@@ -343,4 +343,6 @@ Compilée depuis Linux avec MinGW-w64, SDL3 intégré : une seule DLL à install
 
 ## Manques connus
 
-- Pas testés : MoTmod, son Addon, les autres manettes.
+- Pas testés : MoTmod et son Addon.
+- Testé seulement avec une manette Xbox One. Les autres (PlayStation, Switch Pro...) devraient marcher aussi, puisque SDL3 les
+  connaît, mais les noms de boutons affichés à l'écran sont toujours ceux de la Xbox.
