@@ -20,12 +20,13 @@ static DWORD Mix(DWORD under, float r, float g, float b, float a) {     // coule
     auto c = [&](float n, int sh) { float u = (under >> sh) & 255; return (DWORD)((n * a + u * ua * (1 - a)) / oa + 0.5f); };
     return (DWORD)(oa * 255 + 0.5f) << 24 | c(r, 16) << 16 | c(g, 8) << 8 | c(b, 0);
 }
+static const char *g_font = "Arial"; static int g_weight = FW_BOLD;
 // Texte centre en (cx, cy), lisse, dans une image BGRA.
 static void Text(DWORD *img, int S, const char *t, float cx, float cy, int px, float r, float g, float b, int align = 0, int H = 0) {
     if (!H) H = S;      // align : 0 centre, -1 a gauche, 1 a droite
     if (!*t) return;
     HDC dc = CreateCompatibleDC(nullptr); if (!dc) return;
-    HFONT f = CreateFontA(-px, 0, 0, 0, FW_BOLD, 0, 0, 0, ANSI_CHARSET, OUT_TT_PRECIS, 0, ANTIALIASED_QUALITY, 0, "Arial");
+    HFONT f = CreateFontA(-px, 0, 0, 0, g_weight, 0, 0, 0, ANSI_CHARSET, OUT_TT_PRECIS, 0, ANTIALIASED_QUALITY, 0, g_font);
     HGDIOBJ of = SelectObject(dc, f); SIZE sz = {}; GetTextExtentPoint32A(dc, t, (int)strlen(t), &sz);
     BITMAPINFO bi = {}; bi.bmiHeader.biSize = sizeof bi.bmiHeader; bi.bmiHeader.biWidth = sz.cx + 4; bi.bmiHeader.biHeight = -(sz.cy + 2);
     bi.bmiHeader.biPlanes = 1; bi.bmiHeader.biBitCount = 32; DWORD *px32 = nullptr;

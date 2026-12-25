@@ -63,7 +63,13 @@ static void Windows() {
     for (int pass = 0; pass < 2; pass++) {
         g_win = (Wn *)calloc(1, sizeof(Wn)); g_win->w[0] = 0x7fd188; g_win->w[0x5c / 4] = 0x43505246; g_win->w[0x18 / 4] = 1280 | 720 << 16; g_mgr[0x50 / 4] = (DWORD)g_win;
         Ct(0x7fc718, 0x42544f4b, 400, 400, 100, 40, g_win); Ct(0x7fc718, 0x4254434c, 600, 400, 100, 40, g_win); Wn *ed = Ct(0x7fc938, 0x45444954, 400, 300, 300, 32, g_win); ed->w[0xa4 / 4] = 64;
-        ed->w[0x44 / 4] = (DWORD)calloc(1, 65); ed->w[0x48 / 4] = 65; D(0x842cf8) = pass ? 0x53415645 : 0; printf("%s\n", pass ? "sauvegarde" : "profil");
+        ed->w[0x44 / 4] = (DWORD)calloc(1, 65); ed->w[0x48 / 4] = 65; D(0x842cf8) = pass ? 0x53415645 : 0;
+        if (pass) {     // partie en cours dans "uboat", deja deux sauvegardes de cette mission
+            static BYTE g[0x600]; static BYTE lv[2][0x5c]; strcpy((char *)lv[0] + 4, "airbase"); strcpy((char *)lv[0] + 0x2c, "Lightning"); strcpy((char *)lv[1] + 4, "uboat"); static char title[] = "King's Riddle"; *(char **)(lv[1] + 0x28) = title;
+            strcpy((char *)g + 0x174, "uboat"); *(int *)(g + 0x578) = 2; *(BYTE **)(g + 0x57c) = lv[0]; D(0x851cdc) = (DWORD)g;
+            Wn *lw = (Wn *)calloc(1, sizeof(Wn)); lw->w[0] = 0x7fd188; lw->w[0x5c / 4] = 0x4c4f4144; lw->w[0x28 / 4] = 2; Wn *l2 = Ct(0x7fcbd0, 0x52504c53, 0, 0, 100, 100, lw); static char cc[2][0x38]; strcpy(cc[0] + 0x10, " King's Riddle"); strcpy(cc[1] + 0x10, " King's Riddle 2");
+            l2->w[0xf4 / 4] = 1; l2->w[0xf8 / 4] = 20; l2->w[0x120 / 4] = 2; l2->w[0x124 / 4] = (DWORD)cc; g_win->w[1] = (DWORD)lw; }
+        printf("%s\n", pass ? "sauvegarde" : "profil");
         for (int i = 0; i < 8; i++) Step(f, 0);
         printf("  ouvert : clavier %d, texte '%s', pointeur %ld,%ld\n", kb(0), (char *)ed->w[0x44 / 4], (long)g_in[0x48 / 4], (long)g_in[0x4c / 4]);
         if (!pass) for (const char *q = " Hiei-\bX"; *q; q++) { kb(*q); Step(f, 0); printf("  touche %d -> '%s'\n", *q, (char *)ed->w[0x44 / 4]); }

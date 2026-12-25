@@ -529,14 +529,14 @@ static DWORD WINAPI PadThread(void *) {
         { 4300, 4420, -7, "sticks a moitie" }, { 4460, 4600, SDL_GAMEPAD_BUTTON_EAST, "B ferme" },
         { 4700, 4760, SDL_GAMEPAD_BUTTON_RIGHT_SHOULDER, "MENU RB" }, { 4780, 4895, -8, "clavier virtuel" }, { 4900, 5500, SDL_GAMEPAD_BUTTON_SOUTH, "MENU A garde pendant la fermeture" },
         { 5700, 5800, SDL_GAMEPAD_BUTTON_SOUTH, "A" },
-        { 5900, 6400, SDL_GAMEPAD_BUTTON_LEFT_SHOULDER, "LB tenu 2" }, { 6250, 6300, SDL_GAMEPAD_BUTTON_EAST, "LB + B, roue annulee" } };
+        { 4940, 5100, -9, "date" }, { 5900, 6400, SDL_GAMEPAD_BUTTON_LEFT_SHOULDER, "LB tenu 2" }, { 6250, 6300, SDL_GAMEPAD_BUTTON_EAST, "LB + B, roue annulee" } };
     Sleep(300); LoadBinds(); DWORD t0 = GetTickCount(); bool said[32] = {};
     for (;;) {
         if (g_testNav) { Sleep(10); continue; }
         Raw r; memset(&r, 0, sizeof r); r.ok = true; int t = GetTickCount() - t0, n = 0;
         for (auto &e : sc) { if (t >= e.t0 && t < e.t1) {
             if (!said[n]) { said[n] = true; Log("SCENARIO %s", e.what); }
-            if (e.b == -8) { static bool k; if (!k) { k = true; strcpy(g_kbTitle, "Profile name"); strcpy(g_kbText, "ALEXIS"); KbOpen(); } if (t > 4860) { static bool s; if (!s) s = g_shot = true; } if (t > 4890) g_kbOpen = false; } else if (e.b == -1) r.lt = 1; else if (e.b == -2) { r.lx = 0.7f; r.ly = -0.7f; } else if (e.b == -3) r.ly = t > 3000 ? -0.8f : -0.5f; else if (e.b == -5) r.rx = 1; else if (e.b == -7) { r.lx = 0.55f; r.rx = 0.7f; if (t > 4380) { static bool one; if (!one) one = g_shot = true; } } else if (e.b == -6) { r.rx = 0.59f; r.ry = 0.81f; if (t > 1770) { static bool two; if (!two) two = g_shot = true; } } else if (e.b == -4) r.rt = 1; else r.b[e.b] = true; } n++; }
+            if (e.b == -9) { g_kbOpen = false; g_editWin = true; g_dateX = 640; g_dateY = 657; g_dateH = 19; static bool s; if (!s && t > 5000) s = g_shot = true; } else if (e.b == -8) { static bool k; if (!k) { k = true; strcpy(g_kbTitle, "Profile name"); strcpy(g_kbText, "ALEXIS"); KbOpen(); } if (t > 4860) { static bool s; if (!s) s = g_shot = true; } } else if (e.b == -1) r.lt = 1; else if (e.b == -2) { r.lx = 0.7f; r.ly = -0.7f; } else if (e.b == -3) r.ly = t > 3000 ? -0.8f : -0.5f; else if (e.b == -5) r.rx = 1; else if (e.b == -7) { r.lx = 0.55f; r.rx = 0.7f; if (t > 4380) { static bool one; if (!one) one = g_shot = true; } } else if (e.b == -6) { r.rx = 0.59f; r.ry = 0.81f; if (t > 1770) { static bool two; if (!two) two = g_shot = true; } } else if (e.b == -4) r.rt = 1; else r.b[e.b] = true; } n++; }
         Translate(r); Sleep(4); if (t / 1000 != (t - 4) / 1000) Census();
     }
 #endif
@@ -782,7 +782,7 @@ static void Start() {
     g_dead = g_deadL = IniF("DeadZone", g_dead, p);             // ancien reglage commun aux deux sticks
     g_camSpeedY = IniF("CameraSpeed", g_camSpeedY, p);
     for (auto &o : g_opt) { *o.v = IniF(o.key, *o.v, p); if (*o.v < o.lo) *o.v = o.lo; if (*o.v > o.hi) *o.v = o.hi; }
-    Log("dtspad 0.0.8 - camera %g / %g, zones mortes %g / %g, inverser Y %g", g_camSpeed, g_camSpeedY, g_deadL, g_dead, g_invertY);
+    Log("dtspad 0.0.8c - camera %g / %g, zones mortes %g / %g, inverser Y %g", g_camSpeed, g_camSpeedY, g_deadL, g_dead, g_invertY);
     CloseHandle(CreateThread(nullptr, 0, PadThread, nullptr, 0, nullptr));
 }
 

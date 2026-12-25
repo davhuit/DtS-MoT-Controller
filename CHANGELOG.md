@@ -148,7 +148,26 @@ Built from Linux with MinGW-w64, with SDL3 linked in: a single DLL to install.
   One press is now always one step, and holding the D-pad scrolls more slowly.
 - Default camera speed: 350 / 350 instead of 500 / 500.
 
+## 9. Save and profile names without the keyboard (v0.0.8)
+
+- Naming a saved game or a profile was the last place that needed a real keyboard.
+- **Saved games**: a name is filled in, so A is enough. The first version used the date and time, but the game already shows
+  them in its list. It is now the title of the mission, with a number if that name is taken: "Lightning", "Lightning 2".
+- Hiei- asked for the date and time under the name, so that the player does not think all his saves will look the same.
+  They are only displayed, not part of the name.
+
+  ![Save name filled in](docs/screenshots/save-name.jpg)
+
+- **Profiles**: an on-screen keyboard opens by itself, with the same rows and buttons as in DXController-Revision. For saved
+  games, Y opens it to change the name.
+
+  ![On-screen keyboard](docs/screenshots/on-screen-keyboard.jpg)
+
+- In game: profile created, games saved and listed under the right mission names.
+
 ## Known gaps
+
+- The credits close with A only, not with B.
 
 - Mini-map and map buttons look the same so far; to be checked in a later mission.
 - "Break" (LB + RB) and sniper rifles have not been checked.

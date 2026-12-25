@@ -2,6 +2,7 @@
 // memes rangees, memes boutons. nav.h l'ouvre et ecrit dans le champ du jeu ; ici, l'etat et le dessin.
 static volatile bool g_kbOpen, g_kbLower, g_editWin; static volatile int g_kbRow = 1, g_kbCol; static volatile LONG g_kbCmd, g_kbRev;
 static char g_kbText[72], g_kbTitle[32];
+static int g_dateX, g_dateY, g_dateH;        // sauvegarde : date et heure affichees sous le nom (centre, hauteur) ; 0 = rien
 static const char *const g_kbRows[4] = { "1234567890", "QWERTYUIOP", "ASDFGHJKL-", "ZXCVBNM._#" };
 enum { KB_BACK = 8, KB_DONE = 13 };         // sinon : caractere a ajouter
 static void KbOpen() { g_kbRow = 1; g_kbCol = 0; g_kbLower = false; g_kbCmd = 0; InterlockedIncrement(&g_kbRev); g_kbOpen = true; Log("clavier virtuel ouvert"); }
@@ -46,7 +47,21 @@ static void KbDraw(IDirect3DDevice9 *d) {
             Text(p, g_k.hw, "Y: change the name", g_k.hw / 2.f, g_k.hh / 2.f, (int)(22 * s) < 10 ? 10 : (int)(22 * s), 232, 226, 204, 0, g_k.hh); g_k.hint = Upload(d, nullptr, p, g_k.hw, g_k.hh); free(p); }
     }
     if (g_kbOpen && g_k.rev != g_kbRev) { g_k.rev = g_kbRev; KbBuild(s); g_k.tex = Upload(d, g_k.tex, g_k.px, W, H); }
+    // Date et heure, comme dans la liste du jeu : affichees seulement, elles ne font pas partie du nom.
+    static IDirect3DTexture9 *date; static IDirect3DDevice9 *ddev; static int dw, dh; static char last[32];
+    if (ddev != d) { date = nullptr; ddev = d; last[0] = 0; }
+    if (g_dateH > 0) {
+        SYSTEMTIME n; GetLocalTime(&n); char b[32]; snprintf(b, sizeof b, "%02d.%02d.%02d   %02d:%02d", n.wDay, n.wMonth, n.wYear % 100, n.wHour, n.wMinute);
+        const int h = g_dateH, w = h * 14;
+        if (strcmp(b, last) || w != dw || h != dh) {
+            if (date) { date->Release(); date = nullptr; }
+            strcpy(last, b); dw = w; dh = h;
+            if (DWORD *p = (DWORD *)calloc(w * h, 4)) {
+                g_font = "Courier New"; Text(p, w, b, w / 2.f, h / 2.f, h * 3 / 4, 20, 16, 12, 0, h); g_font = "Arial"; date = Upload(d, nullptr, p, w, h); free(p); }
+        }
+    }
     Overlay o(d); if (!o.ok) return;
+    if (g_dateH > 0 && date && !g_kbOpen) o.Quad(date, (float)(g_dateX - dw / 2), (float)(g_dateY - dh / 2), (float)dw, (float)dh);
     if (g_kbOpen) { if (g_k.tex) o.Quad(g_k.tex, (float)(((int)ds.Width - W) / 2), (float)(((int)ds.Height - H) / 2), (float)W, (float)H); }
     else if (g_k.hint) o.Quad(g_k.hint, (float)(((int)ds.Width - g_k.hw) / 2), ds.Height - g_k.hh - 40 * s, (float)g_k.hw, (float)g_k.hh);
 }

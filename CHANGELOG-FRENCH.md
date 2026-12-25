@@ -154,7 +154,27 @@ Compilée depuis Linux avec MinGW-w64, SDL3 intégré : une seule DLL à install
   pouvait être envoyé deux fois. Un appui = toujours un cran, et rester appuyé défile moins vite.
 - Vitesse de caméra par défaut : 350 / 350 au lieu de 500 / 500.
 
+## 9. Noms de sauvegarde et de profil sans clavier (v0.0.8)
+
+- Donner un nom à une sauvegarde ou à un profil était le dernier endroit où il fallait un vrai clavier.
+- **Sauvegardes** : un nom est déjà rempli, A suffit. La première version utilisait la date et l'heure, mais le jeu les
+  affiche déjà dans sa liste. C'est maintenant le titre de la mission, avec un numéro si ce nom est pris : « Lightning »,
+  « Lightning 2 ».
+- Hiei- a demandé la date et l'heure sous le nom, pour que le joueur ne croie pas que toutes ses sauvegardes se
+  ressembleront. Elles sont seulement affichées, pas dans le nom.
+
+  ![Nom de sauvegarde déjà rempli](docs/screenshots/save-name.jpg)
+
+- **Profils** : un clavier virtuel s'ouvre tout seul, avec les mêmes rangées et les mêmes boutons que dans
+  DXController-Revision. Pour une sauvegarde, Y l'ouvre pour changer le nom.
+
+  ![Clavier virtuel](docs/screenshots/on-screen-keyboard.jpg)
+
+- En jeu : profil créé, parties sauvegardées et listées sous le bon nom de mission.
+
 ## Manques connus
+
+- Les crédits ne se ferment qu'avec A, pas avec B.
 
 - Les boutons de mini-carte et de carte semblent faire la même chose ; à revérifier dans une mission suivante.
 - « Break » (LB + RB) et les fusils à lunette ne sont pas encore vérifiés.

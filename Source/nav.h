@@ -158,14 +158,38 @@ static void NavMove(BYTE *mgr, BYTE *in, int cmd) {
 }
 // Champ de saisie (nom de profil ou de sauvegarde) : le texte est un simple tampon du controle.
 static void EditSet(BYTE *p, const char *t) { SetText(p, t); }
+// Chaine du jeu : pointeur, ou texte range sur place s'il est court.
+static const char *Str(BYTE *p, int o) { const char *t = (const char *)PTR(p, o); return t && *t ? t : (const char *)p + o + 4; }
+// Nom propose pour une sauvegarde : le titre de la mission, numerote s'il est deja pris (le jeu affiche deja date et heure).
+static void SaveName(char *out, size_t n) {
+    char t[40] = "Save"; BYTE *g = *(BYTE *volatile *)0x851cdc;
+    static const BYTE s1[16] = { 0x8b,0x86,0x70,0x01,0,0,0x85,0xc0,0x75,0x06,0x8d,0x86,0x74,0x01,0,0 }, s2[6] = { 0x81,0xc6,0x70,0x05,0,0 }, s3[6] = { 0x6b,0xc9,0x5c,0x03,0x4e,0x0c };
+    if (g && Same(0x558152, s1, 16) && Same(0x55f9ad, s2, 6) && Same(0x55f9d2, s3, 6)) {
+        const char *lv = Str(g, 0x170); for (const char *q = lv; *q; q++) if (*q == '\\' || *q == '/' || *q == ':') lv = q + 1;
+        const int c = I32(g, 0x578); BYTE *e = PTR(g, 0x57c); if (*lv) snprintf(t, sizeof t, "%.32s", lv);
+        for (int i = 0; e && i < c && i < 64; i++, e += 0x5c) if (!_stricmp(Str(e, 0), lv) && *Str(e, 0x28)) { snprintf(t, sizeof t, "%.32s", Str(e, 0x28)); break; }
+        Log("mission en cours : %s -> %s", lv, t);
+    }
+    for (char *q = t; *q; q++) if (strchr("\\/:*?\"<>|", *q)) *q = '-';      // c'est aussi un nom de fichier
+    BYTE *list = nullptr; for (BYTE *w = PTR(*(BYTE **)0x8504d0, 0x50); w; w = PTR(w, 4)) if (I32(w, 0x5c) == 0x4c4f4144 /* LOAD */) for (BYTE *c = PTR(w, 0x60); c; c = PTR(c, 4)) if (CtlType(c) == C_LIST) list = c;
+    for (int k = 1; k < 1000; k++) {
+        if (k == 1) snprintf(out, n, "%s", t); else snprintf(out, n, "%s %d", t, k);
+        bool used = false; for (int r = 0; list && r < Rows(list) && !used; r++) { const char *x = ListCell(list, r, 0); used = x && *x && (!_stricmp(x + 1, out) || !_stricmp(x, out)); }
+        if (!used) return;
+    }
+}
 static void EditFrame(BYTE *in, bool fresh, bool pad) {     // fresh : la fenetre vient de s'ouvrir
     BYTE *p = nullptr; for (int i = 0; i < g_nCtl && !p; i++) if (g_ctl[i].type == C_EDIT) p = g_ctl[i].p;
-    g_editWin = p && pad; if (!p) { g_kbOpen = false; return; }
+    g_editWin = p && pad; g_dateH = 0; if (!p) { g_kbOpen = false; return; }
     const bool save = *(DWORD *)0x842cf8 == 0x53415645 /* SAVE */; const char *t = (char *)PTR(p, 0x44); if (!t) { EditSet(p, ""); t = (char *)PTR(p, 0x44); if (!t) return; }
+    if (save && pad) {      // place libre entre le nom et les boutons
+        const Ctl e = Rect(p, C_EDIT); int top = 0; for (int i = 0; i < g_nCtl; i++) if (I32(g_ctl[i].p, 0x5c) == 0x42544f4b) top = g_ctl[i].t;
+        if (top - e.b > 10) { g_dateX = e.cx(); g_dateY = (e.b + top) / 2; g_dateH = (top - e.b) * 7 / 10; }
+    }
     if (fresh && pad) {
         strcpy(g_kbTitle, save ? "Save name" : "Profile name");
         if (!save) KbOpen();
-        else if (!*t) { SYSTEMTIME n; GetLocalTime(&n); char b[40]; snprintf(b, sizeof b, "%04d-%02d-%02d %02dh%02d", n.wYear, n.wMonth, n.wDay, n.wHour, n.wMinute); EditSet(p, b); Log("nom de sauvegarde propose : %s", b); }
+        else if (!*t) { char b[48]; SaveName(b, sizeof b); EditSet(p, b); Log("nom de sauvegarde propose : %s", b); }
     }
     if (const int k = InterlockedExchange(&g_kbCmd, 0)) {
         char b[72]; strncpy(b, (char *)PTR(p, 0x44), 71); b[71] = 0; int n = (int)strlen(b), max = I32(p, 0xa4); if (max < 1 || max > 40) max = 40;
@@ -191,7 +215,7 @@ static bool NavReady() {
 static void NavOff() {
     g_uiKind = 0; g_clickN = 0;
 #ifndef FAKE_PAD
-    g_editWin = g_kbOpen = false;
+    g_editWin = g_kbOpen = false; g_dateH = 0;
 #endif
 }
 static void Nav() {
