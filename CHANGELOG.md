@@ -278,5 +278,5 @@ Built from Linux with MinGW-w64, with SDL3 linked in: a single DLL to install.
 
 ## Known gaps
 
-- Cheats checked in game: god mode, no minefield, go to the next vehicle. The effect of the others is still to be checked.
+- Cheats checked in game: god mode, invisible (enemies still hear you: that is what "Silent" is for), no minefield, go to the next vehicle. The effect of the others is still to be checked.
 - Not tested: MoTmod, its Addon, the GOG version, other controllers.

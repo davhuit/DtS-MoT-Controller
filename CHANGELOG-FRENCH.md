@@ -294,5 +294,5 @@ Compilée depuis Linux avec MinGW-w64, SDL3 intégré : une seule DLL à install
 
 ## Manques connus
 
-- Triches vérifiées en jeu : invincible, pas de champ de mines, aller au véhicule suivant. L'effet des autres reste à vérifier.
+- Triches vérifiées en jeu : invincible, invisible (l'ennemi entend toujours : c'est le rôle de « Silent »), pas de champ de mines, aller au véhicule suivant. L'effet des autres reste à vérifier.
 - Pas testés : MoTmod, son Addon, la version GOG, les autres manettes.
