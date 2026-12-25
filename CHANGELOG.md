@@ -242,13 +242,15 @@ Built from Linux with MinGW-w64, with SDL3 linked in: a single DLL to install.
 
 - First try of "Go to the next vehicle": Hiei- appeared inside the car, and it blew up. The game counts about 10 units per
   meter, not 1, so he landed 26 cm from its center. He now lands where the game itself puts a driver who gets out.
+- Second try, in Lightning: Hiei- lands next to the vehicle, gets in and drives. Then it blows up. The likely culprit is the
+  mission itself: the airfield is surrounded by a minefield, which sets off an explosion under the player five times a second.
+  God mode protects him, not the vehicle. New cheat: **No minefield**. The log now also notes where he gets out, to be sure.
 - Everything goes back to No when the game restarts, and nothing is written in `dtspad.ini`.
 - Left out: showing everyone on the map. In the game's code, the map already draws everyone on the current floor, except
   those the mission hides on purpose.
 
 ## Known gaps
 
-- Cheats: the page opens and works in game, but the effect of each cheat is still to be checked, and so is the new landing
-  spot next to vehicles.
-- Driving has not been checked in game yet.
+- Cheats: the page opens and works in game, but the effect of each cheat is still to be checked.
+- Driving: Hiei- could drive, but braking, reversing and the horn are still to be checked one by one.
 - Not tested: MoTmod, its Addon, the GOG version, other controllers.

@@ -255,13 +255,16 @@ Compilée depuis Linux avec MinGW-w64, SDL3 intégré : une seule DLL à install
 - Premier essai de « Go to the next vehicle » : Hiei- est apparu dans la voiture, qui a explosé. Le jeu compte environ
   10 unités par mètre, pas 1 : il arrivait donc à 26 cm du centre. Il est maintenant posé là où le jeu met lui-même un
   conducteur qui descend.
+- Deuxième essai, dans Lightning : Hiei- arrive à côté du véhicule, monte et roule. Puis il explose. Le coupable probable est
+  la mission elle-même : l'aérodrome est entouré d'un champ de mines, qui déclenche une explosion sous le joueur cinq fois
+  par seconde. L'invincibilité le protège, lui, pas le véhicule. Nouvelle triche : **No minefield**. Le journal note aussi
+  où il descend, pour en être sûr.
 - Tout revient à « No » quand le jeu redémarre, et rien n'est écrit dans `dtspad.ini`.
 - Laissé de côté : montrer tout le monde sur la carte. D'après le code du jeu, la carte dessine déjà tous les personnages de
   l'étage, sauf ceux que la mission cache exprès.
 
 ## Manques connus
 
-- Triches : la page s'ouvre et marche en jeu, mais l'effet de chacune reste à vérifier, comme le nouveau point d'arrivée à
-  côté des véhicules.
-- La conduite n'a pas encore été vérifiée en jeu.
+- Triches : la page s'ouvre et marche en jeu, mais l'effet de chacune reste à vérifier.
+- Conduite : Hiei- a pu rouler, mais le frein, la marche arrière et le klaxon restent à vérifier un par un.
 - Pas testés : MoTmod, son Addon, la version GOG, les autres manettes.
