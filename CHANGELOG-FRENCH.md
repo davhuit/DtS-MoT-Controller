@@ -233,7 +233,9 @@ Compilée depuis Linux avec MinGW-w64, SDL3 intégré : une seule DLL à install
 
 - **LT freinait mais ne reculait jamais.** Le mod attendait que la voiture passe sous 2 km/h, mais lisait une vitesse dix fois
   trop grande (la même erreur sur les unités du jeu que dans la page Cheats) : il attendait en fait 0,2 km/h. Il utilise
-  maintenant la fonction du compteur du jeu, qui distingue aussi la marche avant de la marche arrière. À vérifier en jeu.
+  maintenant la fonction du compteur du jeu, qui distingue aussi la marche avant de la marche arrière. En jeu : il freine, puis recule.
+- Hiei- a ensuite remarqué que le jeu fait tourner doucement sa caméra tout seul en marche arrière. La vue arrière sur B est
+  donc moins utile qu'on ne pensait : elle est immédiate, et marche aussi en marche avant.
 - **Zoom de la lunette** : le jeu n'a qu'un niveau, x9, et Hiei- trouvait difficile de viser avec. Comme dans
   DXController-Revision, il y en a maintenant trois : x3, x4,5 et x9, jamais plus que l'original. La lunette s'ouvre sur x3,
   la croix haut / bas change le zoom. La vitesse de visée suit le zoom. C'est le premier changement dans le
@@ -275,6 +277,8 @@ Compilée depuis Linux avec MinGW-w64, SDL3 intégré : une seule DLL à install
 
   ![Panneau du champ de mines](docs/screenshots/minefield-sign.jpg)
 
+- Quatrième essai, avec « No minefield » : 46 secondes de conduite, en avant et en arrière, sans explosion.
+
 - Tout revient à « No » quand le jeu redémarre, et rien n'est écrit dans `dtspad.ini`.
 - Laissé de côté : montrer tout le monde sur la carte. D'après le code du jeu, la carte dessine déjà tous les personnages de
   l'étage, sauf ceux que la mission cache exprès.
@@ -282,5 +286,5 @@ Compilée depuis Linux avec MinGW-w64, SDL3 intégré : une seule DLL à install
 ## Manques connus
 
 - Triches : la page s'ouvre et marche en jeu, mais l'effet de chacune reste à vérifier.
-- Conduite : Hiei- a pu rouler, mais la marche arrière et le klaxon restent à vérifier.
+- Conduite : Hiei- a pu rouler, mais le klaxon sur RB reste à vérifier.
 - Pas testés : MoTmod, son Addon, la version GOG, les autres manettes.

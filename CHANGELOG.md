@@ -224,7 +224,9 @@ Built from Linux with MinGW-w64, with SDL3 linked in: a single DLL to install.
 
 - **LT braked but never reversed.** The mod waited for the car to be under 2 km/h, but read its speed ten times too high
   (the same mistake with the game's units as in the Cheats page): it was really waiting for 0.2 km/h. It now uses the game's
-  own speedometer function, which also tells forward from backward. To be checked in game.
+  own speedometer function, which also tells forward from backward. In game: it brakes, then reverses.
+- Hiei- then noticed that the game slowly swings its camera round by itself when reversing. The rear view on B is therefore
+  less needed than we thought: it is instant, and also works while driving forward.
 - **Scope zoom**: the game has a single level, x9, and Hiei- found it hard to aim with. As in DXController-Revision, there are
   now three: x3, x4.5 and x9, never more than the original. The scope opens at x3, D-pad up / down changes it. Aiming speed follows the zoom. This is the first change to how the game itself behaves; it is only made in memory.
 
@@ -260,6 +262,8 @@ Built from Linux with MinGW-w64, with SDL3 linked in: a single DLL to install.
 
   ![Minefield sign](docs/screenshots/minefield-sign.jpg)
 
+- Fourth try, with "No minefield": 46 seconds of driving, forward and backward, and no explosion.
+
 - Everything goes back to No when the game restarts, and nothing is written in `dtspad.ini`.
 - Left out: showing everyone on the map. In the game's code, the map already draws everyone on the current floor, except
   those the mission hides on purpose.
@@ -267,5 +271,5 @@ Built from Linux with MinGW-w64, with SDL3 linked in: a single DLL to install.
 ## Known gaps
 
 - Cheats: the page opens and works in game, but the effect of each cheat is still to be checked.
-- Driving: Hiei- could drive, but reversing and the horn are still to be checked.
+- Driving: Hiei- could drive, but the horn on RB is still to be checked.
 - Not tested: MoTmod, its Addon, the GOG version, other controllers.
