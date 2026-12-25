@@ -3,7 +3,7 @@ Gamepad support for Death to Spies: Moment of Truth (PC).
 
 [Version française](README-FRENCH.md) · [Changelog](CHANGELOG.md)
 
-**Status: 0.0.9, early version.** Menus and missions can be played with the controller, without mouse or keyboard, with
+**Status: 0.0.10, early version.** Menus and missions can be played with the controller, without mouse or keyboard, with
 a wheel for weapons and items, a settings menu and an on-screen keyboard.
 
 ![Weapon and item wheel](docs/screenshots/wheel-inventory.jpg)
@@ -60,6 +60,26 @@ most recent profile, so it follows your changes.
 The wheel shows the name and ammo of your weapons (magazine / reserve) and how many items you have. What you do not carry is
 grayed out.
 
+**Sniper scope**
+
+| Pad | Action |
+|---|---|
+| LT | Press to look through the scope, press again to leave |
+| D-pad up / down | Zoom x3 / x4.5 / x9, if turned on in Gameplay assists |
+| RB, held | Hold your breath: the scope is steady for 3 seconds, while the gauge empties |
+| RT | Fire |
+
+**Driving**
+
+| Pad | Action |
+|---|---|
+| RT | Accelerate (the first press starts the engine) |
+| LT | Brake, then reverse once stopped |
+| Left stick | Steer |
+| Y | Stop the engine, then get out |
+| RB | Horn |
+| R-stick click | Map size |
+
 **In menus**
 
 | Pad | Action |
@@ -77,7 +97,7 @@ Saved games are named after the mission: A is enough. On-screen keyboard: A type
 B close.
 
 Shortcuts while holding LB, without the wheel: A first aid kit, B binoculars, X grenades, Y mines / dynamite,
-D-pad up throw, down drop weapon, left plant dynamite, right inventory, RB brake in a car (the game calls it "Break").
+D-pad up throw, down drop weapon, left plant dynamite, right inventory.
 After throw or grenades, D-pad up / down picks the item, RT throws, LT cancels.
 
 ## Tips
@@ -97,6 +117,21 @@ Options > Controls > CONTROLLER, from the main menu or the pause menu:
 
 Dead zones, walk / run threshold, right stick curve, camera sensitivity (X and Y), Y axis inversion, menu cursor speed
 and long press duration. The game's own mouse sensitivity also applies to the right stick. Changes apply at once and are saved in `dtspad.ini`.
+
+**Gameplay assists**, below, holds the changes to the game itself. Both are off by default:
+
+- *Sniper zoom levels*: x3, x4.5 and x9 instead of x9 only. The scope opens at x3.
+- *Hold LT to use the scope*: hold LT to stay in the scope, release it to leave.
+
+**Cheats**, on the last line, for testing or for fun. Everything is off each time the game starts:
+
+![Cheats page](docs/screenshots/cheats-page.jpg)
+
+- Yes / No: god mode, invisible, silent, AI disabled, always in uniform, perfect disguise, infinite ammo, infinite breath, steady scope,
+  no weight limit, all vehicles usable, no minefield (Lightning), HUD hidden.
+- Actions, done once back in the game: refill health, receive an item (LB / RB to choose), go to the next vehicle, remember a
+  place and return to it, unlock all missions, complete the mission. The last two ask for a second press; unlocked missions
+  may stay unlocked in your profile.
 
 `dtspad.log` is rewritten at each start. It holds technical information only, not what you type.
 

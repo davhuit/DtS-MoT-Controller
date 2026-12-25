@@ -114,7 +114,32 @@ int main() {
     int msg[4] = { 0, 0x4c4f4144, 0x3e9, 0 }; printf("clic : %d\n", ((F1_t)0x589f80)(p, msg));
     ((F0_t)0x5897b0)(p); printf("retour options : %s | %s | %s (cache %lu)\n", bk->text, rs->text, ld->text, (ld->w[10] >> 1) & 1);
     static BYTE game[0x1000]; strcpy((char *)game + 0x174, "gamemenu"); Hero(game); D(0x851cdc) = (DWORD)game;
-    typedef void (*Dump_t)(int); if (Dump_t dump = (Dump_t)GetProcAddress(GetModuleHandleA("dinput8.dll"), "TestDump")) for (int i = 0; i < 4; i++) dump(i);
+    typedef void (*Dump_t)(int); if (Dump_t dump = (Dump_t)GetProcAddress(GetModuleHandleA("dinput8.dll"), "TestDump")) for (int i = 0; i < 6; i++) dump(i);
+    {   // voiture : la vraie table du jeu pour le type, 8 m/s vers l'avant et 6 de cote
+        BYTE *cl = *(BYTE **)(game + 0x19c), *cam = (BYTE *)calloc(1, 0x400), *car = (BYTE *)calloc(1, 0x5000); *(DWORD *)cam = 0x80eb48; *(BYTE **)(cam + 0x1f0) = car; ((float *)(car + 0x334 + 0x2eac))[0] = 60; ((float *)(car + 0x334 + 0x2eac))[2] = -80; *(float *)(car + 0x334 + 0x2e4c) = 1; *(float *)(car + 0x334 + 0xfc) = 1;
+        typedef int (*Car_t)(); Car_t tc = (Car_t)GetProcAddress(GetModuleHandleA("dinput8.dll"), "TestCar"); if (tc) { printf("conduite : %d", tc()); *(BYTE **)(cl + 0x274) = cam; printf(" puis %d km/h\n", tc()); *(BYTE **)(cl + 0x274) = 0; tc(); }
+        // lunette : modele a 5 degres, sensibilite 0,1
+        typedef int (*Zo_t)(void *, void *, int); if (Zo_t zo = (Zo_t)GetProcAddress(GetModuleHandleA("dinput8.dll"), "TestZoom")) {
+            if (void (*as)(int) = (void (*)(int))GetProcAddress(GetModuleHandleA("dinput8.dll"), "TestAssists")) as(1);
+            static BYTE ct[0x900]; *(BYTE **)(ct + 0x1a4) = cl; *(DWORD *)(ct + 0x1a8) = *(DWORD *)(cl + 0xd0); DWORD *w = Obj(0x5750, 6, Tpl("SVT-40", 0)); *(float *)(w[0x740 / 4] + 0x3dc) = 5; *(float *)(w[0x740 / 4] + 0x3e0) = .1f;
+            auto say = [&](const char *s, int r) { printf("  lunette %-8s : %d, %.2f degres, vitesse %.2f\n", s, r, *(float *)(ct + 0x2c) * 57.29578f, *(float *)(ct + 0x340)); };
+            say("ouverte", zo(ct, w, 0)); say("bas", zo(ct, w, -1)); say("haut", zo(ct, w, 1)); say("haut", zo(ct, w, 1)); say("haut", zo(ct, w, 1)); say("bas", zo(ct, w, -1)); say("fermee", zo(ct, 0, 0)); say("haut", zo(ct, 0, 1)); say("rouverte", zo(ct, w, 0)); printf("  branchement : %02x\n", *(BYTE *)0x4feb30);
+            typedef void (*Se_t)(void *, void *); if (Se_t se = (Se_t)GetProcAddress(GetModuleHandleA("dinput8.dll"), "TestScope")) se(ct, w); }
+        typedef void (*Dr_t)(); if (Dr_t dr = (Dr_t)GetProcAddress(GetModuleHandleA("dinput8.dll"), "TestDrive")) dr(); }
+    typedef void (*Ch_t)(DWORD, DWORD, int); if (Ch_t ch = (Ch_t)GetProcAddress(GetModuleHandleA("dinput8.dll"), "TestCheat")) {
+        void (*pg)(int, const char *) = (void (*)(int, const char *))GetProcAddress(GetModuleHandleA("dinput8.dll"), "TestPage");
+        puts("page Cheats"); pg(0, "uAB"); pg(0, "uuAB"); pg(2, "AdAuuA"); pg(2, "rdRRAALA"); pg(2, "ruAAuAdA");
+        BYTE *cl = *(BYTE **)(game + 0x19c), *a = *(BYTE **)(cl + 0xd0); auto place = [](BYTE *e, float x, float y, float z) { BYTE *t = (BYTE *)calloc(1, 0x200); float *m = (float *)calloc(1, 64); m[0] = m[5] = m[10] = m[15] = 1; m[12] = x; m[13] = y; m[14] = z; *(BYTE **)(e + 0x34) = t; *(float **)(t + 0xf8) = m; };
+        place(a, 100, 5, 100); BYTE *v[3]; for (int i = 0; i < 3; i++) { v[i] = (BYTE *)calloc(1, 0x5000); place(v[i], 100 + 50.f * (i + 1), 5, 100); BYTE *mt = (BYTE *)calloc(1, 0x300); *(BYTE **)(v[i] + 0x42fc) = mt; if (i) { float *lp = (float *)(mt + 0xac); lp[0] = 15.87f; lp[1] = -2.6f; lp[2] = -6.16f; } if (i == 2) { float *m = *(float **)(*(BYTE **)(v[i] + 0x34) + 0xf8); m[0] = 0; m[2] = 1; m[8] = -1; m[10] = 0; } } *(DWORD *)(v[1] + 0x330) = 0x204;
+        *(BYTE **)(cl + 0xb8) = v[2] + 4; *(BYTE **)(v[2] + 4) = v[0] + 4; *(BYTE **)(v[0] + 4) = v[1] + 4;
+        BYTE *mo = (BYTE *)calloc(1, 0x1000); *(float *)(mo + 0xc28) = 45; *(BYTE **)(a + 0x314) = mo; a[0x788] = 40; BYTE *w = *(BYTE **)(a + 0x878); *(int *)(*(BYTE **)(w + 0x740) + 0x3c0) = 5; *(int *)(w + 0x748) = 2; D(0x856990 - 4) = 0; D(0x85698c) = 0; *(BYTE *)0x8520c0 = 1; *(DWORD *)(game + 0x4bc) = 1;
+        static BYTE lv[3][0x5c]; *(int *)(game + 0x578) = 3; *(BYTE **)(game + 0x57c) = lv[0]; *(WORD *)(lv[0] + 0x50) = 1;
+        auto st = [&](const char *s) { printf("  %s : drapeaux %lx dieu %d balles %d poids %.0f vie %d hud %d bloque %lx balancement %02x missions %d%d%d\n", s, D(0x85698c), *(BYTE *)0x852584, *(int *)(w + 0x748), *(float *)(mo + 0xc28), a[0x788], *(BYTE *)0x8520c0, D(v[1] + 0x330), *(BYTE *)0x4f79b0, lv[0][0x50], lv[1][0x50], lv[2][0x50]); };
+        st("avant"); ch(0, 1 << 15, -1); ch(0, 1 << 15, -1); ch(0, 1 << 15, -1); ch(0, 1 << 15, -1);
+        ch(0x1fff, 0, -1); st("tout oui"); *(int *)(w + 0x748) = 1; ch(0x1fff, 1 << 13 | 1 << 18, -1); st("soins + missions"); ch(0, 0, -1); st("tout non");
+        ch(0, 1 << 17, -1); ch(0, 1 << 16, -1); ch(0, 1 << 15, -1); ch(0, 1 << 17, -1); for (int i = 0; i < 12; i++) ch(0, 1 << 14, i); ch(0, 1 << 19, -1);
+        BYTE ct[0x400] = {}; float *f = (float *)(ct + 0x350); f[0] = 3; f[6] = 1; auto sw = (void(__thiscall *)(void *, float))0x4f79b0; ch(1 << 8, 0, -1); sw(ct, .1f); printf("  balancement coupe : ecart %.2f\n", f[0] - f[6]);
+        ch(0, 0, -1); *(float *)(ct + 0x37c) = .5f; *(float *)(ct + 0x374) = 1; sw(ct, .1f); sw(ct, .1f); printf("  balancement normal : ecart %.4f\n", f[0] - f[6]); }
     Windows();
     Sleep(300); puts("fin propre");
 }

@@ -10,8 +10,15 @@ static Opt g_opt[] = {
     { "Camera sensitivity Y", "CameraSpeedY", &g_camSpeedY, 50, 3000, 10, 350, 1, "Vertical camera speed.", "" },
     { "Invert Y axis", "InvertY", &g_invertY, 0, 1, 1, 0, 2, "Push the stick up to look down. Menus are not affected.", "" },
     { "Menu cursor speed", "CursorSpeed", &g_cursorSpeed, 100, 3000, 10, 700, 1, "Speed of the cursor on the right stick, in menus.", "" },
-    { "Long press", "HoldTime", &g_holdMs, 150, 1000, 10, 300, 3, "How long to hold B, X or Back for their second action.", "" } };
+    { "Long press", "HoldTime", &g_holdMs, 150, 1000, 10, 300, 3, "How long to hold B, X or Back for their second action.", "" },
+    // page "Gameplay assists"
+    { "Sniper zoom levels", "ScopeZoom", &g_scopeZoom, 0, 1, 1, 0, 2, "Yes: x3, x4.5 and x9, with D-pad up / down. The scope opens at x3.", "No: x9 only, as in the original game." },
+    { "Hold LT to use the scope", "ScopeHold", &g_scopeHold, 0, 1, 1, 0, 2, "Yes: releasing LT leaves the scope.", "No: press LT to enter or leave the scope, as in the original game." } };
 #define N_OPT ((int)(sizeof g_opt / sizeof g_opt[0]))
+enum { N_MAIN = 9 };                           // le reste est dans la page "Gameplay assists"
+static volatile int g_cfgPage;                 // 0 : Controller, 1 : Gameplay assists, 2 : Cheats
+static int CfgRows() { return g_cfgPage ? N_OPT - N_MAIN : N_MAIN + 2; }      // page 0 : deux lignes de plus pour ouvrir les autres
+static int CfgOpt(int row) { return g_cfgPage ? N_MAIN + row : row < N_MAIN ? row : -1; }
 static volatile bool g_cfgOpen; static volatile int g_cfgRow; static volatile LONG g_cfgRev;
 static volatile float g_liveL, g_liveR;        // inclinaison des sticks, 0..1
 
@@ -79,13 +86,26 @@ static void PanelBuild(float s) {
     auto T = [&](const char *t, float x, float y, int px, float r, float g, float b, int al) { int p = (int)(px * s + .5f); Text(im, W, t, x * s, y * s, p < 10 ? 10 : p, r, g, b, al, H); };
     const LARGE_INTEGER t0 = Tick();
     Back(g_p, s);
-    T("Controller", 40, 48, 34, C(TH.text), -1); B(40, 80, P_W - 80, 2, C(TH.line), .8f);
-    for (int i = 0; i < N_OPT; i++) {
-        const float y = 100 + i * 50; const bool on = i == row; char v[32]; OptText(g_opt[i], v, sizeof v);
-        if (on) B(30, y, 650, 42, C(TH.sel), TH.selA);
-        T(g_opt[i].name, 46, y + 21, 23, C(on ? TH.onSel : TH.text), -1);
-        char l[48]; snprintf(l, sizeof l, on ? "<  %s  >" : "%s", v); T(l, 580, y + 21, 23, C(on ? TH.onSel : TH.text), 0);
+    T(g_cfgPage == 2 ? "Cheats" : g_cfgPage ? "Gameplay assists" : "Controller", 40, 48, 34, C(TH.text), -1); B(40, 80, P_W - 80, 2, C(TH.line), .8f);
+    if (g_cfgPage == 2) {
+        for (int i = 0; i < N_CH; i++) {
+            const bool rt = i >= N_TOG, on = i == row; const float x = rt ? 610 : 30, y = 96 + (rt ? i - N_TOG : i) * 36; const Rgb &c = on ? TH.onSel : TH.text; char l[64];
+            if (on) B(x, y, 540, 34, C(TH.sel), TH.selA);
+            if (i == CH_GIVE) { const LONG n = g_chGive[g_chGift]; snprintf(l, sizeof l, on ? "Give:  <  %s  >" : "Give:  %s", g_gift[g_chGift].name); if (n) { char m[12]; snprintf(m, sizeof m, "+%ld", n); T(m, x + 500, y + 17, 21, C(c), 0); } }
+            else snprintf(l, sizeof l, "%s", g_ch[i].name);
+            T(l, x + 16, y + 17, 21, C(c), -1); if (!rt) T(g_chOn[i] ? "Yes" : "No", x + 490, y + 17, 21, C(c), 0);
+            else if (i != CH_GIVE && (g_chDo >> i & 1)) T("ready", x + 490, y + 17, 19, C(c), 0);
+        }
+        T("Actions happen when you go back to the game.", 626, 400, 19, C(TH.dim), -1); T("All back to No when the game restarts.", 626, 426, 19, C(TH.dim), -1);
+        const bool sure = g_chSure == row; T(sure ? "Sure? Press A again." : g_ch[row].h1, 46, 586, 20, C(TH.text), -1); T(sure ? "" : g_ch[row].h2, 46, 611, 20, C(TH.text), -1);
+    } else for (int i = 0; i < CfgRows(); i++) {
+        const float y = 96 + i * (g_cfgPage ? 47 : 43); const bool on = i == row; const int k = CfgOpt(i); char v[32] = ""; if (k >= 0) OptText(g_opt[k], v, sizeof v);
+        if (on) B(30, y, 650, g_cfgPage ? 42 : 39, C(TH.sel), TH.selA);
+        T(k >= 0 ? g_opt[k].name : i == N_MAIN ? "Gameplay assists  >" : "Cheats  >", 46, y + (g_cfgPage ? 21 : 19.5f), 23, C(on ? TH.onSel : TH.text), -1);
+        if (k < 0) continue;
+        char l[48]; snprintf(l, sizeof l, on ? "<  %s  >" : "%s", v); T(l, 580, y + (g_cfgPage ? 21 : 19.5f), 23, C(on ? TH.onSel : TH.text), 0);
     }
+    if (!g_cfgPage) {
     // courbe du stick droit
     const DWORD plot = 0xFF000000 | (DWORD)TH.plot.r << 16 | (DWORD)TH.plot.g << 8 | (DWORD)TH.plot.b;
     T("Right stick response", G_X, G_Y - 18, 19, C(TH.dim), -1);
@@ -99,9 +119,12 @@ static void PanelBuild(float s) {
     B(B_X, B_Y, B_W * g_deadL, B_H, 0, 0, 0, TH.paper ? .35f : .6f); B(B_X + B_W * g_deadL, B_Y, B_W * (run - g_deadL), B_H, C(TH.walk), 1); B(B_X + B_W * run, B_Y, B_W * (1 - run), B_H, C(TH.run), 1);
     if (run - g_deadL > .15f) T("Walk", B_X + B_W * (run + g_deadL) / 2, B_Y + B_H + 16, 17, C(TH.dim), 0);
     if (1 - run > .1f) T("Run", B_X + B_W * (run + 1) / 2, B_Y + B_H + 16, 17, C(TH.dim), 0);
-    T(g_opt[row].h1, 46, 582, 20, C(TH.text), -1); T(g_opt[row].h2, 46, 608, 20, C(TH.text), -1);
+    }
+    const int cur = g_cfgPage == 2 ? -1 : CfgOpt(row); const char *const sub1 = row == N_MAIN ? "Optional changes to the game, such as the sniper scope." : "The game's own cheats and a few more, for testing or for fun.";
+    if (g_cfgPage == 1) T("In the scope, hold RB to hold your breath and aim steadily.", 46, 540, 20, C(TH.dim), -1);
+    if (g_cfgPage < 2) { T(cur < 0 ? sub1 : g_opt[cur].h1, 46, 582, 20, C(TH.text), -1); T(cur < 0 ? "Press A to open." : g_opt[cur].h2, 46, 608, 20, C(TH.text), -1); }
     B(40, 636, P_W - 80, 2, C(TH.line), .5f);
-    T("D-pad: select, change     LB / RB: faster     X: default     B: save and close", P_W / 2.f, 663, 20, C(TH.dim), 0);
+    T(g_cfgPage == 2 ? "D-pad: select     A: Yes / No, or do it     LB / RB: choose the item     B: back" : g_cfgPage ? "D-pad: select, change     X: default     B: back" : "D-pad: select, change     LB / RB: faster     X: default     B: save and close", P_W / 2.f, 663, 20, C(TH.dim), 0);
     static int n; if (n++ < 3) { LARGE_INTEGER f; QueryPerformanceFrequency(&f); Log("menu Controller dessine en %.1f ms", (Tick().QuadPart - t0.QuadPart) * 1000.0 / f.QuadPart); }
 }
 static void MenuDraw(IDirect3DDevice9 *d, bool hint) {
@@ -124,7 +147,7 @@ static void MenuDraw(IDirect3DDevice9 *d, bool hint) {
     if (g_cfgOpen && g_p.tex) {
         const float x = (float)(((int)ds.Width - W) / 2), y = (float)(((int)ds.Height - H) / 2), h = g_p.dotS / 2.f; o.Quad(g_p.tex, x, y, (float)W, (float)H);
         const float l = Clamp01(g_liveL), r = Clamp01(g_liveR);
-        if (g_p.dot) { o.Quad(g_p.dot, x + (G_X + G_S * r) * s - h, y + (G_Y + G_S * (1 - Resp(r))) * s - h, h * 2, h * 2); o.Quad(g_p.dot, x + (B_X + B_W * l) * s - h, y + (B_Y + B_H / 2) * s - h, h * 2, h * 2); }
+        if (g_p.dot && !g_cfgPage) { o.Quad(g_p.dot, x + (G_X + G_S * r) * s - h, y + (G_Y + G_S * (1 - Resp(r))) * s - h, h * 2, h * 2); o.Quad(g_p.dot, x + (B_X + B_W * l) * s - h, y + (B_Y + B_H / 2) * s - h, h * 2, h * 2); }
         FxPanel(d, (float)ds.Width, (float)ds.Height, x, y, (float)W, (float)H, floorf(26 * s));
     } else if (hint && g_p.hint) o.Quad(g_p.hint, ds.Width - g_p.hw - 20 * s, ds.Height - g_p.hh - 20 * s, (float)g_p.hw, (float)g_p.hh);
 }

@@ -209,8 +209,6 @@ Built from Linux with MinGW-w64, with SDL3 linked in: a single DLL to install.
 
 ## 11. Driving and scope zoom (v0.0.10)
 
-*v0.0.10 is being tested: the DLL in Install is still v0.0.9.*
-
 - Driving is now fully checked in game: accelerate, brake, reverse, horn on RB.
 - "Break", in the game's key list, is the car brake, misspelled.
 - Hiei- suggested RT to accelerate and LT to brake. The game does not listen to the fire button in a car, so nothing is

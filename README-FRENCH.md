@@ -3,7 +3,7 @@ Prise en charge de la manette pour Death to Spies: Moment of Truth (PC).
 
 [English version](README.md) · [Historique](CHANGELOG-FRENCH.md)
 
-**État : 0.0.9, version de travail.** Les menus et les missions se jouent à la manette, sans souris ni clavier, avec une
+**État : 0.0.10, version de travail.** Les menus et les missions se jouent à la manette, sans souris ni clavier, avec une
 roue pour les armes et les objets, un menu de réglages et un clavier virtuel.
 
 ![Roue d'armes et d'objets](docs/screenshots/wheel-inventory.jpg)
@@ -60,6 +60,26 @@ plus récent, donc il suit vos changements.
 La roue affiche le nom et les balles de vos armes (chargeur / réserve) et la quantité des objets. Ce que vous ne portez
 pas est grisé.
 
+**Lunette de sniper**
+
+| Manette | Action |
+|---|---|
+| LT | Appuyer pour regarder dans la lunette, réappuyer pour en sortir |
+| Croix haut / bas | Zoom x3 / x4,5 / x9, si activé dans Gameplay assists |
+| RB, maintenu | Retenir sa respiration : la lunette est stable 3 secondes, le temps que la jauge se vide |
+| RT | Tirer |
+
+**En voiture**
+
+| Manette | Action |
+|---|---|
+| RT | Accélérer (le premier appui démarre le moteur) |
+| LT | Freiner, puis reculer une fois à l'arrêt |
+| Stick gauche | Tourner |
+| Y | Couper le moteur, puis sortir |
+| RB | Klaxon |
+| Clic stick droit | Taille de la carte |
+
 **Dans les menus**
 
 | Manette | Action |
@@ -77,7 +97,7 @@ Les sauvegardes prennent le nom de la mission : A suffit. Clavier virtuel : A ta
 B fermer.
 
 Raccourcis avec LB maintenu, sans passer par la roue : A trousse de soins, B jumelles, X grenades, Y mines / dynamite,
-croix haut lancer, bas jeter l'arme, gauche poser la dynamite, droite inventaire, RB frein en voiture (« Break » dans le jeu).
+croix haut lancer, bas jeter l'arme, gauche poser la dynamite, droite inventaire.
 Après lancer ou grenades, la croix haut / bas choisit l'objet, RT le lance, LT annule.
 
 ## Conseils
@@ -99,6 +119,22 @@ Zones mortes, seuil marche / course, courbe du stick droit, sensibilité de la c
 vitesse du curseur dans les menus et durée d'un appui long. La sensibilité de la souris du jeu
 s'applique aussi au stick droit. Les changements s'appliquent tout de suite et sont
 enregistrés dans `dtspad.ini`.
+
+**Gameplay assists**, plus bas, regroupe les changements apportés au jeu lui-même. Les deux sont désactivés par
+défaut :
+
+- *Sniper zoom levels* : x3, x4,5 et x9 au lieu de x9 seulement. La lunette s'ouvre sur x3.
+- *Hold LT to use the scope* : tenir LT pour rester dans la lunette, le relâcher pour en sortir.
+
+**Cheats** (triches), sur la dernière ligne, pour tester ou s'amuser. Tout est désactivé à chaque lancement du jeu :
+
+![Page Cheats](docs/screenshots/cheats-page.jpg)
+
+- Oui / non : invincible, invisible, silencieux, IA désactivée, toujours en uniforme, déguisement parfait, munitions infinies,
+  souffle infini, lunette stable, pas de limite de poids, tous les véhicules utilisables, pas de champ de mines (Lightning), interface cachée.
+- Actions, faites au retour dans le jeu : soigner, recevoir un objet (LB / RB pour choisir), aller au véhicule suivant, retenir un
+  endroit et y revenir, débloquer toutes les missions, réussir la mission. Les deux dernières demandent un second appui ; les
+  missions débloquées peuvent le rester dans le profil.
 
 `dtspad.log` est réécrit à chaque lancement. Il ne contient que des informations techniques, pas ce que vous tapez.
 

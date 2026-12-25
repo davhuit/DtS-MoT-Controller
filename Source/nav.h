@@ -244,7 +244,7 @@ static void Nav() {
     static LONG frame; if (g_nFrame == frame) return;
     frame = g_nFrame; const int cmd = InterlockedExchange(&g_navCmd, 0);
     static DWORD sig, done; static int stable; static struct { DWORD sig; int x, y; } mem[8]; static int nm;
-    InvRead(); g_credits = false;
+    InvRead(); CarRead(); ZoomFrame(); ChFrame(InMenu(GetTickCount())); g_credits = false;
     if (!InMenu(GetTickCount())) {          // niveau "gamemenu" sans curseur : generique (ou chargement)
         char n[48]; const DWORD g = Rd(0x851cdc); if (g && NavReady()) { RdStr(g + 0x170, n, sizeof n); const char *b = n; for (const char *q = n; *q; q++) if (*q == '\\' || *q == '/' || *q == ':') b = q + 1; g_credits = !_stricmp(b, "gamemenu"); }
     }

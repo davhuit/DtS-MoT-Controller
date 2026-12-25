@@ -217,8 +217,6 @@ Compilée depuis Linux avec MinGW-w64, SDL3 intégré : une seule DLL à install
 
 ## 11. La conduite et le zoom de la lunette (v0.0.10)
 
-*La v0.0.10 est en cours de test : la DLL du dossier Install est encore la v0.0.9.*
-
 - La conduite est maintenant entièrement vérifiée en jeu : accélérer, freiner, reculer, klaxon sur RB.
 - « Break », dans la liste des touches du jeu, est le frein de la voiture, mal orthographié.
 - Hiei- a proposé RT pour accélérer et LT pour freiner. Le jeu n'écoute pas le tir en voiture, donc on n'y perd rien. LT
