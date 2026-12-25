@@ -289,6 +289,8 @@ Built from Linux with MinGW-w64, with SDL3 linked in: a single DLL to install.
 - The main menu now shows the name and version of the mod at the bottom right, asked by Hiei- to know at a glance which one is
   installed.
 
+  ![Version at the bottom right of the main menu](docs/screenshots/version-main-menu.jpg)
+
 ## 14. GOG version and a small fix (v0.0.12)
 
 - **GOG version**: first test, with the same DLL as on Steam. The log shows that all the game code it needs is recognized, and

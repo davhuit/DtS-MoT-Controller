@@ -306,6 +306,8 @@ Compilée depuis Linux avec MinGW-w64, SDL3 intégré : une seule DLL à install
 - Le menu principal affiche maintenant le nom et la version du mod en bas à droite, à la demande de Hiei-, pour savoir d'un
   coup d'œil laquelle est installée.
 
+  ![Version en bas à droite du menu principal](docs/screenshots/version-main-menu.jpg)
+
 ## 14. Version GOG et une petite correction (v0.0.12)
 
 - **Version GOG** : premier essai, avec la même DLL que sur Steam. Le journal montre que tout le code du jeu dont elle a besoin
