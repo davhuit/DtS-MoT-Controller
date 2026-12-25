@@ -289,12 +289,13 @@ Built from Linux with MinGW-w64, with SDL3 linked in: a single DLL to install.
 - The main menu now shows the name and version of the mod at the bottom right, asked by Hiei- to know at a glance which one is
   installed.
 
-## 14. Small fixes (v0.0.12)
-
-*v0.0.12 is being tested: the DLL in Install is still v0.0.11.*
+## 14. GOG version and a small fix (v0.0.12)
 
 - **GOG version**: first test, with the same DLL as on Steam. The log shows that all the game code it needs is recognized, and
-  Hiei- found everything working in the menus and in a mission. Driving, the cheats and F12 are still to be tried there.
+  Hiei- found everything working: menus, a mission, driving, cheats and F12. One DLL is enough for both versions.
+
+  ![First screenshot on the GOG version](docs/screenshots/gog-version.jpg)
+
 - After the wheel starts a treatment, the mod lets go of the key by itself after a while, in case something goes wrong. That limit
   was 15 seconds, one more than a full treatment: too close. It is now 30.
 

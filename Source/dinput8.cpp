@@ -65,7 +65,7 @@ static HANDLE g_events[8];
 static int g_nEvents;
 
 // Actions du jeu, dans l'ordre de settings.scg (voir plus bas), puis les notres.
-#define VERSION "0.0.11c"      // a changer a chaque version : journal et menu principal
+#define VERSION "0.0.12a"      // a changer a chaque version : journal et menu principal
 enum Act { FORWARD, BACKWARD, LEFT, RIGHT, CROUCH, SNEAK, CRAWL, INVENTORY, BRIEFING, SNIPER, MINIMAP, MAP,
            LEAN_L, LEAN_R, WHISTLE, THROW, PLANT, BINOCULARS, CAMERA, UNK19, BREAK, HANDGUN, SMG, KNIFE, GARROTTE,
            GRENADES, MINES, RELOAD, HIDE, DROP, FIRE, AIM, RUNWALK, JUMP, ACTION, MEDKIT, QSAVE, QLOAD, N_BIND,
@@ -520,7 +520,7 @@ static void Translate(Raw r) {
                 bool combo = false; for (int i = 0; i < SDL_GAMEPAD_BUTTON_COUNT; i++) if (r.b[i] && !g_btn[i].down) combo = true;
                 if (!lb || combo) {
                     int k = g_wheelSel; g_wheelOpen = wheelOn = false;
-                    if (!lb && !menu && k >= 0) { int a = g_sec[k].act; if (a != MEDKIT) g_pulse[a] = now + 80; else if (g_hp == 255) Say("Health is already full"); else { healAt = now | 1; fullAt = 0; } wheelPick = a == THROW || a == GRENADES; }
+                    if (!lb && !menu && k >= 0) { int a = g_sec[k].act; if (a != MEDKIT) g_pulse[a] = now + 80; else if (g_hp == 255) Say("Health is already full"); else if (g_hp) { healAt = now | 1; fullAt = 0; } wheelPick = a == THROW || a == GRENADES; }
                 }
             }
         }
@@ -575,7 +575,7 @@ static void Translate(Raw r) {
         if (healAt) {       // le jeu veut la touche tenue jusqu'au bout du soin : on la garde. N'importe quel bouton annule.
             bool any = lt0 || rt0 || menu; for (bool b : r.b) any |= b;
             if (g_hp != 255) fullAt = 0; else if (!fullAt) fullAt = now | 1;
-            if (any || (LONG)(now - healAt) > 15000 || (fullAt && (LONG)(now - fullAt) > 300)) { Log("soin : %s apres %lu ms", any ? "annule" : fullAt ? "fini" : "abandonne", now - healAt); healAt = 0; }
+            if (any || (LONG)(now - healAt) > 30000 || (fullAt && (LONG)(now - fullAt) > 300)) { Log("soin : %s apres %lu ms", any ? "annule" : fullAt ? "fini" : "abandonne", now - healAt); healAt = 0; }
             else on[MEDKIT] = true; }
         static bool med; if (on[MEDKIT] != med) { med = on[MEDKIT]; Log(med ? "touche de soin, vie %d / 255" : "touche de soin lachee, vie %d / 255", g_hp); }
         for (int a = 0; a < N_ACT; a++) if (g_pulse[a]) { if ((LONG)(g_pulse[a] - now) > 0) on[a] = true; else g_pulse[a] = 0; }

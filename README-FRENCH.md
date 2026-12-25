@@ -3,13 +3,12 @@ Prise en charge de la manette pour Death to Spies: Moment of Truth (PC).
 
 [English version](README.md) · [Historique](CHANGELOG-FRENCH.md)
 
-**État : 0.0.11, version de travail.** Les menus et les missions se jouent à la manette, sans souris ni clavier, avec une
+**État : 0.0.12, version de travail.** Les menus et les missions se jouent à la manette, sans souris ni clavier, avec une
 roue pour les armes et les objets, un menu de réglages et un clavier virtuel.
 
 ![Roue d'armes et d'objets](docs/screenshots/wheel-inventory.jpg)
 
-**Testé sur :** la version Steam, sans mod, avec une manette Xbox One. La version GOG marche aussi, mais a été
-moins testée. MoTmod et son Addon n'ont pas encore été testés.
+**Testé sur :** les versions Steam et GOG, sans mod, avec une manette Xbox One. MoTmod et son Addon n'ont pas encore été testés.
 
 ## Crédits
 

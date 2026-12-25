@@ -3,13 +3,12 @@ Gamepad support for Death to Spies: Moment of Truth (PC).
 
 [Version française](README-FRENCH.md) · [Changelog](CHANGELOG.md)
 
-**Status: 0.0.11, early version.** Menus and missions can be played with the controller, without mouse or keyboard, with
+**Status: 0.0.12, early version.** Menus and missions can be played with the controller, without mouse or keyboard, with
 a wheel for weapons and items, a settings menu and an on-screen keyboard.
 
 ![Weapon and item wheel](docs/screenshots/wheel-inventory.jpg)
 
-**Tested on:** the Steam version, without mods, with an Xbox One controller. The GOG version works too, but has been
-tested less. MoTmod and its Addon have not been tested yet.
+**Tested on:** the Steam and GOG versions, without mods, with an Xbox One controller. MoTmod and its Addon have not been tested yet.
 
 ## Credits
 

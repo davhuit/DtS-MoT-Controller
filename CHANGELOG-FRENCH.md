@@ -306,12 +306,13 @@ Compilée depuis Linux avec MinGW-w64, SDL3 intégré : une seule DLL à install
 - Le menu principal affiche maintenant le nom et la version du mod en bas à droite, à la demande de Hiei-, pour savoir d'un
   coup d'œil laquelle est installée.
 
-## 14. Petites corrections (v0.0.12)
-
-*La v0.0.12 est en cours de test : la DLL du dossier Install est encore la v0.0.11.*
+## 14. Version GOG et une petite correction (v0.0.12)
 
 - **Version GOG** : premier essai, avec la même DLL que sur Steam. Le journal montre que tout le code du jeu dont elle a besoin
-  est reconnu, et Hiei- a trouvé que tout marchait, dans les menus et en mission. La conduite, les triches et F12 restent à y essayer.
+  est reconnu, et Hiei- a trouvé que tout marchait : menus, mission, conduite, triches et F12. Une seule DLL suffit pour les deux versions.
+
+  ![Première capture sur la version GOG](docs/screenshots/gog-version.jpg)
+
 - Quand la roue lance un soin, le mod finit par lâcher la touche tout seul, au cas où quelque chose se passerait mal. Cette limite
   était de 15 secondes, une de plus qu'un soin complet : trop juste. Elle passe à 30.
 
