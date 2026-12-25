@@ -285,11 +285,11 @@ Built from Linux with MinGW-w64, with SDL3 linked in: a single DLL to install.
 - After choosing First Aid Kit in the wheel, the mod now holds the key until health is full. Any button cancels. If health is
   already full, a message says so. LB + A still works, but must be held to the end. To be checked in game.
 - **Refill health** cheat: health went back up, but the bar on screen did not follow. The game redraws it with a separate call,
-  now made. To be checked in game.
+  now made. In game: it works.
 - The main menu now shows the name and version of the mod at the bottom right, asked by Hiei- to know at a glance which one is
   installed.
 
 ## Known gaps
 
-- Cheats checked in game: god mode (health does not drop), invisible (enemies still hear you), silent (they no longer do), AI disabled (they stand still like posts), infinite ammo (six shots from a five-round sniper rifle), infinite breath, steady scope, HUD hidden, no minefield, go to the next vehicle. The effect of the others is still to be checked.
+- Cheats checked in game: god mode (health does not drop), invisible (enemies still hear you), silent (they no longer do), AI disabled (they stand still like posts), infinite ammo (six shots from a five-round sniper rifle), infinite breath, steady scope, HUD hidden, refill health, no minefield, go to the next vehicle. The effect of the others is still to be checked.
 - Not tested: MoTmod, its Addon, the GOG version, other controllers.

@@ -302,11 +302,11 @@ Compilée depuis Linux avec MinGW-w64, SDL3 intégré : une seule DLL à install
   quel bouton annule. Si la vie est déjà pleine, un message le dit. LB + A marche toujours, mais doit être tenu jusqu'au
   bout. À vérifier en jeu.
 - Triche **Refill health** : la vie remontait, mais la barre à l'écran ne suivait pas. Le jeu la redessine avec un appel séparé,
-  que le mod fait maintenant. À vérifier en jeu.
+  que le mod fait maintenant. En jeu : ça marche.
 - Le menu principal affiche maintenant le nom et la version du mod en bas à droite, à la demande de Hiei-, pour savoir d'un
   coup d'œil laquelle est installée.
 
 ## Manques connus
 
-- Triches vérifiées en jeu : invincible (la vie ne baisse pas), invisible (l'ennemi entend toujours), silencieux (il n'entend plus), IA désactivée (il devient un plot et ne bouge plus), munitions infinies (six tirs avec un fusil de sniper à cinq balles), souffle infini, lunette stable, interface cachée, pas de champ de mines, aller au véhicule suivant. L'effet des autres reste à vérifier.
+- Triches vérifiées en jeu : invincible (la vie ne baisse pas), invisible (l'ennemi entend toujours), silencieux (il n'entend plus), IA désactivée (il devient un plot et ne bouge plus), munitions infinies (six tirs avec un fusil de sniper à cinq balles), souffle infini, lunette stable, interface cachée, soigner, pas de champ de mines, aller au véhicule suivant. L'effet des autres reste à vérifier.
 - Pas testés : MoTmod, son Addon, la version GOG, les autres manettes.
