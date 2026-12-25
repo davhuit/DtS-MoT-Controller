@@ -315,5 +315,5 @@ Compilée depuis Linux avec MinGW-w64, SDL3 intégré : une seule DLL à install
 
 ## Manques connus
 
-- Triches vérifiées en jeu : invincible (la vie ne baisse pas), invisible (l'ennemi entend toujours), silencieux (il n'entend plus), IA désactivée (il devient un plot et ne bouge plus), munitions infinies (six tirs avec un fusil de sniper à cinq balles), souffle infini, lunette stable, interface cachée, soigner, recevoir des objets, pas de champ de mines, aller au véhicule suivant. L'effet des autres reste à vérifier.
+- Triches vérifiées en jeu : invincible (la vie ne baisse pas), invisible (l'ennemi entend toujours), silencieux (il n'entend plus), IA désactivée (il devient un plot et ne bouge plus), munitions infinies (six tirs avec un fusil de sniper à cinq balles), souffle infini, lunette stable, interface cachée, soigner, recevoir des objets, débloquer toutes les missions, réussir la mission, pas de champ de mines, aller au véhicule suivant. L'effet des autres reste à vérifier.
 - Pas testés : MoTmod, son Addon, la version GOG, les autres manettes.
