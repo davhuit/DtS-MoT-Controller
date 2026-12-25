@@ -24,7 +24,7 @@ int main() {
     IDirect3DDevice9 *dev = 0; IDirect3DTexture9 *cur = 0;
     if (FILE *f = fopen("cursor.dds", "rb")) {
         static BYTE b[8192]; UINT n = fread(b, 1, sizeof b, f); fclose(f);
-        D3DPRESENT_PARAMETERS pp = {}; pp.Windowed = TRUE; pp.SwapEffect = D3DSWAPEFFECT_DISCARD; pp.BackBufferWidth = pp.BackBufferHeight = 64; pp.BackBufferFormat = D3DFMT_X8R8G8B8;
+        D3DPRESENT_PARAMETERS pp = {}; pp.Windowed = TRUE; pp.SwapEffect = D3DSWAPEFFECT_DISCARD; pp.BackBufferWidth = 1280; pp.BackBufferHeight = 720; pp.BackBufferFormat = D3DFMT_X8R8G8B8; pp.MultiSampleType = D3DMULTISAMPLE_4_SAMPLES;
         IDirect3D9 *d3 = Direct3DCreate9(D3D_SDK_VERSION);
         HRESULT a = d3 ? d3->CreateDevice(0, D3DDEVTYPE_HAL, w, D3DCREATE_SOFTWARE_VERTEXPROCESSING, &pp, &dev) : E_FAIL;
         if (dev) vtSaved = (*(void ***)dev)[65];
@@ -41,6 +41,7 @@ int main() {
           static void *orig65; void **vt = dev ? *(void ***)dev : 0; static bool wiped;
           if (dev && !orig65) orig65 = vtSaved;
           if (dev && e > 1500 && e < 5000 && !wiped) { wiped = true; DWORD o; VirtualProtect(&vt[65], 4, PAGE_EXECUTE_READWRITE, &o); vt[65] = orig65; puts("table remise a zero"); }
+          if (dev && !want) { dev->Clear(0, 0, D3DCLEAR_TARGET, 0xff7a8a70, 1, 0); dev->Present(0, 0, 0, 0); }
           if (want) { dev->BeginScene(); dev->SetTexture(0, cur); struct V { float x, y, z, w; } v[4] = { { 100, 50, 0, 1 }, { 132, 50, 0, 1 }, { 100, 82, 0, 1 }, { 132, 82, 0, 1 } };
               dev->SetFVF(D3DFVF_XYZRHW); dev->DrawPrimitiveUP(D3DPT_TRIANGLESTRIP, 2, v, sizeof v[0]); dev->SetTexture(0, 0); dev->EndScene(); dev->Present(0, 0, 0, 0); } }
         if (i & 1) {

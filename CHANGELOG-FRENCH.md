@@ -97,10 +97,30 @@ Compilée depuis Linux avec MinGW-w64, SDL3 intégré : une seule DLL à install
 - Un clic qui ferme un menu ne déclenche pas de tir au retour en jeu.
 - En jeu : menus à la croix avec A et B, déplacements, Start et retour, inventaire et jumelles, tout marche.
 
+## 6. La roue (v0.0.4)
+
+- LB maintenu ouvre la roue, le stick droit choisit, relâcher LB sélectionne. Dix cases ; la caméra ne bouge pas
+  pendant le choix, le personnage peut continuer à marcher. Les raccourcis avec LB marchent toujours et ferment la roue.
+- La DLL la dessine par-dessus le jeu juste avant l'affichage de chaque image, puis remet tous les réglages DirectX
+  qu'elle a changés. En jeu : « SMG » choisi, la Sten sort, et l'image est intacte une fois la roue fermée.
+
+  ![Roue avec la mitraillette choisie](docs/screenshots/wheel.jpg)
+
+- Le lancer marche depuis la roue : « Throw object », choix à la croix, puis RT.
+- **Captures d'écran** : le F12 de Steam ne fait rien dans ce jeu, un problème connu signalé par d'autres joueurs. Comme
+  la DLL dessine déjà dans le jeu, elle enregistre maintenant les captures elle-même (F12, dossier `Screenshots`).
+- **Ciel rose et ombres en aplats** : vus sur les premières captures, et d'abord soupçonnés de venir de la roue. C'est
+  l'option Depth of Field du jeu ; Hiei- a trouvé la solution sur les forums : la désactiver.
+
+  | Depth of Field activé | Depth of Field désactivé |
+  |---|---|
+  | ![Activé](docs/screenshots/depth-of-field-on.jpg) | ![Désactivé](docs/screenshots/depth-of-field-off.jpg) |
+
 ## Manques connus
 
 - Les valeurs des options ne sont pas accessibles avec les flèches, au clavier non plus : utiliser le stick droit et A.
 - Les boutons de mini-carte et de carte semblent faire la même chose ; à revérifier dans une mission suivante.
 - « Break » (LB + RB) et les fusils à lunette ne sont pas encore vérifiés.
-- Pas encore de roue d'armes ni de menu de réglages.
+- La roue montre toujours ses dix cases, même pour ce que le joueur ne porte pas.
+- Pas encore de menu de réglages.
 - Pas testés : MoTmod, son Addon, la version GOG, les autres manettes.

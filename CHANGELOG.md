@@ -92,10 +92,30 @@ Built from Linux with MinGW-w64, with SDL3 linked in: a single DLL to install.
 - A click that closes a menu does not fire a shot when the game resumes.
 - In game: menus with the D-pad, A and B, movement, Start and back, inventory and binoculars all work.
 
+## 6. Weapon wheel (v0.0.4)
+
+- Hold LB to open the wheel, pick with the right stick, release LB to select. Ten items; the camera stays still
+  while choosing, the character can still walk. The LB shortcuts still work and close the wheel.
+- The DLL draws it over the game just before each frame is shown, then puts back all the DirectX settings it changed.
+  In game: "SMG" picked, the Sten comes out, and the picture is unchanged once the wheel is closed.
+
+  ![Wheel with the SMG selected](docs/screenshots/wheel.jpg)
+
+- Throwing works from the wheel: pick "Throw object", choose with the D-pad, throw with RT.
+- **Screenshots**: Steam's F12 does nothing in this game, a known problem reported by other players. Since the DLL
+  already draws in the game, it now saves the screenshots itself (F12, `Screenshots` folder).
+- **Pink sky and flat shadows**: seen on the first screenshots, and first suspected to come from the wheel. It is the
+  game's Depth of Field option; Hiei- found the fix on the forums: turn it off.
+
+  | Depth of Field on | Depth of Field off |
+  |---|---|
+  | ![On](docs/screenshots/depth-of-field-on.jpg) | ![Off](docs/screenshots/depth-of-field-off.jpg) |
+
 ## Known gaps
 
 - Option values cannot be reached with the arrows, on the keyboard either: use the right stick and A.
 - Mini-map and map buttons look the same so far; to be checked in a later mission.
 - "Break" (LB + RB) and sniper rifles have not been checked.
-- No weapon wheel or settings menu yet.
+- The wheel always shows its ten items, even those the player does not carry.
+- No settings menu yet.
 - Not tested: MoTmod, its Addon, the GOG version, other controllers.

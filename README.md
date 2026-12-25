@@ -3,8 +3,10 @@ Gamepad support for Death to Spies: Moment of Truth (PC).
 
 [Version française](README-FRENCH.md) · [Changelog](CHANGELOG.md)
 
-**Status: 0.0.3, early version.** Menus and missions can be played with the controller. A weapon wheel and a
-settings menu are planned.
+**Status: 0.0.4, early version.** Menus and missions can be played with the controller, with a wheel for weapons
+and items. A settings menu is planned.
+
+![Weapon and item wheel](docs/screenshots/wheel.jpg)
 
 **Tested on:** the Steam version, without mods, with an Xbox One controller.
 MoTmod, its Addon and the GOG version have not been tested yet.
@@ -46,7 +48,7 @@ most recent profile, so it follows your changes.
 | X | Hide weapon | Reload |
 | Y (hold) | | Action menu: D-pad up / down, then release |
 | L-stick / R-stick click | Crouch / whistle | |
-| LB | Inventory | See below |
+| LB | Inventory | Wheel: pick with the right stick, release LB to select |
 | RB | Mini / full map | |
 | Back | Map | Briefing |
 | Start | Menu | |
@@ -67,9 +69,16 @@ most recent profile, so it follows your changes.
 | Y | Inventory key, to close it |
 | LB / RB | Mouse wheel, for lists |
 
-Hold LB (temporary, until the weapon wheel): A first aid kit, B binoculars, X grenades, Y mines / dynamite,
+Shortcuts while holding LB, without the wheel: A first aid kit, B binoculars, X grenades, Y mines / dynamite,
 D-pad up throw, down drop weapon, left plant dynamite, right inventory, RB "Break".
 After throw or grenades, D-pad up / down picks the item, RT throws, LT cancels.
+
+## Tips
+
+- **Odd colors, flat shadows, pink sky?** This is a bug of the game, not of the mod: turn off
+  Options > Rendering Options > Depth of Field ([before and after](CHANGELOG.md#6-weapon-wheel-v004)).
+- **Screenshots**: Steam's F12 does not work in this game, so the mod takes them itself. F12 saves a PNG in the
+  `Screenshots` folder, next to `Truth.exe`.
 
 ## Settings
 

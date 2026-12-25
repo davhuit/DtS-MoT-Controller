@@ -3,8 +3,10 @@ Prise en charge de la manette pour Death to Spies: Moment of Truth (PC).
 
 [English version](README.md) · [Historique](CHANGELOG-FRENCH.md)
 
-**État : 0.0.3, version de travail.** Les menus et les missions se jouent à la manette. Une roue d'armes et un
-menu de réglages sont prévus.
+**État : 0.0.4, version de travail.** Les menus et les missions se jouent à la manette, avec une roue pour les
+armes et les objets. Un menu de réglages est prévu.
+
+![Roue d'armes et d'objets](docs/screenshots/wheel.jpg)
 
 **Testé sur :** la version Steam, sans mod, avec une manette Xbox One.
 MoTmod, son Addon et la version GOG n'ont pas encore été testés.
@@ -46,7 +48,7 @@ plus récent, donc il suit vos changements.
 | X | Ranger l'arme | Recharger |
 | Y (maintenu) | | Menu Actions : croix haut / bas, puis relâcher |
 | Clic stick gauche / droit | S'accroupir / siffler | |
-| LB | Inventaire | Voir plus bas |
+| LB | Inventaire | Roue : choisir au stick droit, relâcher LB pour sélectionner |
 | RB | Carte mini / plein écran | |
 | Back | Carte | Briefing |
 | Start | Menu | |
@@ -67,9 +69,16 @@ plus récent, donc il suit vos changements.
 | Y | Touche inventaire, pour le refermer |
 | LB / RB | Molette, pour les listes |
 
-LB maintenu (provisoire, en attendant la roue) : A trousse de soins, B jumelles, X grenades, Y mines / dynamite,
+Raccourcis avec LB maintenu, sans passer par la roue : A trousse de soins, B jumelles, X grenades, Y mines / dynamite,
 croix haut lancer, bas jeter l'arme, gauche poser la dynamite, droite inventaire, RB « Break ».
 Après lancer ou grenades, la croix haut / bas choisit l'objet, RT le lance, LT annule.
+
+## Conseils
+
+- **Couleurs bizarres, ombres en aplats, ciel rose ?** C'est un bug du jeu, pas du mod : désactiver
+  Options > Rendering Options > Depth of Field ([avant / après](CHANGELOG-FRENCH.md#6-la-roue-v004)).
+- **Captures d'écran** : le F12 de Steam ne marche pas dans ce jeu, donc le mod les fait lui-même. F12 enregistre un
+  PNG dans le dossier `Screenshots`, à côté de `Truth.exe`.
 
 ## Réglages
 
