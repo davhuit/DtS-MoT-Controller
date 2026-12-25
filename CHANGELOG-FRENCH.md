@@ -310,10 +310,12 @@ Compilée depuis Linux avec MinGW-w64, SDL3 intégré : une seule DLL à install
 
 *La v0.0.12 est en cours de test : la DLL du dossier Install est encore la v0.0.11.*
 
+- **Version GOG** : premier essai, avec la même DLL que sur Steam. Le journal montre que tout le code du jeu dont elle a besoin
+  est reconnu, et Hiei- a trouvé que tout marchait, dans les menus et en mission. La conduite, les triches et F12 restent à y essayer.
 - Quand la roue lance un soin, le mod finit par lâcher la touche tout seul, au cas où quelque chose se passerait mal. Cette limite
   était de 15 secondes, une de plus qu'un soin complet : trop juste. Elle passe à 30.
 
 ## Manques connus
 
 - Triches vérifiées en jeu : invincible (la vie ne baisse pas), invisible (l'ennemi entend toujours), silencieux (il n'entend plus), IA désactivée (il devient un plot et ne bouge plus), munitions infinies (six tirs avec un fusil de sniper à cinq balles), souffle infini, lunette stable, interface cachée, soigner, recevoir des objets, débloquer toutes les missions, réussir la mission, pas de champ de mines, aller au véhicule suivant. L'effet des autres reste à vérifier.
-- Pas testés : MoTmod, son Addon, la version GOG, les autres manettes.
+- Pas testés : MoTmod, son Addon, les autres manettes.

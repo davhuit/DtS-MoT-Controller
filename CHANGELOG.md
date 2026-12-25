@@ -293,10 +293,12 @@ Built from Linux with MinGW-w64, with SDL3 linked in: a single DLL to install.
 
 *v0.0.12 is being tested: the DLL in Install is still v0.0.11.*
 
+- **GOG version**: first test, with the same DLL as on Steam. The log shows that all the game code it needs is recognized, and
+  Hiei- found everything working in the menus and in a mission. Driving, the cheats and F12 are still to be tried there.
 - After the wheel starts a treatment, the mod lets go of the key by itself after a while, in case something goes wrong. That limit
   was 15 seconds, one more than a full treatment: too close. It is now 30.
 
 ## Known gaps
 
 - Cheats checked in game: god mode (health does not drop), invisible (enemies still hear you), silent (they no longer do), AI disabled (they stand still like posts), infinite ammo (six shots from a five-round sniper rifle), infinite breath, steady scope, HUD hidden, refill health, give items, unlock all missions, complete the mission, no minefield, go to the next vehicle. The effect of the others is still to be checked.
-- Not tested: MoTmod, its Addon, the GOG version, other controllers.
+- Not tested: MoTmod, its Addon, other controllers.

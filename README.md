@@ -8,8 +8,8 @@ a wheel for weapons and items, a settings menu and an on-screen keyboard.
 
 ![Weapon and item wheel](docs/screenshots/wheel-inventory.jpg)
 
-**Tested on:** the Steam version, without mods, with an Xbox One controller.
-MoTmod, its Addon and the GOG version have not been tested yet.
+**Tested on:** the Steam version, without mods, with an Xbox One controller. The GOG version works too, but has been
+tested less. MoTmod and its Addon have not been tested yet.
 
 ## Credits
 

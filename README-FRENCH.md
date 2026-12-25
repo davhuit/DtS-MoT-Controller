@@ -8,8 +8,8 @@ roue pour les armes et les objets, un menu de réglages et un clavier virtuel.
 
 ![Roue d'armes et d'objets](docs/screenshots/wheel-inventory.jpg)
 
-**Testé sur :** la version Steam, sans mod, avec une manette Xbox One.
-MoTmod, son Addon et la version GOG n'ont pas encore été testés.
+**Testé sur :** la version Steam, sans mod, avec une manette Xbox One. La version GOG marche aussi, mais a été
+moins testée. MoTmod et son Addon n'ont pas encore été testés.
 
 ## Crédits
 
