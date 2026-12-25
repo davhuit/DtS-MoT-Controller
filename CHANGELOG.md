@@ -125,9 +125,31 @@ Built from Linux with MinGW-w64, with SDL3 linked in: a single DLL to install.
 - Fixed: F12 closed the menu. Saving the picture froze the game for 0.7 s, during which the cursor was no longer drawn,
   so the menu looked closed.
 
+## 8. A real CONTROLLER entry and menus without the mouse (v0.0.6 and v0.0.7)
+
+- **GOG version**: the Steam `Truth.exe` is encrypted on disk, the GOG one is not. Same build (24 January 2009) and same
+  addresses, so the game's code can now be read. The DLL checks the code in memory before using any address, and
+  leaves everything alone if it differs. No file on disk is changed.
+- **CONTROLLER** is now a line of the game's own Controls menu, in the main menu and in the pause menu. Clicking the right
+  stick no longer opens it.
+
+  ![CONTROLLER in the Controls menu](docs/screenshots/controls-menu.jpg)
+
+- **First try**: the line was there, but the Controller menu closed as soon as it opened. Drawing it froze the game long
+  enough for the menu to look closed. Menus are now detected by counting frames instead of time, and drawing is faster.
+- **Menus without the mouse**: missions, saved games, options, briefing, equipment and inventory only react to the mouse.
+  The DLL now reads the buttons, lists and sliders of the open window and puts the cursor on the next one. Lists scroll
+  by themselves, and each window remembers the last choice.
+
+  ![Choosing a mission with the D-pad](docs/screenshots/mission-select.jpg)
+
+- In game: menus, options and inventory all work with the D-pad.
+- Fixed: "sometimes it moves a bit fast". Windows' clock only advances every 16 ms, so one press could be sent twice.
+  One press is now always one step, and holding the D-pad scrolls more slowly.
+- Default camera speed: 350 / 350 instead of 500 / 500.
+
 ## Known gaps
 
-- Option values cannot be reached with the arrows, on the keyboard either: use the right stick and A.
 - Mini-map and map buttons look the same so far; to be checked in a later mission.
 - "Break" (LB + RB) and sniper rifles have not been checked.
 - The wheel always shows its ten items, even those the player does not carry.

@@ -130,9 +130,32 @@ Compilée depuis Linux avec MinGW-w64, SDL3 intégré : une seule DLL à install
 - Corrigé : F12 fermait le menu. L'enregistrement de l'image figeait le jeu 0,7 s, pendant lesquelles le curseur n'était
   plus dessiné, donc le menu semblait fermé.
 
+## 8. Une vraie ligne CONTROLLER et des menus sans souris (v0.0.6 et v0.0.7)
+
+- **Version GOG** : le `Truth.exe` de Steam est chiffré sur le disque, pas celui de GOG. Même compilation (24 janvier
+  2009) et mêmes adresses : le code du jeu est donc lisible maintenant. La DLL vérifie le code en mémoire avant
+  d'utiliser une adresse, et ne touche à rien s'il diffère. Aucun fichier n'est modifié sur le disque.
+- **CONTROLLER** est maintenant une ligne du menu Controls du jeu, au menu principal et en pause. Le clic du stick droit
+  ne l'ouvre plus.
+
+  ![CONTROLLER dans le menu Controls](docs/screenshots/controls-menu.jpg)
+
+- **Premier essai** : la ligne était là, mais le menu Controller se fermait dès l'ouverture. Son dessin figeait le jeu
+  assez longtemps pour que le menu semble fermé. Les menus sont maintenant détectés en comptant les images et non le
+  temps, et le dessin est plus rapide.
+- **Menus sans souris** : missions, sauvegardes, options, briefing, équipement et inventaire ne réagissent qu'à la
+  souris. La DLL lit maintenant les boutons, listes et curseurs de la fenêtre ouverte et place le pointeur sur le
+  suivant. Les listes défilent toutes seules, et chaque fenêtre retient le dernier choix.
+
+  ![Choix d'une mission à la croix](docs/screenshots/mission-select.jpg)
+
+- En jeu : menus, options et inventaire marchent tous à la croix.
+- Corrigé : « des fois ça déplace un peu vite ». L'horloge de Windows n'avance que toutes les 16 ms, donc un appui
+  pouvait être envoyé deux fois. Un appui = toujours un cran, et rester appuyé défile moins vite.
+- Vitesse de caméra par défaut : 350 / 350 au lieu de 500 / 500.
+
 ## Manques connus
 
-- Les valeurs des options ne sont pas accessibles avec les flèches, au clavier non plus : utiliser le stick droit et A.
 - Les boutons de mini-carte et de carte semblent faire la même chose ; à revérifier dans une mission suivante.
 - « Break » (LB + RB) et les fusils à lunette ne sont pas encore vérifiés.
 - La roue montre toujours ses dix cases, même pour ce que le joueur ne porte pas.

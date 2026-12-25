@@ -1,4 +1,4 @@
-// Menu Controller, dessine par la DLL : clic du stick droit quand un menu du jeu est ouvert.
+// Menu Controller, dessine par la DLL  : ligne CONTROLLER du menu Controls (clic du stick droit en secours).
 // Les changements s'appliquent tout de suite et sont ecrits dans dtspad.ini a la fermeture.
 struct Opt { const char *name, *key; float *v, lo, hi, step, def; int kind; const char *h1, *h2; };   // kind : 0 decimal, 1 entier, 2 oui/non, 3 ms
 static Opt g_opt[] = {
@@ -6,8 +6,8 @@ static Opt g_opt[] = {
     { "Run threshold", "RunAt", &g_runAt, .25f, 1.05f, .01f, .75f, 0, "Tilt from which the character runs instead of walking.", "Above 1, he always walks." },
     { "Right stick dead zone", "DeadZoneRight", &g_dead, 0, .6f, .01f, .20f, 0, "Below this tilt, the right stick does nothing.", "Raise it if the camera drifts by itself." },
     { "Right stick curve", "CameraCurve", &g_curve, 1, 4, .1f, 1.6f, 0, "1 = even response. Higher = finer aim near the center,", "same speed at full tilt." },
-    { "Camera sensitivity X", "CameraSpeed", &g_camSpeed, 50, 3000, 10, 500, 1, "Horizontal camera speed.", "" },
-    { "Camera sensitivity Y", "CameraSpeedY", &g_camSpeedY, 50, 3000, 10, 500, 1, "Vertical camera speed.", "" },
+    { "Camera sensitivity X", "CameraSpeed", &g_camSpeed, 50, 3000, 10, 350, 1, "Horizontal camera speed.", "" },
+    { "Camera sensitivity Y", "CameraSpeedY", &g_camSpeedY, 50, 3000, 10, 350, 1, "Vertical camera speed.", "" },
     { "Invert Y axis", "InvertY", &g_invertY, 0, 1, 1, 0, 2, "Push the stick up to look down. Menus are not affected.", "" },
     { "Menu cursor speed", "CursorSpeed", &g_cursorSpeed, 100, 3000, 10, 700, 1, "Speed of the cursor on the right stick, in menus.", "" },
     { "Long press", "HoldTime", &g_holdMs, 150, 1000, 10, 300, 3, "How long to hold B, X or Back for their second action.", "" } };
@@ -32,8 +32,17 @@ static void OptSave() {
 struct Panel { IDirect3DDevice9 *dev = nullptr; IDirect3DTexture9 *tex = nullptr, *dot = nullptr, *hint = nullptr; int W = 0, H = 0, dotS = 0, hw = 0, hh = 0; LONG rev = -1; DWORD *px = nullptr; };
 static Panel g_p;
 static void Box(DWORD *im, int W, int H, float x, float y, float w, float h, float r, float g, float b, float a) {
-    int x1 = (int)(x + w + .5f), y1 = (int)(y + h + .5f);
-    for (int Y = (int)(y + .5f); Y < y1; Y++) for (int X = (int)(x + .5f); X < x1; X++) if (X >= 0 && Y >= 0 && X < W && Y < H) im[Y * W + X] = Mix(im[Y * W + X], r, g, b, a);
+    int x0 = (int)(x + .5f), y0 = (int)(y + .5f), x1 = (int)(x + w + .5f), y1 = (int)(y + h + .5f);
+    if (x0 < 0) x0 = 0;
+    if (y0 < 0) y0 = 0;
+    if (x1 > W) x1 = W;
+    if (y1 > H) y1 = H;
+    if (x0 >= x1) return;
+    const DWORD solid = 0xFF000000 | (DWORD)r << 16 | (DWORD)g << 8 | (DWORD)b;
+    for (int Y = y0; Y < y1; Y++) {
+        DWORD *p = im + Y * W, under = p[x0], over = a >= 1 ? solid : Mix(under, r, g, b, a);   // les fonds sont unis : un calcul par couleur
+        for (int X = x0; X < x1; X++) { if (p[X] != under) { under = p[X]; over = a >= 1 ? solid : Mix(under, r, g, b, a); } p[X] = over; }
+    }
 }
 static IDirect3DTexture9 *Upload(IDirect3DDevice9 *d, IDirect3DTexture9 *t, const DWORD *px, int W, int H) {
     if (!t && FAILED(d->CreateTexture(W, H, 1, 0, D3DFMT_A8R8G8B8, D3DPOOL_MANAGED, &t, nullptr))) return nullptr;
@@ -44,11 +53,13 @@ static float Resp(float x) { if (x <= g_dead) return 0; float n = (x - g_dead) /
 // Positions dans un ecran de 1080 lignes.
 enum { P_W = 1180, P_H = 700, G_X = 740, G_Y = 128, G_S = 300, B_X = 740, B_Y = 500, B_W = 380, B_H = 26 };
 
+static LARGE_INTEGER Tick() { LARGE_INTEGER t; QueryPerformanceCounter(&t); return t; }
 static void PanelBuild(float s) {
     const int W = g_p.W, H = g_p.H; DWORD *im = g_p.px; memset(im, 0, W * H * 4); const int row = g_cfgRow;
     auto B = [&](float x, float y, float w, float h, float r, float g, float b, float a) { Box(im, W, H, x * s, y * s, w * s, h * s, r, g, b, a); };
     auto T = [&](const char *t, float x, float y, int px, float r, float g, float b, int al) { int p = (int)(px * s + .5f); Text(im, W, t, x * s, y * s, p < 10 ? 10 : p, r, g, b, al, H); };
-    B(0, 0, P_W, P_H, 150, 146, 120, .75f); B(2, 2, P_W - 4, P_H - 4, 0, 0, 0, 1);
+    const LARGE_INTEGER t0 = Tick();
+    B(0, 0, P_W, P_H, 150, 146, 120, .75f);
     for (int y = (int)(2 * s); y < H - (int)(2 * s); y++) for (int x = (int)(2 * s); x < W - (int)(2 * s); x++) im[y * W + x] = 0xF41A1E1A;
     T("Controller", 40, 48, 34, 240, 234, 212, -1); B(40, 80, P_W - 80, 2, 150, 146, 120, .8f);
     for (int i = 0; i < N_OPT; i++) {
@@ -72,6 +83,7 @@ static void PanelBuild(float s) {
     T(g_opt[row].h1, 46, 582, 20, 232, 226, 204, -1); T(g_opt[row].h2, 46, 608, 20, 232, 226, 204, -1);
     B(40, 636, P_W - 80, 2, 150, 146, 120, .5f);
     T("D-pad: select, change     LB / RB: faster     X: default     B: save and close", P_W / 2.f, 668, 20, 200, 194, 172, 0);
+    static int n; if (n++ < 3) { LARGE_INTEGER f; QueryPerformanceFrequency(&f); Log("menu Controller dessine en %.1f ms", (Tick().QuadPart - t0.QuadPart) * 1000.0 / f.QuadPart); }
 }
 static void MenuDraw(IDirect3DDevice9 *d, bool hint) {
     D3DSURFACE_DESC ds; { IDirect3DSurface9 *bb = nullptr; if (FAILED(d->GetBackBuffer(0, 0, D3DBACKBUFFER_TYPE_MONO, &bb)) || !bb) return; bb->GetDesc(&ds); bb->Release(); }

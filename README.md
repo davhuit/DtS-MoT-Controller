@@ -3,8 +3,8 @@ Gamepad support for Death to Spies: Moment of Truth (PC).
 
 [Version française](README-FRENCH.md) · [Changelog](CHANGELOG.md)
 
-**Status: 0.0.5, early version.** Menus and missions can be played with the controller, with a wheel for weapons
-and items and a settings menu.
+**Status: 0.0.7, early version.** Menus and missions can be played with the controller, without the mouse, with a
+wheel for weapons and items and a settings menu.
 
 ![Weapon and item wheel](docs/screenshots/wheel.jpg)
 
@@ -61,13 +61,12 @@ most recent profile, so it follows your changes.
 
 | Pad | Action |
 |---|---|
-| D-pad or left stick | Arrow keys: move the selection |
+| D-pad or left stick | Move from one button, line or setting to the next; left / right changes a slider |
 | Right stick | Mouse cursor |
-| A | Confirm; click if the cursor was used last |
+| A | Confirm. In lists: goes to START (missions), loads or saves (saved games) |
 | RT / X | Click / double click (moves an item in the inventory) |
 | B | Back |
 | Y | Inventory key, to close it |
-| R-stick click | Controller menu |
 | LB / RB | Mouse wheel, for lists |
 
 Shortcuts while holding LB, without the wheel: A first aid kit, B binoculars, X grenades, Y mines / dynamite,
@@ -83,12 +82,14 @@ After throw or grenades, D-pad up / down picks the item, RT throws, LT cancels.
 
 ## Settings
 
-Open any menu of the game, then click the right stick:
+Options > Controls > CONTROLLER, from the main menu or the pause menu:
+
+![CONTROLLER in the Controls menu](docs/screenshots/controls-menu.jpg)
 
 ![Controller menu](docs/screenshots/controller-menu.jpg)
 
 Dead zones, walk / run threshold, right stick curve, camera sensitivity (X and Y), Y axis inversion, menu cursor speed
-and long press duration. Changes apply at once and are saved in `dtspad.ini`.
+and long press duration. The game's own mouse sensitivity also applies to the right stick. Changes apply at once and are saved in `dtspad.ini`.
 
 `dtspad.log` is rewritten at each start. It holds technical information only, not what you type.
 

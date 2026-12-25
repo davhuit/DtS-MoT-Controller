@@ -42,6 +42,7 @@ int main() {
           if (dev && !orig65) orig65 = vtSaved;
           if (dev && e > 1500 && e < 5000 && !wiped) { wiped = true; DWORD o; VirtualProtect(&vt[65], 4, PAGE_EXECUTE_READWRITE, &o); vt[65] = orig65; puts("table remise a zero"); }
           if (dev && !want) { dev->Clear(0, 0, D3DCLEAR_TARGET, 0xff7a8a70, 1, 0); dev->Present(0, 0, 0, 0); }
+          static bool froze; if (want && e > 4115 && !froze) { froze = true; Sleep(120); puts("jeu fige"); }
           if (want) { dev->BeginScene(); dev->SetTexture(0, cur); struct V { float x, y, z, w; } v[4] = { { 100, 50, 0, 1 }, { 132, 50, 0, 1 }, { 100, 82, 0, 1 }, { 132, 82, 0, 1 } };
               dev->SetFVF(D3DFVF_XYZRHW); dev->DrawPrimitiveUP(D3DPT_TRIANGLESTRIP, 2, v, sizeof v[0]); dev->SetTexture(0, 0); dev->EndScene(); dev->Present(0, 0, 0, 0); } }
         if (i & 1) {
