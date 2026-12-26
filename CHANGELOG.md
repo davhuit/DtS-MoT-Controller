@@ -324,6 +324,14 @@ Built from Linux with MinGW-w64, with SDL3 linked in: a single DLL to install.
 
   ![Reminder under the inventory, first version](docs/screenshots/inventory-reminder.jpg)
 
+## 16. Start before a mission (v0.0.14)
+
+v0.0.14 is being tested: the DLL in Install is still v0.0.13.
+
+- In Select Mission, Start goes on to the briefing, where the difficulty is chosen. There, a second press of Start went back: Hiei-
+  noticed that the same button moved forward, then backward. In the main menu and all the screens before a mission, Start no longer
+  goes back: only B does. During a mission, Start still opens and closes the menu.
+
 ## Known gaps
 
 - MoTmod 1.11 and Liz Shaw's Addon v15.0 (Steam and GOG versions): both work with the controller. Not played through yet.

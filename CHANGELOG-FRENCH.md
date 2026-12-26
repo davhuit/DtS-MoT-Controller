@@ -341,6 +341,14 @@ Compilée depuis Linux avec MinGW-w64, SDL3 intégré : une seule DLL à install
 
   ![Rappel sous l'inventaire, première version](docs/screenshots/inventory-reminder.jpg)
 
+## 16. Start avant une mission (v0.0.14)
+
+La v0.0.14 est en test : la DLL du dossier Install est encore la v0.0.13.
+
+- Dans le choix de la mission, Start passe au briefing, où l'on règle la difficulté. Là, un deuxième appui sur Start revenait en
+  arrière : Hiei- a remarqué que le même bouton avançait, puis reculait. Dans le menu principal et tous les écrans avant une mission,
+  Start ne revient plus en arrière : seul B le fait. Pendant une mission, Start ouvre et ferme toujours le menu.
+
 ## Manques connus
 
 - MoTmod 1.11 et l'Addon v15.0 de Liz Shaw (versions Steam et GOG) : les deux marchent avec la manette. Pas encore joués en entier.
