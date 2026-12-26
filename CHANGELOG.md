@@ -338,6 +338,8 @@ Built from Linux with MinGW-w64, with SDL3 linked in: a single DLL to install.
 - Start doing nothing felt wrong too: Hiei- expected it to go to the **next screen**. v0.0.14c does that everywhere before a mission:
   it confirms the difficulty, then presses CONTINUE in the briefing and in the equipment screen. One can go from the mission list
   to the mission with Start alone. Checked in game, all the way to the mission.
+- Equipment: nothing to add for those who press Start all the way. The game already fills in the recommended equipment when the
+  screen opens, in every mission that has one. If you change it yourself, Start keeps your choice.
 
 ## Known gaps
 

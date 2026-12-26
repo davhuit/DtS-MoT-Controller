@@ -355,6 +355,8 @@ Compilée depuis Linux avec MinGW-w64, SDL3 intégré : une seule DLL à install
 - Que Start ne fasse rien n'allait pas non plus : Hiei- s'attendait à passer à l'**écran suivant**. La v0.0.14c le fait partout avant
   une mission : il valide la difficulté, puis appuie sur CONTINUE au briefing et à l'équipement. On peut aller de la liste des
   missions à la mission avec Start seul. Vérifié en jeu, jusque dans la mission.
+- Équipement : rien à ajouter pour ceux qui font Start jusqu'au bout. Le jeu met déjà l'équipement recommandé à l'ouverture de
+  l'écran, dans toutes les missions qui en ont un. Si on le change soi-même, Start garde ce choix.
 
 ## Manques connus
 
