@@ -116,7 +116,13 @@ static const Ctl *Next(const Ctl &c, int dir) {
     }
     return best;
 }
+// Page des difficultes : le jeu garde la fenetre Select Mission, cache sa liste et montre quatre boutons.
+static const Ctl *DiffNormal() {
+    const Ctl *n = nullptr; bool e = false; for (int i = 0; i < g_nCtl; i++) { const int id = I32(g_ctl[i].p, 0x5c); if (id == 0x4e4f524d /* NORM */) n = &g_ctl[i]; else if (id == 0x45415359 /* EASY */) e = true; else if (g_ctl[i].type == C_LIST) return nullptr; }
+    return e ? n : nullptr;
+}
 static const Ctl *Default() {
+    if (const Ctl *d = DiffNormal()) return d;
     for (int i = 0; i < g_nCtl; i++) if (g_ctl[i].type == C_LIST && Rows(g_ctl[i].p) > 0) return &g_ctl[i];
     for (int i = 0; i < g_nCtl; i++) if (g_ctl[i].type == C_BUTTON && I32(g_ctl[i].p, 0x5c) == 0x42544f4b /* BTOK */) return &g_ctl[i];
     const Ctl *b = nullptr; for (int i = 0; i < g_nCtl; i++) { const Ctl &c = g_ctl[i]; if (!b || c.t < b->t - 4 || (c.t <= b->t + 4 && c.l < b->l)) b = &c; }
@@ -258,6 +264,7 @@ static void Nav() {
         else for (BYTE *w = PTR(mgr, 0x50); w; w = PTR(w, 4)) if (!Hidden(w)) { int n = g_nCtl; Collect(PTR(w, 0x60), in, 0); if (g_nCtl > n) g_uiSig = g_uiSig * 31 + (DWORD)w; }
     }
     if (!g_nCtl) { NavOff(); sig = done = 0; return; }
+    if (DiffNormal()) g_uiSig ^= 0x4e4f524d;                // compte comme une autre fenetre : le pointeur va sur NORMAL
     if (g_uiSig != sig) { sig = g_uiSig; stable = 0; g_clickN = 0; g_go = 0; } else stable++;
     if (stable == 3) { static DWORD seen[64]; static int ns; bool old = false; DWORD key = 0; for (int i = 0; i < g_nCtl; i++) key = key * 31 + I32(g_ctl[i].p, 0x5c); for (DWORD s : seen) old |= s == key;
         if (!old && ns < 64) { seen[ns++] = key; Log("fenetre du jeu %08lx : %d controles utilisables", sig, g_nCtl); for (BYTE *w = PTR(mgr, 0x50); w; w = PTR(w, 4)) if (!Hidden(w) && (w == modal || !modal || Hidden(modal))) { char id[5]; Tag(I32(w, 0x5c), id); Log(" %s", id); DumpUi(PTR(w, 0x60), 1); } } }

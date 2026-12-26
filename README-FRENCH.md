@@ -3,7 +3,7 @@ Prise en charge de la manette pour Death to Spies: Moment of Truth (PC).
 
 [English version](README.md) · [Historique](CHANGELOG-FRENCH.md)
 
-**État : 0.0.13, version de travail.** Les menus et les missions se jouent à la manette, sans souris ni clavier, avec une
+**État : 0.0.14, version de travail.** Les menus et les missions se jouent à la manette, sans souris ni clavier, avec une
 roue pour les armes et les objets, un menu de réglages et un clavier virtuel.
 
 ![Roue d'armes et d'objets](docs/screenshots/wheel-inventory.jpg)
@@ -90,7 +90,7 @@ pas est grisé.
 | A | Valider. Dans les listes : va sur START (missions), charge ou sauvegarde (parties) |
 | RT / X | Clic / double-clic (déplace un objet dans l'inventaire) |
 | B | Retour, fermer l'inventaire |
-| Start | Retour. Dans Select Mission : continue avec la mission sous le pointeur |
+| Start | Dans Select Mission : continue avec la mission sous le pointeur. Pendant une mission : ferme le menu |
 | Y | Sur un nom à taper : clavier virtuel. Referme aussi l'inventaire |
 | LB / RB | Molette, pour les listes |
 

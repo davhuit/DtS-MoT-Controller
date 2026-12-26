@@ -65,7 +65,7 @@ static HANDLE g_events[8];
 static int g_nEvents;
 
 // Actions du jeu, dans l'ordre de settings.scg (voir plus bas), puis les notres.
-#define VERSION "0.0.13f"      // a changer a chaque version : journal et menu principal
+#define VERSION "0.0.14b"      // a changer a chaque version : journal et menu principal
 enum Act { FORWARD, BACKWARD, LEFT, RIGHT, CROUCH, SNEAK, CRAWL, INVENTORY, BRIEFING, SNIPER, MINIMAP, MAP,
            LEAN_L, LEAN_R, WHISTLE, THROW, PLANT, BINOCULARS, CAMERA, UNK19, BREAK, HANDGUN, SMG, KNIFE, GARROTTE,
            GRENADES, MINES, RELOAD, HIDE, DROP, FIRE, AIM, RUNWALK, JUMP, ACTION, MEDKIT, QSAVE, QLOAD, N_BIND,
@@ -353,7 +353,7 @@ static int MenuAct(int i, bool nav) {
         case SDL_GAMEPAD_BUTTON_EAST: return g_invWin ? (int)INVENTORY : (int)A_ESC;     // B referme l'inventaire
         case SDL_GAMEPAD_BUTTON_WEST: return A_DBLCLICK;      // transferer un objet de l'inventaire
         case SDL_GAMEPAD_BUTTON_NORTH: return INVENTORY;      // refermer l'inventaire
-        case SDL_GAMEPAD_BUTTON_START: if (g_newg) { InterlockedExchange(&g_navCmd, NAV_START); return NONE; } return A_ESC;   // Select Mission : lance
+        case SDL_GAMEPAD_BUTTON_START: if (g_newg) { InterlockedExchange(&g_navCmd, NAV_START); return NONE; } return g_mainMenu ? NONE : (int)A_ESC;   // Select Mission : lance ; avant une mission, B seul revient en arriere
         case SDL_GAMEPAD_BUTTON_BACK: return g_editWin ? NONE : (int)MAP;     // sinon sa touche s'ecrit dans le nom
         case SDL_GAMEPAD_BUTTON_LEFT_SHOULDER: return A_WHEELUP;
         case SDL_GAMEPAD_BUTTON_RIGHT_SHOULDER: return A_WHEELDN;

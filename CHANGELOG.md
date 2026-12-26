@@ -326,13 +326,12 @@ Built from Linux with MinGW-w64, with SDL3 linked in: a single DLL to install.
 
 ## 16. Start before a mission (v0.0.14)
 
-v0.0.14 is being tested: the DLL in Install is still v0.0.13.
-
 - In Select Mission, Start goes on to the briefing, where the difficulty is chosen. There, a second press of Start went back: Hiei-
   noticed that the same button moved forward, then backward. In the main menu and all the screens before a mission, Start no longer
   goes back: only B does. During a mission, Start still opens and closes the menu.
 - **Select Difficulty**: the page opened with the pointer on nothing, and one had to press Down first. The game keeps the mission
   window and just swaps its contents, so the mod did not see a new page. The pointer now goes to **Normal**, as asked by Hiei-.
+  Checked in game: Normal is highlighted, A confirms, Start does nothing.
 
   ![Select Difficulty: the pointer on nothing](docs/screenshots/difficulty-pointer.jpg)
 

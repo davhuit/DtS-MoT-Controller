@@ -72,6 +72,11 @@ static void Windows() {
     Nav(f, "bas tenu : reste au bout", B | REP, ls, bar); Nav(f, "bas : sort de la liste", B, ls, bar);
     start->w[0x5c / 4] = 0x4c4f4144; Nav(f, "haut : liste", U, ls, bar); Sleep(450); Nav(f, "A sans START : double-clic", OK, ls, bar);
     ls->w[0x148 / 4] = 0x40; Sleep(450); Nav(f, "A, touches du clavier", OK, ls, bar);
+    // page des difficultes : meme fenetre, liste cachee
+    ls->w[0x148 / 4] = 0; Wn *norm = Ct(0x7fc718, 0x4e4f524d, 550, 300, 200, 40, g_win), *expr = Ct(0x7fc718, 0x45585052, 550, 400, 200, 40, g_win); easy->w[0x1c / 4] = 550; easy->w[0x20 / 4] = 250; hard->w[0x1c / 4] = 550; hard->w[0x20 / 4] = 350;
+    g_in[0x48 / 4] = 500; g_in[0x4c / 4] = 620; const DWORD lid = start->w[0x5c / 4]; start->w[0x5c / 4] = 0x53545254;
+    Nav(f, "difficulte : NORMAL attendu en 650,320", (ls->w[0x28 / 4] = bar->w[0x28 / 4] = start->w[0x28 / 4] = 0x12, 0), ls, bar); Nav(f, "difficulte, haut : EASY 650,270", U, ls, bar); Nav(f, "difficulte, START : rien", 6, ls, bar);
+    Nav(f, "retour a la liste", (ls->w[0x28 / 4] = bar->w[0x28 / 4] = start->w[0x28 / 4] = 0, norm->w[0x28 / 4] = expr->w[0x28 / 4] = 2, 0), ls, bar); start->w[0x5c / 4] = lid; ls->w[0x148 / 4] = 0x40;
     // saisie d'un nom : profil, puis sauvegarde
     typedef int (*Kb_t)(int); Kb_t kb = (Kb_t)GetProcAddress(GetModuleHandleA("dinput8.dll"), "TestKb");
     for (int pass = 0; pass < 2; pass++) {

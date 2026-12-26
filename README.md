@@ -3,7 +3,7 @@ Gamepad support for Death to Spies: Moment of Truth (PC).
 
 [Version française](README-FRENCH.md) · [Changelog](CHANGELOG.md)
 
-**Status: 0.0.13, early version.** Menus and missions can be played with the controller, without mouse or keyboard, with
+**Status: 0.0.14, early version.** Menus and missions can be played with the controller, without mouse or keyboard, with
 a wheel for weapons and items, a settings menu and an on-screen keyboard.
 
 ![Weapon and item wheel](docs/screenshots/wheel-inventory.jpg)
@@ -90,7 +90,7 @@ grayed out.
 | A | Confirm. In lists: goes to START (missions), loads or saves (saved games) |
 | RT / X | Click / double click (moves an item in the inventory) |
 | B | Back, close the inventory |
-| Start | Back. In Select Mission: goes on with the mission under the cursor |
+| Start | In Select Mission: goes on with the mission under the cursor. During a mission: closes the menu |
 | Y | On a name to type: on-screen keyboard. Also closes the inventory |
 | LB / RB | Mouse wheel, for lists |
 
