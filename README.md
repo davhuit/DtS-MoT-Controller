@@ -90,7 +90,7 @@ grayed out.
 | A | Confirm. In lists: goes to START (missions), loads or saves (saved games) |
 | RT / X | Click / double click (moves an item in the inventory) |
 | B | Back, close the inventory |
-| Start | In Select Mission: goes on with the mission under the cursor. During a mission: closes the menu |
+| Start | Before a mission: next screen (mission, difficulty, briefing, equipment). During a mission: closes the menu |
 | Y | On a name to type: on-screen keyboard. Also closes the inventory |
 | LB / RB | Mouse wheel, for lists |
 

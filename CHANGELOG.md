@@ -337,7 +337,7 @@ Built from Linux with MinGW-w64, with SDL3 linked in: a single DLL to install.
 
 - Start doing nothing felt wrong too: Hiei- expected it to go to the **next screen**. v0.0.14c does that everywhere before a mission:
   it confirms the difficulty, then presses CONTINUE in the briefing and in the equipment screen. One can go from the mission list
-  to the mission with Start alone. Being tested: the DLL in Install is still v0.0.14b.
+  to the mission with Start alone. Checked in game, all the way to the mission.
 
 ## Known gaps
 

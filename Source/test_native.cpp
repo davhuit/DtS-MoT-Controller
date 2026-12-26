@@ -75,7 +75,9 @@ static void Windows() {
     // page des difficultes : meme fenetre, liste cachee
     ls->w[0x148 / 4] = 0; Wn *norm = Ct(0x7fc718, 0x4e4f524d, 550, 300, 200, 40, g_win), *expr = Ct(0x7fc718, 0x45585052, 550, 400, 200, 40, g_win); easy->w[0x1c / 4] = 550; easy->w[0x20 / 4] = 250; hard->w[0x1c / 4] = 550; hard->w[0x20 / 4] = 350;
     g_in[0x48 / 4] = 500; g_in[0x4c / 4] = 620; const DWORD lid = start->w[0x5c / 4]; start->w[0x5c / 4] = 0x53545254;
-    Nav(f, "difficulte : NORMAL attendu en 650,320", (ls->w[0x28 / 4] = bar->w[0x28 / 4] = start->w[0x28 / 4] = 0x12, 0), ls, bar); Nav(f, "difficulte, haut : EASY 650,270", U, ls, bar); Nav(f, "difficulte, START : rien", 6, ls, bar);
+    Nav(f, "difficulte : NORMAL attendu en 650,320", (ls->w[0x28 / 4] = bar->w[0x28 / 4] = start->w[0x28 / 4] = 0x12, 0), ls, bar); Nav(f, "difficulte, haut : EASY 650,270", U, ls, bar); Nav(f, "difficulte, START : clic sur EASY", 6, ls, bar); g_in[0x48 / 4] = 800; g_in[0x4c / 4] = 620; Nav(f, "difficulte, START sur BACK : NORMAL, sans clic", 6, ls, bar);
+    Wn *cb = Ct(0x7fc718, 0x43425554, 900, 650, 200, 40, g_win); easy->w[0x28 / 4] = hard->w[0x28 / 4] = norm->w[0x28 / 4] = expr->w[0x28 / 4] = 2; Nav(f, "briefing", 0, ls, bar); Nav(f, "briefing, START : CONTINUE en 1000,670", 6, ls, bar);
+    Wn *cb2 = Ct(0x7fc718, 0x43425554, 900, 550, 200, 40, g_win); g_in[0x48 / 4] = 5; g_in[0x4c / 4] = 5; Nav(f, "deux CONTINUE : rien", 6, ls, bar); cb->w[0x28 / 4] = cb2->w[0x28 / 4] = 2; easy->w[0x28 / 4] = hard->w[0x28 / 4] = 0;
     Nav(f, "retour a la liste", (ls->w[0x28 / 4] = bar->w[0x28 / 4] = start->w[0x28 / 4] = 0, norm->w[0x28 / 4] = expr->w[0x28 / 4] = 2, 0), ls, bar); start->w[0x5c / 4] = lid; ls->w[0x148 / 4] = 0x40;
     // saisie d'un nom : profil, puis sauvegarde
     typedef int (*Kb_t)(int); Kb_t kb = (Kb_t)GetProcAddress(GetModuleHandleA("dinput8.dll"), "TestKb");

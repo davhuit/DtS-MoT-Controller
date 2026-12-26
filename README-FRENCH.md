@@ -90,7 +90,7 @@ pas est grisé.
 | A | Valider. Dans les listes : va sur START (missions), charge ou sauvegarde (parties) |
 | RT / X | Clic / double-clic (déplace un objet dans l'inventaire) |
 | B | Retour, fermer l'inventaire |
-| Start | Dans Select Mission : continue avec la mission sous le pointeur. Pendant une mission : ferme le menu |
+| Start | Avant une mission : écran suivant (mission, difficulté, briefing, équipement). Pendant une mission : ferme le menu |
 | Y | Sur un nom à taper : clavier virtuel. Referme aussi l'inventaire |
 | LB / RB | Molette, pour les listes |
 
