@@ -331,9 +331,13 @@ Built from Linux with MinGW-w64, with SDL3 linked in: a single DLL to install.
   goes back: only B does. During a mission, Start still opens and closes the menu.
 - **Select Difficulty**: the page opened with the pointer on nothing, and one had to press Down first. The game keeps the mission
   window and just swaps its contents, so the mod did not see a new page. The pointer now goes to **Normal**, as asked by Hiei-.
-  Checked in game: Normal is highlighted, A confirms, Start does nothing.
+  Checked in game: Normal is highlighted and A confirms.
 
   ![Select Difficulty: the pointer on nothing](docs/screenshots/difficulty-pointer.jpg)
+
+- Start doing nothing felt wrong too: Hiei- expected it to go to the **next screen**. v0.0.14c does that everywhere before a mission:
+  it confirms the difficulty, then presses CONTINUE in the briefing and in the equipment screen. One can go from the mission list
+  to the mission with Start alone. Being tested: the DLL in Install is still v0.0.14b.
 
 ## Known gaps
 

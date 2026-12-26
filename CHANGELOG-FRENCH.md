@@ -348,9 +348,13 @@ Compilée depuis Linux avec MinGW-w64, SDL3 intégré : une seule DLL à install
   Start ne revient plus en arrière : seul B le fait. Pendant une mission, Start ouvre et ferme toujours le menu.
 - **Choix de la difficulté** : la page s'ouvrait avec le pointeur sur rien, et il fallait d'abord appuyer sur Bas. Le jeu garde la
   fenêtre des missions et change juste son contenu, donc le mod ne voyait pas une nouvelle page. Le pointeur se pose maintenant sur
-  **Normal**, comme demandé par Hiei-. Vérifié en jeu : Normal est en surbrillance, A valide, Start ne fait rien.
+  **Normal**, comme demandé par Hiei-. Vérifié en jeu : Normal est en surbrillance et A valide.
 
   ![Choix de la difficulté : le pointeur sur rien](docs/screenshots/difficulty-pointer.jpg)
+
+- Que Start ne fasse rien n'allait pas non plus : Hiei- s'attendait à passer à l'**écran suivant**. La v0.0.14c le fait partout avant
+  une mission : il valide la difficulté, puis appuie sur CONTINUE au briefing et à l'équipement. On peut aller de la liste des
+  missions à la mission avec Start seul. En test : la DLL du dossier Install est encore la v0.0.14b.
 
 ## Manques connus
 
