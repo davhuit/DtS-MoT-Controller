@@ -326,7 +326,7 @@ Built from Linux with MinGW-w64, with SDL3 linked in: a single DLL to install.
 
 ## Known gaps
 
-- MoTmod 1.11 and Liz Shaw's Addon v15.0 (GOG version): both work with the controller. Not played through yet.
+- MoTmod 1.11 and Liz Shaw's Addon v15.0 (Steam and GOG versions): both work with the controller. Not played through yet.
 - If MoTmod closes by itself after a few seconds: the text files in its GitHub download have Unix line endings (LF), which the game
   cannot read. Convert its `.txt`, `.lua` and `Scripts/startup.shad` files to Windows line endings (CRLF), and copy `intro_3.vid`
   from the first Death to Spies. This has nothing to do with the controller mod.

@@ -343,7 +343,7 @@ Compilée depuis Linux avec MinGW-w64, SDL3 intégré : une seule DLL à install
 
 ## Manques connus
 
-- MoTmod 1.11 et l'Addon v15.0 de Liz Shaw (version GOG) : les deux marchent avec la manette. Pas encore joués en entier.
+- MoTmod 1.11 et l'Addon v15.0 de Liz Shaw (versions Steam et GOG) : les deux marchent avec la manette. Pas encore joués en entier.
 - Si MoTmod se ferme tout seul au bout de quelques secondes : les fichiers texte téléchargés sur son GitHub ont des fins de ligne
   Unix (LF), que le jeu ne sait pas lire. Il faut convertir ses fichiers `.txt`, `.lua` et `Scripts/startup.shad` en fins de ligne
   Windows (CRLF), et copier `intro_3.vid` depuis le premier Death to Spies. Le mod manette n'y est pour rien.
