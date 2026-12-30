@@ -33,7 +33,7 @@ in the editor and in the game. Advice on the editor and on missions: Liz Shaw.
   turns HDR off the same way (`System:SetVar( "r_hdri", false )`). Light now stops at white like in MoT, and the lamps can be strong again.
   This is by far the closest result so far: same glow on the wall, readable EXIT sign, lit bulbs.
 - The side walls were still a bit too white in that test (range x1.2, intensity x2.1). Measured on the screenshots, the best match is MoT's
-  original range with intensity x1.8. Tested on the stairs: the glow has the right size and the walls are no longer burnt. This setting is kept.
+  original range with intensity x1.8. Tested on the stairs and the EXIT door: the glow has the right size and the walls are no longer burnt. This setting is kept.
 - Remaining difference there: the upper half of the stairs is neutral grey in MoT but still yellowish here.
 - Comparing with fresh MoT screenshots: its soft shadows (behind bookcases, under pipes, above the bulbs) come from 105 precomputed
   lightmaps stored in the map. Porting them is probably the real way to get the same look.
