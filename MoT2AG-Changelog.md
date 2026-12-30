@@ -37,6 +37,8 @@ in the editor and in the game. Advice on the editor and on missions: Liz Shaw.
 - Remaining difference there: the upper half of the stairs is neutral grey in MoT but still yellowish here.
 - First full tour of the level on video: corridors, offices, laboratory, decontamination room, showers, checkered basement and boiler room
   each have their own tint, and the rooms seen through the doors are drawn correctly.
+- Compared room by room with the same tour in MoT. The tints are right, but MoT is brighter away from the lamps (offices, small laboratory,
+  decontamination and boiler rooms), its lampshades glow, and it has soft shadows on the walls (behind the shower heads, for example).
 - **Lightmaps (started):** MoT's lightmaps can now be extracted. They hold the baked light and soft shadows of each room, in colour.
   Alekhine's Gun only reads grey shadows and multiplies them by the ambient colour of the area, so they need to be converted.
 - Comparing with fresh MoT screenshots: its soft shadows (behind bookcases, under pipes, above the bulbs) come from 105 precomputed
@@ -46,6 +48,8 @@ in the editor and in the game. Advice on the editor and on missions: Liz Shaw.
 ![VisAreas (orange) and portals (green and purple) from MoT in the editor](docs/mot2ag/visareas-editor.jpg)
 
 ![Left: Moment of Truth. Right: Alekhine's Gun with the VisAreas](docs/mot2ag/visareas-ingame.jpg)
+
+![Room by room: Moment of Truth on the left, Alekhine's Gun on the right](docs/mot2ag/room-by-room.jpg)
 
 ![The tour in Alekhine's Gun](docs/mot2ag/tour-video.jpg)
 
