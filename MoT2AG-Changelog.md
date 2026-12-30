@@ -35,6 +35,10 @@ in the editor and in the game. Advice on the editor and on missions: Liz Shaw.
 - The side walls were still a bit too white in that test (range x1.2, intensity x2.1). Measured on the screenshots, the best match is MoT's
   original range with intensity x1.8. Tested on the stairs and the EXIT door: the glow has the right size and the walls are no longer burnt. This setting is kept.
 - Remaining difference there: the upper half of the stairs is neutral grey in MoT but still yellowish here.
+- First full tour of the level on video: corridors, offices, laboratory, decontamination room, showers, checkered basement and boiler room
+  each have their own tint, and the rooms seen through the doors are drawn correctly.
+- **Lightmaps (started):** MoT's lightmaps can now be extracted. They hold the baked light and soft shadows of each room, in colour.
+  Alekhine's Gun only reads grey shadows and multiplies them by the ambient colour of the area, so they need to be converted.
 - Comparing with fresh MoT screenshots: its soft shadows (behind bookcases, under pipes, above the bulbs) come from 105 precomputed
   lightmaps stored in the map. Porting them is probably the real way to get the same look.
 - Also added: a small launcher for testing, which starts the game straight in a given level.
@@ -42,6 +46,10 @@ in the editor and in the game. Advice on the editor and on missions: Liz Shaw.
 ![VisAreas (orange) and portals (green and purple) from MoT in the editor](docs/mot2ag/visareas-editor.jpg)
 
 ![Left: Moment of Truth. Right: Alekhine's Gun with the VisAreas](docs/mot2ag/visareas-ingame.jpg)
+
+![The tour in Alekhine's Gun](docs/mot2ag/tour-video.jpg)
+
+![Some of the lightmaps extracted from Moment of Truth](docs/mot2ag/mot-lightmaps.jpg)
 
 ![Left: Moment of Truth. Right: Alekhine's Gun, final lamp setting](docs/mot2ag/lamps-final.jpg)
 
