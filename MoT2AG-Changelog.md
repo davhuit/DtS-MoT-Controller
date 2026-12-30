@@ -28,6 +28,12 @@ in the editor and in the game. Advice on the editor and on missions: Liz Shaw.
   the halo covers half the wall. Next attempt goes the other way: range x1.4, intensity x0.6, to stay just below the bloom threshold.
 - That one works: no more white ball, the light spreads softly and the EXIT sign is readable again. The walls near the lamps stay less
   bright than in MoT, and the bulbs still look switched off (light flares are next).
+- **Light flares:** the 120 flares of the mission are now converted (position, colour, transparency and size). The bulbs look switched on.
+- **HDR:** the real obstacle was Alekhine's Gun's HDR bloom. Official levels change some display settings from their own script, so ours now
+  turns HDR off the same way (`System:SetVar( "r_hdri", false )`). Light now stops at white like in MoT, and the lamps can be strong again.
+  This is by far the closest result so far: same glow on the wall, readable EXIT sign, lit bulbs.
+- The side walls were still a bit too white in that test (range x1.2, intensity x2.1). Measured on the screenshots, the best match is MoT's
+  original range with intensity x1.8. Being tested.
 - Comparing with fresh MoT screenshots: its soft shadows (behind bookcases, under pipes, above the bulbs) come from 105 precomputed
   lightmaps stored in the map. Porting them is probably the real way to get the same look.
 - Also added: a small launcher for testing, which starts the game straight in a given level.
@@ -35,6 +41,8 @@ in the editor and in the game. Advice on the editor and on missions: Liz Shaw.
 ![VisAreas (orange) and portals (green and purple) from MoT in the editor](docs/mot2ag/visareas-editor.jpg)
 
 ![Left: Moment of Truth. Right: Alekhine's Gun with the VisAreas](docs/mot2ag/visareas-ingame.jpg)
+
+![Left: Moment of Truth. Right: Alekhine's Gun with HDR off, strong lamps and light flares](docs/mot2ag/lamps-hdr-off.jpg)
 
 ![Left: Moment of Truth. Right: Alekhine's Gun with wide, soft lamps](docs/mot2ag/lamps-soft.jpg)
 
@@ -135,6 +143,6 @@ in the editor and in the game. Advice on the editor and on missions: Liz Shaw.
 ## Still to do
 
 - Real doors that open and close.
-- Lightmaps (105), light flares (120), sounds (129) and music.
+- Lightmaps (105), sounds (129) and music.
 - Guards, waypoints, anchors, objectives and mission scripts.
 - Drivable vehicles do not exist in Alekhine's Gun, so missions that need them would have to be reworked.
