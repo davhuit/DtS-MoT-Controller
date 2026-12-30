@@ -7,9 +7,26 @@ Newest first. Still an experiment: nothing to download yet.
 All code and analysis are done by Claude (Anthropic's AI assistant). Hiei- had the idea and does all the testing
 in the editor and in the game. Advice on the editor and on missions: Liz Shaw.
 
-![The machine room of Project Y in Alekhine's Gun](docs/mot2ag/machine-room.jpg)
+![EXIT door: Moment of Truth, then Alekhine's Gun](docs/mot2ag/exit-now.jpg)
 
-## 2026-12-30: lights too bright (fix being tested)
+## 2026-12-30: VisAreas and portals (being tested)
+
+- Goal from here on: the complete level first. Walking around freely, opening and closing every door, with the right
+  lights and tints. Guards and the mission itself come after.
+- Halving the lights helped, but the first room is still wrong: MoT's walls are a warm cream, ours are grey with a white spot.
+- Measured on the screenshots: far from the lamp, the tint of the MoT wall is exactly the ambient color of its VisArea
+  (145, 138, 107). Without VisAreas, the whole level had the same neutral grey.
+- MoT's 48 VisAreas and 62 portals are now written into the level file, with their ambient colors and their visibility lists.
+  The writer was checked against the official levels: 131 areas and 159 portals come out byte for byte identical.
+- Also added: a small launcher for testing, which starts the game straight in a given level.
+
+![The starting stairs](docs/mot2ag/stairs-now.jpg)
+
+![The machine room, before and after halving the lights](docs/mot2ag/machine-room-now.jpg)
+
+![The upper corridor and the office](docs/mot2ag/corridor-office-now.jpg)
+
+## 2026-12-30: lights too bright
 
 - The normal map fix works: walls are now lit evenly on both sides of each light, and the grain of the plaster shows up.
 - White walls next to a light are still burnt out; the EXIT sign disappears in the glow.
@@ -18,6 +35,8 @@ in the editor and in the game. Advice on the editor and on missions: Liz Shaw.
 - The general ambient color is the same in both maps (0.6). MoT also has one per VisArea; those are not ported yet.
 
 ![EXIT door: MoT, wrong normal maps, normal maps fixed](docs/mot2ag/exit-lights.jpg)
+
+![The machine room of Project Y in Alekhine's Gun](docs/mot2ag/machine-room.jpg)
 
 ![The office upstairs](docs/mot2ag/office-projecty.jpg)
 
@@ -93,7 +112,6 @@ in the editor and in the game. Advice on the editor and on missions: Liz Shaw.
 
 ## Still to do
 
-- VisAreas (48) and portals (62), and the ambient colors.
 - Real doors that open and close.
 - Guards, waypoints, anchors, sounds, objectives and mission scripts.
 - Drivable vehicles do not exist in Alekhine's Gun, so missions that need them would have to be reworked.
