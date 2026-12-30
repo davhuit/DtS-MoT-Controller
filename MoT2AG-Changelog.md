@@ -39,6 +39,8 @@ in the editor and in the game. Advice on the editor and on missions: Liz Shaw.
   each have their own tint, and the rooms seen through the doors are drawn correctly.
 - Compared room by room with the same tour in MoT. The tints are right, but MoT is brighter away from the lamps (offices, small laboratory,
   decontamination and boiler rooms), its lampshades glow, and it has soft shadows on the walls (behind the shower heads, for example).
+- Known bug: some bulbs go dark for a moment when the camera moves, then light up again. The walls around them stay lit, so the light flares
+  are the first suspect.
 - **Lightmaps (started):** MoT's lightmaps can now be extracted. They hold the baked light and soft shadows of each room, in colour.
   Alekhine's Gun only reads grey shadows and multiplies them by the ambient colour of the area, so they need to be converted.
 - Comparing with fresh MoT screenshots: its soft shadows (behind bookcases, under pipes, above the bulbs) come from 105 precomputed
