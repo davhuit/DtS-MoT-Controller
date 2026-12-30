@@ -9,6 +9,18 @@ in the editor and in the game. Advice on the editor and on missions: Liz Shaw.
 
 ![Project Y with its original lights in the level editor](docs/mot2ag/projecty-lights-editor.jpg)
 
+## 2026-12-30: half-lit walls, and MoT2AG 2.1 (being tested)
+
+- The 101 lights work in the game, but near each light one half of the wall was burnt white and the other half grey.
+- Cause: the two games store normal maps differently. MoT keeps X in the red channel of a plain BMP. Alekhine's Gun
+  reads X from the alpha channel of a DXT5 texture, which a plain BMP does not have, so every surface leaned to one side.
+- Checked on a suitcase texture that exists in both games: X in alpha, Y in green, same direction.
+- **MoT2AG 2.1** converts normal maps along with the models. The 92 already copied for Project Y have been converted too.
+
+![EXIT door: MoT, then Alekhine's Gun with the wrong normal maps](docs/mot2ag/lights-normal-maps-wrong.jpg)
+
+![The upper corridor with its original lights, before the fix](docs/mot2ag/lights-corridor.jpg)
+
 ## 2026-12-30: Project Y, the 101 original lights
 
 - Position, color, range and brightness of all 101 lights are read from the MoT map.
@@ -16,7 +28,7 @@ in the editor and in the game. Advice on the editor and on missions: Liz Shaw.
   incomplete light. Fixing that in a copy of the editor was not enough.
 - What works: writing the lights straight into the level file (`.slp`). The format was checked on 570 lights from
   the official level sources, which are read and written back identically.
-- The level opens in the editor with every light in its place, and exports. **Not seen in the game yet.**
+- The level opens in the editor with every light in its place, and exports.
 - Known limit: three large rooms are touched by more than 10 lights, the editor's maximum per object. VisAreas should help.
 
 ## 2026-12-30: Project Y, sunlight and doors
