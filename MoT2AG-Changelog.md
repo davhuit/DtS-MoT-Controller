@@ -20,12 +20,18 @@ in the editor and in the game. Advice on the editor and on missions: Liz Shaw.
   The writer was checked against the official levels: 131 areas and 159 portals come out byte for byte identical.
 - First try: every area and portal shows up in the right place in the editor, but the export complained about "not planar" and
   degenerate faces. MoT's areas contain doubled and aligned points, which the editor refuses when it rebuilds them. They are now cleaned up;
-  the new version is being tested.
+  the cleaned version exports without any message.
+- In game, the VisAreas work: with MoT's own ambient colour the walls are cream and green like the original, even far from the lamps,
+  and the room behind the open door is drawn correctly.
+- Still different: the lamps make a small white ball instead of a wide glow. Two reasons: light fades faster in Alekhine's Gun, and its
+  HDR bloom adds a halo to everything brighter than white. New setting being tested: range x1.25, intensity x1.5.
 - Comparing with fresh MoT screenshots: its soft shadows (behind bookcases, under pipes, above the bulbs) come from 105 precomputed
   lightmaps stored in the map. Porting them is probably the real way to get the same look.
 - Also added: a small launcher for testing, which starts the game straight in a given level.
 
 ![VisAreas (orange) and portals (green and purple) from MoT in the editor](docs/mot2ag/visareas-editor.jpg)
+
+![Left: Moment of Truth. Right: Alekhine's Gun with the VisAreas](docs/mot2ag/visareas-ingame.jpg)
 
 ![The target: lighting in Moment of Truth](docs/mot2ag/mot-lighting-reference.jpg)
 
@@ -122,6 +128,6 @@ in the editor and in the game. Advice on the editor and on missions: Liz Shaw.
 ## Still to do
 
 - Real doors that open and close.
-- Lightmaps (105), light flares (120) and sounds (129).
+- Lightmaps (105), light flares (120), sounds (129) and music.
 - Guards, waypoints, anchors, objectives and mission scripts.
 - Drivable vehicles do not exist in Alekhine's Gun, so missions that need them would have to be reworked.
