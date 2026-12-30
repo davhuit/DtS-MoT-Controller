@@ -389,6 +389,12 @@ Compilée depuis Linux avec MinGW-w64, SDL3 intégré : une seule DLL à install
   près. En avançant, il se tourne vers le garde ; à l'arrêt, il se remet face à la caméra, et l'angle devient trop grand.
 - La v0.0.17 ajoute donc l'angle à la même option : jusqu'à 90° au lieu de 60°. Il faut toujours être dans le dos du garde.
 
+- Testé en jeu, option sur Yes : à l'arrêt, à plus d'un pas du garde, le chloroforme reste proposé, et RT enchaîne sans glissade.
+- Hiei- a dû recharger plusieurs fois : la triche **Invisible** était sur Yes, et un garde venait quand même droit sur lui. L'interrupteur
+  « cheat invisible » du jeu ne coupe pas la vue des gardes. La v0.0.18 utilise en plus la fonction que le jeu réserve aux zones où
+  le joueur ne doit pas être vu, qui la coupe vraiment (en test).
+- Page Gameplay assists : le conseil sur la lunette s'affichait aussi pour la nouvelle option. Vu par Hiei-, corrigé.
+
 ## Manques connus
 
 - MoTmod 1.11 et l'Addon v15.0 de Liz Shaw (versions Steam et GOG) : les deux marchent avec la manette. Pas encore joués en entier.

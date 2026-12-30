@@ -372,6 +372,13 @@ Built from Linux with MinGW-w64, with SDL3 linked in: a single DLL to install.
   When moving, he turns towards the guard; when standing still, he turns back to face where the camera looks, and the angle gets too wide.
 - v0.0.17 therefore adds the angle to the same option: up to 90° instead of 60°. One still has to be behind the guard.
 
+- Checked in game with the option on Yes: standing still, more than a step away from the guard, the chloroform stays available, and RT
+  goes through without sliding.
+- Hiei- had to reload several times: the **Invisible** cheat was on Yes, and a guard still walked straight up to him. The game's own
+  "cheat invisible" switch does not cut the guards' sight. v0.0.18 also uses the function the game keeps for areas where the player must
+  not be seen, which really does (being tested).
+- Gameplay assists page: the tip about the scope was also shown for the new option. Spotted by Hiei-, fixed.
+
 ## Known gaps
 
 - MoTmod 1.11 and Liz Shaw's Addon v15.0 (Steam and GOG versions): both work with the controller. Not played through yet.
