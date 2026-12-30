@@ -42,6 +42,9 @@ in the editor and in the game. Advice on the editor and on missions: Liz Shaw.
 - Bug found on the video: some bulbs go dark for a moment when the camera moves, while the walls stay lit. It is the light flare: the game
   traces a ray from the flare to the camera and hides the flare when something is in the way, probably the bulb model itself.
   Each flare has a flag to skip that test. It is now set on all 120. Tested on a second full tour: the bulbs stay lit.
+- **Doors:** the 34 real doors now open and close, each linked to its portal, with MoT's 90 degree angle and automatic closing and the door
+  sounds of Alekhine's Gun. Tested on a full tour: they work, including looking through the keyhole and picking a lock, and rooms that were
+  out of reach can be visited (toilets, changing room, tiled laboratories).
 - **Lightmaps (started):** MoT's lightmaps can now be extracted. They hold the baked light and soft shadows of each room, in colour.
   Alekhine's Gun only reads grey shadows and multiplies them by the ambient colour of the area, so they need to be converted.
 - Comparing with fresh MoT screenshots: its soft shadows (behind bookcases, under pipes, above the bulbs) come from 105 precomputed
@@ -51,6 +54,8 @@ in the editor and in the game. Advice on the editor and on missions: Liz Shaw.
 ![VisAreas (orange) and portals (green and purple) from MoT in the editor](docs/mot2ag/visareas-editor.jpg)
 
 ![Left: Moment of Truth. Right: Alekhine's Gun with the VisAreas](docs/mot2ag/visareas-ingame.jpg)
+
+![Working doors, lock picking and new rooms](docs/mot2ag/doors.jpg)
 
 ![The bulbs now stay lit while the camera moves](docs/mot2ag/bulbs-fixed.jpg)
 
