@@ -358,6 +358,21 @@ Compilée depuis Linux avec MinGW-w64, SDL3 intégré : une seule DLL à install
 - Équipement : rien à ajouter pour ceux qui font Start jusqu'au bout. Le jeu met déjà l'équipement recommandé à l'ouverture de
   l'écran, dans toutes les missions qui en ont un. Si on le change soi-même, Start garde ce choix.
 
+## 17. Courir, marcher, et le garrot (v0.0.15, en test)
+
+- Dans l'entraînement, Hiei- ne pouvait plus courir. Le jeu bascule entre marche et course avec **Verr. Maj**, et il avait appuyé
+  dessus sans le vouloir. À la manette, aucun bouton ne permettait d'en sortir.
+- Le mod marchait en tenant Maj, mais dans ce jeu Maj **inverse** la vitesse en cours. Après Verr. Maj, tout était donc à l'envers :
+  stick à fond pour marcher, à peine incliné pour courir.
+- La lecture du code a montré pire : en **furtif**, le stick à peine incliné faisait courir accroupi, juste au moment où l'on
+  s'approche d'un garde sans bruit.
+- Le mod ne touche plus à Maj : il appelle la fonction du jeu qui règle la vitesse. Stick à fond = courir, peu incliné = marcher,
+  quel que soit l'état de Verr. Maj, et le furtif reste toujours lent. Le clavier marche comme avant.
+- **Garrot et chloroforme** partagent une touche. Avec les deux sur soi, le jeu veut qu'on la tienne et qu'on choisisse à la molette,
+  ce qui était impossible à la manette. Tenir croix gauche et pousser le stick droit vers le haut ou le bas le fait maintenant.
+- Après comparaison avec les écrans d'aide d'Alekhine's Gun, Hiei- garde les boutons actuels, et l'idée d'une aide à la visée est
+  abandonnée : Alekhine n'a pas de visée automatique non plus.
+
 ## Manques connus
 
 - MoTmod 1.11 et l'Addon v15.0 de Liz Shaw (versions Steam et GOG) : les deux marchent avec la manette. Pas encore joués en entier.

@@ -341,6 +341,21 @@ Built from Linux with MinGW-w64, with SDL3 linked in: a single DLL to install.
 - Equipment: nothing to add for those who press Start all the way. The game already fills in the recommended equipment when the
   screen opens, in every mission that has one. If you change it yourself, Start keeps your choice.
 
+## 17. Running, walking, and the garrotte (v0.0.15, being tested)
+
+- In the training mission, Hiei- could no longer run. The game switches between walking and running with **Caps Lock**, and he had
+  pressed it by accident. On the controller, no button could undo it.
+- The mod walked by holding Shift, but in this game Shift **reverses** the current speed. After Caps Lock, everything was therefore
+  the wrong way round: stick fully tilted to walk, slightly tilted to run.
+- Reading the code showed something worse: while **sneaking**, a slightly tilted stick made the character run crouched, right when
+  creeping up on a guard.
+- The mod no longer uses Shift: it calls the game's own function that sets the speed. Fully tilted = run, slightly tilted = walk,
+  whatever Caps Lock says, and sneaking always stays slow. The keyboard works as before.
+- **Garrotte and chloroform** share one key. When carrying both, the game wants that key held and the item picked with the mouse
+  wheel, which was impossible on the controller. Holding D-pad left and pushing the right stick up or down now does it.
+- After comparing with the help screens of Alekhine's Gun, Hiei- keeps the current buttons, and the idea of an aim assist is
+  dropped: Alekhine has no auto-aim either.
+
 ## Known gaps
 
 - MoTmod 1.11 and Liz Shaw's Addon v15.0 (Steam and GOG versions): both work with the controller. Not played through yet.
