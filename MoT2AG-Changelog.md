@@ -33,7 +33,8 @@ in the editor and in the game. Advice on the editor and on missions: Liz Shaw.
   turns HDR off the same way (`System:SetVar( "r_hdri", false )`). Light now stops at white like in MoT, and the lamps can be strong again.
   This is by far the closest result so far: same glow on the wall, readable EXIT sign, lit bulbs.
 - The side walls were still a bit too white in that test (range x1.2, intensity x2.1). Measured on the screenshots, the best match is MoT's
-  original range with intensity x1.8. Being tested.
+  original range with intensity x1.8. Tested on the stairs: the glow has the right size and the walls are no longer burnt. This setting is kept.
+- Remaining difference there: the upper half of the stairs is neutral grey in MoT but still yellowish here.
 - Comparing with fresh MoT screenshots: its soft shadows (behind bookcases, under pipes, above the bulbs) come from 105 precomputed
   lightmaps stored in the map. Porting them is probably the real way to get the same look.
 - Also added: a small launcher for testing, which starts the game straight in a given level.
@@ -41,6 +42,8 @@ in the editor and in the game. Advice on the editor and on missions: Liz Shaw.
 ![VisAreas (orange) and portals (green and purple) from MoT in the editor](docs/mot2ag/visareas-editor.jpg)
 
 ![Left: Moment of Truth. Right: Alekhine's Gun with the VisAreas](docs/mot2ag/visareas-ingame.jpg)
+
+![Left: Moment of Truth. Right: Alekhine's Gun, final lamp setting](docs/mot2ag/lamps-final.jpg)
 
 ![Left: Moment of Truth. Right: Alekhine's Gun with HDR off, strong lamps and light flares](docs/mot2ag/lamps-hdr-off.jpg)
 
