@@ -25,7 +25,7 @@ in the editor and in the game. Advice on the editor and on missions: Liz Shaw.
   and the room behind the open door is drawn correctly.
 - Still different: the lamps make a small white ball instead of a wide glow. Two reasons: light fades faster in Alekhine's Gun, and its
   HDR bloom adds a halo to everything brighter than white. First attempt: range x1.25, intensity x1.5. Much worse,
-  the halo covers half the wall. Next attempt goes the other way: range x1.4, intensity x0.7, to stay just below the bloom threshold.
+  the halo covers half the wall. Next attempt goes the other way: range x1.4, intensity x0.6, to stay just below the bloom threshold.
 - Comparing with fresh MoT screenshots: its soft shadows (behind bookcases, under pipes, above the bulbs) come from 105 precomputed
   lightmaps stored in the map. Porting them is probably the real way to get the same look.
 - Also added: a small launcher for testing, which starts the game straight in a given level.
