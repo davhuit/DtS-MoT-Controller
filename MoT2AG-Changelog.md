@@ -18,7 +18,16 @@ in the editor and in the game. Advice on the editor and on missions: Liz Shaw.
   (145, 138, 107). Without VisAreas, the whole level had the same neutral grey.
 - MoT's 48 VisAreas and 62 portals are now written into the level file, with their ambient colors and their visibility lists.
   The writer was checked against the official levels: 131 areas and 159 portals come out byte for byte identical.
+- First try: every area and portal shows up in the right place in the editor, but the export complained about "not planar" and
+  degenerate faces. MoT's areas contain doubled and aligned points, which the editor refuses when it rebuilds them. They are now cleaned up;
+  the new version is being tested.
+- Comparing with fresh MoT screenshots: its soft shadows (behind bookcases, under pipes, above the bulbs) come from 105 precomputed
+  lightmaps stored in the map. Porting them is probably the real way to get the same look.
 - Also added: a small launcher for testing, which starts the game straight in a given level.
+
+![VisAreas (orange) and portals (green and purple) from MoT in the editor](docs/mot2ag/visareas-editor.jpg)
+
+![The target: lighting in Moment of Truth](docs/mot2ag/mot-lighting-reference.jpg)
 
 ![The starting stairs](docs/mot2ag/stairs-now.jpg)
 
@@ -113,5 +122,6 @@ in the editor and in the game. Advice on the editor and on missions: Liz Shaw.
 ## Still to do
 
 - Real doors that open and close.
-- Guards, waypoints, anchors, sounds, objectives and mission scripts.
+- Lightmaps (105), light flares (120) and sounds (129).
+- Guards, waypoints, anchors, objectives and mission scripts.
 - Drivable vehicles do not exist in Alekhine's Gun, so missions that need them would have to be reworked.
