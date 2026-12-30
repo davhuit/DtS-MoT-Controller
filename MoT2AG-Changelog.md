@@ -26,6 +26,8 @@ in the editor and in the game. Advice on the editor and on missions: Liz Shaw.
 - Still different: the lamps make a small white ball instead of a wide glow. Two reasons: light fades faster in Alekhine's Gun, and its
   HDR bloom adds a halo to everything brighter than white. First attempt: range x1.25, intensity x1.5. Much worse,
   the halo covers half the wall. Next attempt goes the other way: range x1.4, intensity x0.6, to stay just below the bloom threshold.
+- That one works: no more white ball, the light spreads softly and the EXIT sign is readable again. The walls near the lamps stay less
+  bright than in MoT, and the bulbs still look switched off (light flares are next).
 - Comparing with fresh MoT screenshots: its soft shadows (behind bookcases, under pipes, above the bulbs) come from 105 precomputed
   lightmaps stored in the map. Porting them is probably the real way to get the same look.
 - Also added: a small launcher for testing, which starts the game straight in a given level.
@@ -33,6 +35,8 @@ in the editor and in the game. Advice on the editor and on missions: Liz Shaw.
 ![VisAreas (orange) and portals (green and purple) from MoT in the editor](docs/mot2ag/visareas-editor.jpg)
 
 ![Left: Moment of Truth. Right: Alekhine's Gun with the VisAreas](docs/mot2ag/visareas-ingame.jpg)
+
+![Left: Moment of Truth. Right: Alekhine's Gun with wide, soft lamps](docs/mot2ag/lamps-soft.jpg)
 
 ![Failed attempt: stronger lamps, huge halo](docs/mot2ag/lamps-too-strong.jpg)
 
