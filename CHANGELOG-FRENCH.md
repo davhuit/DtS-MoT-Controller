@@ -384,6 +384,11 @@ Compilée depuis Linux avec MinGW-w64, SDL3 intégré : une seule DLL à install
 - Liste garrot / chloroforme : la croix haut / bas la fait aussi défiler tant que croix gauche est tenue, en plus du stick droit. Dans la
   vidéo, croix bas sortait la mitraillette à la place.
 
+- Premier test filmé... avec l'option oubliée sur No. La vidéo montre quand même autre chose : « Use the chloroform » apparaît quand
+  Hiei- avance et disparaît quand il s'arrête, seul Stun reste. Le jeu exige que le personnage regarde du même côté que le garde, à 60°
+  près. En avançant, il se tourne vers le garde ; à l'arrêt, il se remet face à la caméra, et l'angle devient trop grand.
+- La v0.0.17 ajoute donc l'angle à la même option : jusqu'à 90° au lieu de 60°. Il faut toujours être dans le dos du garde.
+
 ## Manques connus
 
 - MoTmod 1.11 et l'Addon v15.0 de Liz Shaw (versions Steam et GOG) : les deux marchent avec la manette. Pas encore joués en entier.

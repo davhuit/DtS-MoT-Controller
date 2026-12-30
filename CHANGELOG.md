@@ -367,6 +367,11 @@ Built from Linux with MinGW-w64, with SDL3 linked in: a single DLL to install.
 - Garrotte / chloroform list: D-pad up / down also scrolls it while D-pad left is held, on top of the right stick. In the video, D-pad
   down pulled out the SMG instead.
 
+- First test on video... with the option forgotten on No. The video still shows something else: "Use the chloroform" appears when Hiei-
+  moves and disappears when he stops, leaving only Stun. The game wants the character to look the same way as the guard, within 60°.
+  When moving, he turns towards the guard; when standing still, he turns back to face where the camera looks, and the angle gets too wide.
+- v0.0.17 therefore adds the angle to the same option: up to 90° instead of 60°. One still has to be behind the guard.
+
 ## Known gaps
 
 - MoTmod 1.11 and Liz Shaw's Addon v15.0 (Steam and GOG versions): both work with the controller. Not played through yet.
