@@ -373,6 +373,17 @@ Compilée depuis Linux avec MinGW-w64, SDL3 intégré : une seule DLL à install
 - Après comparaison avec les écrans d'aide d'Alekhine's Gun, Hiei- garde les boutons actuels, et l'idée d'une aide à la visée est
   abandonnée : Alekhine n'a pas de visée automatique non plus.
 
+## 18. Neutraliser un garde de moins près (v0.0.16, en test)
+
+- Retours de Hiei- sur la v0.0.15 en mission : courir marche même avec Verr. Maj, et le furtif reste lent. Première prise complète à
+  la manette, filmée : furtif, chloroforme avec RT dans le dos d'un garde, puis son uniforme avec le menu Y.
+- En comparant avec une vidéo d'Alekhine's Gun, Hiei- a remarqué qu'il faut **presque toucher le garde** dans Moment of Truth. Le code
+  le confirme : le jeu n'accepte la prise qu'à 1,1 m.
+- Nouvelle option dans Gameplay assists, sur No par défaut : **Longer takedown reach**. Elle porte la distance à 1,8 m pour assommer,
+  étrangler, chloroformer ou poignarder un garde dans le dos, avec RT comme avec le menu Actions. Corps et objets gardent leur distance.
+- Liste garrot / chloroforme : la croix haut / bas la fait aussi défiler tant que croix gauche est tenue, en plus du stick droit. Dans la
+  vidéo, croix bas sortait la mitraillette à la place.
+
 ## Manques connus
 
 - MoTmod 1.11 et l'Addon v15.0 de Liz Shaw (versions Steam et GOG) : les deux marchent avec la manette. Pas encore joués en entier.

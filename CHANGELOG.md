@@ -356,6 +356,17 @@ Built from Linux with MinGW-w64, with SDL3 linked in: a single DLL to install.
 - After comparing with the help screens of Alekhine's Gun, Hiei- keeps the current buttons, and the idea of an aim assist is
   dropped: Alekhine has no auto-aim either.
 
+## 18. Taking down a guard from further away (v0.0.16, being tested)
+
+- Hiei-'s feedback on v0.0.15 in a mission: running works even with Caps Lock, and sneaking stays slow. First full takedown on the
+  controller, on video: sneaking, chloroform with RT behind a guard, then his uniform with the Y menu.
+- Comparing with a video of Alekhine's Gun, Hiei- noticed that one has to **almost touch the guard** in Moment of Truth. The code
+  confirms it: the game only accepts the takedown within 1.1 m.
+- New option in Gameplay assists, No by default: **Longer takedown reach**. It raises the distance to 1.8 m to stun, strangle,
+  chloroform or stab a guard from behind, with RT as well as with the Action menu. Bodies and items keep their distance.
+- Garrotte / chloroform list: D-pad up / down also scrolls it while D-pad left is held, on top of the right stick. In the video, D-pad
+  down pulled out the SMG instead.
+
 ## Known gaps
 
 - MoTmod 1.11 and Liz Shaw's Addon v15.0 (Steam and GOG versions): both work with the controller. Not played through yet.
