@@ -7,9 +7,23 @@ Newest first. Still an experiment: nothing to download yet.
 All code and analysis are done by Claude (Anthropic's AI assistant). Hiei- had the idea and does all the testing
 in the editor and in the game. Advice on the editor and on missions: Liz Shaw.
 
-![Project Y with its original lights in the level editor](docs/mot2ag/projecty-lights-editor.jpg)
+![The machine room of Project Y in Alekhine's Gun](docs/mot2ag/machine-room.jpg)
 
-## 2026-12-30: half-lit walls, and MoT2AG 2.1 (being tested)
+## 2026-12-30: lights too bright (fix being tested)
+
+- The normal map fix works: walls are now lit evenly on both sides of each light, and the grain of the plaster shows up.
+- White walls next to a light are still burnt out; the EXIT sign disappears in the glow.
+- Cause, found by comparing the shaders of the two games: MoT caps the light a wall can receive, Alekhine's Gun does not.
+  On top of that, 96 of the 101 lights had MoT's "Brightness2x" option on. It is now off, which halves those lights.
+- The general ambient color is the same in both maps (0.6). MoT also has one per VisArea; those are not ported yet.
+
+![EXIT door: MoT, wrong normal maps, normal maps fixed](docs/mot2ag/exit-lights.jpg)
+
+![The office upstairs](docs/mot2ag/office-projecty.jpg)
+
+![The upper corridor, normal maps fixed](docs/mot2ag/lights-corridor-fixed.jpg)
+
+## 2026-12-30: half-lit walls, and MoT2AG 2.1
 
 - The 101 lights work in the game, but near each light one half of the wall was burnt white and the other half grey.
 - Cause: the two games store normal maps differently. MoT keeps X in the red channel of a plain BMP. Alekhine's Gun
@@ -22,6 +36,8 @@ in the editor and in the game. Advice on the editor and on missions: Liz Shaw.
 ![The upper corridor with its original lights, before the fix](docs/mot2ag/lights-corridor.jpg)
 
 ## 2026-12-30: Project Y, the 101 original lights
+
+![Project Y with its original lights in the level editor](docs/mot2ag/projecty-lights-editor.jpg)
 
 - Position, color, range and brightness of all 101 lights are read from the MoT map.
 - Creating them with an editor script crashed the editor. One cause was found: `create("light")` builds an
